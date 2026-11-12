@@ -1,0 +1,13 @@
+# Samakan akhir baris antara Windows dan Mac agar diff tidak kacau
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# File biner
+*.png binary
+*.jpg binary
+*.glb binary
+*.gltf binary
+*.fbx binary
+*.blend binary
+*.hdr binary
