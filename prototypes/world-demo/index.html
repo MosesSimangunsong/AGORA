@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AGORA World Demo</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div class="hud">
+      <div class="hud-title">AGORA <span class="badge">Synthetic</span></div>
+      <div class="hud-sub">Prototipe dunia: 1 peta, 5 agent, gerak ambient (belum ada event).</div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+
+    <div class="hint">
+      <span>Seret: putar</span>
+      <span>Klik kanan: geser</span>
+      <span>Scroll: zoom</span>
+      <button id="reset-view" type="button">Reset kamera</button>
+    </div>
+
+    <div id="no-webgl" hidden>3D tidak tersedia pada perangkat ini.</div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
