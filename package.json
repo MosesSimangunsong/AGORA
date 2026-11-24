@@ -10,6 +10,7 @@
     "dev": "concurrently -n backend,frontend -c blue,green \"npm:dev:backend\" \"npm:dev:frontend\"",
     "dev:backend": "uv run --directory backend uvicorn app.main:app --reload --port 8000",
     "dev:frontend": "npm run dev --prefix frontend",
+    "demo": "uv run --directory backend python -m app.serve",
     "demo:engine": "uv run --directory backend python -m app.demo",
     "demo:replay": "uv run --directory backend uvicorn app.main:app --host 127.0.0.1 --port 8765",
     "build": "npm run build --prefix frontend"

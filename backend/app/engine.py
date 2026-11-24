@@ -1,6 +1,7 @@
 """Engine AGORA untuk satu profil terkunci. Waktu tontonan diatur oleh renderer."""
 
 import random
+import zlib
 from collections import Counter
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -91,15 +92,35 @@ def schedule_slot(graph, states, arguments, used, participation, rng):
             yield speaker, listener, argument_id
 
 
+# Pembuka kalimat cadangan. Pilihan memakai hash stabil, bukan PRNG engine,
+# sehingga variasi dialog tidak menggeser jadwal atau skor.
+OPENERS = {
+    "formal": ("Menurut saya, ", "Sebagai {role}, saya melihat ", "Saya kira ", "Coba kita pertimbangkan: "),
+    "informal": ("Menurut gue, ", "Sebagai {role}, gue ngerasa ", "Jujur ya, ", "Coba deh pikir, "),
+}
+MAX_DIALOGUE_CHARS = 280
+
+
+def fallback_dialogue(speaker: dict, listener_id: str, argument: dict) -> str:
+    """Kalimat cadangan dari ringkasan argumen dan gaya bicara pembicara."""
+    openers = OPENERS[speaker["speech_style"]]
+    key = f'{speaker["agent_id"]}|{listener_id}|{argument["argument_id"]}'
+    opener = openers[zlib.crc32(key.encode()) % len(openers)].format(role=speaker["role_label"].lower())
+    summary = argument["summary"]
+    return opener + summary[:1].lower() + summary[1:]
+
+
 class _Run:
-    def __init__(self, profile: dict, seed: int):
+    def __init__(self, profile: dict, seed: int, write_dialogue=None):
         self.run_id = f"run_{uuid4().hex}"
         self.profile = profile
         self.rng = random.Random(seed)
         self.cast, self.states = generate_population(profile, self.rng)
         self.graph = social_graph(list(self.states), self.rng)
         self.arguments = {a["argument_id"]: a for a in profile["arguments"]}
-        self.styles = {agent["agent_id"]: agent["speech_style"] for agent in self.cast}
+        self.agents = {agent["agent_id"]: agent for agent in self.cast}
+        self.write_dialogue = write_dialogue
+        self.llm_calls = 0
         self.used = set()
         self.participation = Counter()
         self.first_exposure = {}
@@ -107,6 +128,13 @@ class _Run:
         self.announcement_id = None
         self.events = []
         self.snapshots = []
+        self.sent = 0
+
+    def drain(self):
+        """Event yang dicatat sejak pemanggilan sebelumnya, untuk dialirkan live."""
+        fresh = self.events[self.sent:]
+        self.sent = len(self.events)
+        return fresh
 
     def record(self, round_no, kind, *, actors=(), targets=(), zone=None, payload, causes=(), patch=None):
         sequence = len(self.events) + 1
@@ -134,6 +162,37 @@ class _Run:
             payload={"text": self.profile["announcement"], "argument_id": "arg_announcement"},
         )
 
+    def dialogue(self, round_no, speaker, listener, argument):
+        """Kalimat dari penulis dialog jika tersedia, selain itu kalimat cadangan.
+
+        Penulis hanya menerima salinan konteks dan argumen yang sudah diketahui pembicara,
+        jadi ia tidak bisa mengubah state atau membocorkan argumen lain.
+        """
+        fallback = fallback_dialogue(self.agents[speaker], listener, argument)
+        if self.write_dialogue is None:
+            return fallback, "OFFLINE_MODE"
+        known = self.states[speaker]["known_information"]
+        context = deepcopy({
+            "round": round_no,
+            "main_question": self.profile["main_question"],
+            "speaker": self.agents[speaker],
+            "listener": self.agents[listener],
+            "argument": argument,
+            "known_arguments": [self.arguments[a] for a in known if a in self.arguments],
+            "fallback": fallback,
+        })
+        try:
+            text = self.write_dialogue(context)
+        except Exception:  # Penulis dialog eksternal tidak boleh menggagalkan run.
+            return fallback, "WRITER_ERROR"
+        if text is None:
+            return fallback, "WRITER_SKIPPED"
+        text = str(text).strip()
+        if not text or len(text) > MAX_DIALOGUE_CHARS:
+            return fallback, "WRITER_INVALID"
+        self.llm_calls += 1
+        return text, None
+
     def discuss(self, round_no, slot, speaker, listener, argument_id):
         argument = self.arguments[argument_id]
         edge = self.graph[listener][speaker]
@@ -141,8 +200,7 @@ class _Run:
         before = listener_state["stance_score"]
         after, factors = influence(self.states[speaker], listener_state, argument, edge["trust"])
         meeting = {"actors": [speaker], "targets": [listener], "zone": listener_state["zone_id"]}
-        prefix = "Menurut saya, " if self.styles[speaker] == "formal" else "Menurut gue, "
-        summary = argument["summary"]
+        text, fallback_reason = self.dialogue(round_no, speaker, listener, argument)
         causes = [self.announcement_id] if speaker in self.recipients else []
         exposure = self.first_exposure.get((speaker, argument_id))
         if exposure:
@@ -156,8 +214,8 @@ class _Run:
             round_no, "DISCUSSION", **meeting, causes=causes,
             payload={
                 "argument_id": argument_id, "argument_origin": origin,
-                "dialogue": prefix + summary[:1].lower() + summary[1:],
-                "dialogue_source": "fallback", "slot": slot,
+                "dialogue": text,
+                "dialogue_source": "fallback" if fallback_reason else "llm", "slot": slot,
                 "edge": {"source_agent_id": listener, "target_agent_id": speaker, **edge},
                 "influence_factors": factors,
             },
@@ -176,14 +234,16 @@ class _Run:
                     "label_before": stance_label(before), "label_after": stance_label(after),
                 }},
             )
-        self.record(
-            round_no, "LLM_FALLBACK", causes=[discussion],
-            payload={"reason": "OFFLINE_MODE", "related_event_id": discussion},
-        )
+        if fallback_reason:
+            self.record(
+                round_no, "LLM_FALLBACK", causes=[discussion],
+                payload={"reason": fallback_reason, "related_event_id": discussion},
+            )
         self.used.add((speaker, listener, argument_id))
         self.participation.update((speaker, listener))
 
     def run_round(self, round_no):
+        """Generator: berhenti sesudah setiap diskusi agar event bisa dikirim satu per satu."""
         release_arguments(self.profile, self.states, round_no)
         remaining = self.rng.randint(10, 20)
         slot = 0
@@ -196,33 +256,67 @@ class _Run:
                 break
             for speaker, listener, argument_id in pairs:
                 self.discuss(round_no, slot, speaker, listener, argument_id)
+                yield
             remaining -= len(pairs)
         self.snapshot(round_no)
 
+    def recording(self, corrections):
+        metrics, report = build_report(self.profile, self.seed_value, RULESET_VERSION, self.snapshots, self.events)
+        edges = [
+            {"source_agent_id": i, "target_agent_id": j, **edge}
+            for i, j, edge in self.graph.edges(data=True)
+        ]
+        return {
+            "run_id": self.run_id, "status": "completed", "seed": self.seed_value,
+            "schema_version": "1.1", "ruleset_version": RULESET_VERSION, "profile_version": "1.0",
+            "population_version": "1.0", "coefficients": {"k": K},
+            "model_config": {"dialogue": "writer" if self.write_dialogue else "offline_template"},
+            "llm_call_count": self.llm_calls,
+            "llm_fallback_count": sum(e["type"] == "LLM_FALLBACK" for e in self.events),
+            "profile": self.profile, "profile_corrections": corrections, "agents": self.cast,
+            "edges": edges, "events": self.events, "snapshots": self.snapshots,
+            "metrics": metrics, "report": report,
+        }
 
-def simulate(profile: dict, seed: int = 42) -> dict:
-    """Hitung satu run dari profil. Semua keputusan sosial memakai PRNG lokal."""
+
+def iter_simulate(profile: dict, seed: int = 42, write_dialogue=None):
+    """Hasilkan event satu per satu begitu dicatat, untuk SSE atau tontonan live.
+
+    Generator ini mengembalikan rekaman lengkap sebagai nilai akhirnya
+    (`StopIteration.value`, atau `recording = yield from iter_simulate(...)`).
+    `write_dialogue(context) -> str | None` opsional menulis kalimat diskusi; ia tidak
+    memengaruhi jadwal maupun skor. Gagal, kosong, atau terlalu panjang memakai kalimat
+    cadangan dan dicatat sebagai `LLM_FALLBACK`.
+    """
     if type(seed) is not int:
         raise ValueError("Seed harus berupa bilangan bulat.")
     profile, corrections = validate_profile(profile)
-    run = _Run(profile, seed)
+    run = _Run(profile, seed, write_dialogue)
+    run.seed_value = seed
     run.snapshot(0)
     run.announce()
+    yield from run.drain()
     for round_no in range(1, ROUNDS + 1):
-        run.run_round(round_no)
+        for _ in run.run_round(round_no):
+            yield from run.drain()
+    return run.recording(corrections)
 
-    metrics, report = build_report(profile, seed, RULESET_VERSION, run.snapshots, run.events)
-    edges = [
-        {"source_agent_id": i, "target_agent_id": j, **edge}
-        for i, j, edge in run.graph.edges(data=True)
-    ]
-    return {
-        "run_id": run.run_id, "status": "completed", "seed": seed,
-        "schema_version": "1.1", "ruleset_version": RULESET_VERSION, "profile_version": "1.0",
-        "population_version": "1.0", "coefficients": {"k": K},
-        "model_config": {"dialogue": "offline_template"}, "llm_call_count": 0,
-        "llm_fallback_count": sum(e["type"] == "LLM_FALLBACK" for e in run.events),
-        "profile": profile, "profile_corrections": corrections, "agents": run.cast,
-        "edges": edges, "events": run.events, "snapshots": run.snapshots,
-        "metrics": metrics, "report": report,
-    }
+
+def simulate(profile: dict, seed: int = 42, write_dialogue=None) -> dict:
+    """Hitung satu run dari profil. Semua keputusan sosial memakai PRNG lokal."""
+    stream = iter_simulate(profile, seed, write_dialogue)
+    while True:
+        try:
+            next(stream)
+        except StopIteration as finished:
+            return finished.value
+
+
+def casting(profile: dict, seed: int = 42) -> list[dict]:
+    """50 agen awal sebuah run, sama dengan `agents` di rekamannya.
+
+    Dipakai stream live agar dunia 3D bisa disiapkan sebelum event pertama.
+    Harus memakai PRNG dengan urutan yang sama seperti `_Run.__init__`.
+    """
+    profile, _ = validate_profile(profile)
+    return generate_population(profile, random.Random(seed))[0]

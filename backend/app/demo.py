@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .engine import simulate
+from .explain import agent_history
 
 DEFAULT_PROFILE = Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json"
 INDONESIAN_LABELS = {"support": "setuju", "neutral": "netral", "oppose": "menolak"}
@@ -70,11 +71,52 @@ def print_run(recording: dict) -> None:
     print(f'\n{report["synthetic_warning"]}')
 
 
+def print_dialogues(recording: dict) -> None:
+    agents = {agent["agent_id"]: agent for agent in recording["agents"]}
+    changes = {e["cause_event_ids"][0]: e for e in recording["events"] if e["type"] == "STANCE_CHANGE"}
+    print("\nSeluruh percakapan")
+    for event in recording["events"]:
+        if event["type"] != "DISCUSSION":
+            continue
+        speaker, listener = (agents[event[key][0]] for key in ("actor_ids", "target_ids"))
+        line = (f'R{event["round"]} {event["event_id"]}  {speaker["display_name"]} ({speaker["role_label"]}) '
+                f'-> {listener["display_name"]} ({listener["role_label"]}): "{event["payload"]["dialogue"]}"')
+        change = changes.get(event["event_id"])
+        if change:
+            patch = change["state_patch"][event["target_ids"][0]]
+            line += f'  [{patch["stance_before"]} -> {patch["stance_after"]}]'
+        print(line)
+
+
+def print_agent(recording: dict, query: str) -> None:
+    match = next((a for a in recording["agents"]
+                  if query in (a["agent_id"], a["display_name"])), None)
+    if match is None:
+        raise ValueError(f"Agen '{query}' tidak ditemukan. Pakai agent_id atau nama tampilan.")
+    history = agent_history(recording, match["agent_id"])
+    agent = history["agent"]
+    print(f'\nRiwayat {agent["display_name"]} ({agent["role_label"]}, {agent["agent_id"]})')
+    print("Skor per ronde: " + ", ".join(
+        f'R{row["round"]} {row["stance_score"]} ({INDONESIAN_LABELS[row["stance_label"]]})'
+        for row in history["stance_by_round"]))
+    for item in history["conversations"]:
+        arrow = "->" if item["role"] == "speaker" else "<-"
+        print(f'R{item["round"]} {item["event_id"]}  {arrow} {item["with"]["display_name"]}: "{item["dialogue"]}"')
+    for change in history["stance_changes"]:
+        factors = change["influence_factors"]
+        detail = change["stance_change"]
+        print(f'Berubah {detail["stance_before"]} -> {detail["stance_after"]} karena '
+              f'{change["speaker"]["display_name"]} ({change["discussion_event_id"]}): '
+              f'trust {factors["trust"]}, kekuatan {factors["strength"]}, relevansi {round(factors["relevance"], 2)}')
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Demo engine Python AGORA dari profil skenario.")
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE, help="File JSON profil skenario.")
     parser.add_argument("--seed", type=int, default=42, help="Seed untuk mengulang simulasi (default 42).")
     parser.add_argument("--output", type=Path, help="Tujuan rekaman JSON untuk replay.")
+    parser.add_argument("--dialog", action="store_true", help="Tampilkan seluruh percakapan.")
+    parser.add_argument("--agent", help="Tampilkan riwayat satu agen (agent_id atau nama).")
     args = parser.parse_args()
 
     try:
@@ -88,6 +130,13 @@ def main() -> None:
         parser.exit(2, f"Demo gagal: {error}\n")
 
     print_run(recording)
+    if args.dialog:
+        print_dialogues(recording)
+    if args.agent:
+        try:
+            print_agent(recording, args.agent)
+        except ValueError as error:
+            parser.exit(2, f"Demo gagal: {error}\n")
     if args.output:
         print(f"\nRekaman JSON: {args.output}")
 

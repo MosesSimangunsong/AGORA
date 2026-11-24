@@ -24,6 +24,13 @@
       </header>
       <div class="hud-sub" id="scenario">Prototipe dunia dengan 5 agent dan gerak ambient.</div>
       <ul class="legend" id="legend"></ul>
+      <form id="home" class="home" hidden aria-label="Mulai simulasi">
+        <label for="profile-select">Skenario</label>
+        <select id="profile-select" name="profile"></select>
+        <button type="submit">Jalankan simulasi live</button>
+        <p class="home-links"><a href="?replay=1&amp;focus=turning-point">Cuplikan titik balik</a> · <a href="?replay=1">Replay rekaman</a></p>
+        <p id="home-error" class="home-error" hidden></p>
+      </form>
       <section id="replay" hidden aria-label="Rekaman simulasi">
         <ol class="rounds" id="rounds" aria-label="Kemajuan ronde"></ol>
         <div class="opinion">
@@ -44,7 +51,8 @@
         <footer class="hud-foot">
           <span id="run-info"></span>
           <nav aria-label="Pilihan replay">
-            <a href="?replay=1">Putar ulang</a>
+            <a href="./">Beranda</a>
+            <a id="again" href="?replay=1">Putar ulang</a>
             <a id="turning-point" href="?replay=1&amp;focus=turning-point" hidden>Titik balik</a>
           </nav>
         </footer>

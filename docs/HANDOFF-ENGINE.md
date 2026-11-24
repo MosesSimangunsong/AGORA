@@ -15,7 +15,7 @@ AGORA sudah memiliki engine awal yang menghitung 50 agen selama lima ronde dari 
 | Remote salinan kerja | `origin` menunjuk ke `/Users/tristanto/AGORA` |
 | Repo yang disebut pengguna | `/Users/tristanto/AGORA`, masih pada branch `dokumen-prd-final` dan commit `9ae662d` |
 | Remote repo tersebut | `git@github.com:MosesSimangunsong/AGORA.git` |
-| Pengujian backend terbaru | 15 pengujian lulus saat handoff dibuat |
+| Pengujian backend terbaru | 29 pengujian lulus |
 
 Memindahkan konteks ke chat lain perlu menyertakan dokumen ini dan akses ke salinan kerja di atas. File baru masih perlu ikut disertakan jika pekerjaan dipindahkan melalui arsip atau patch. Patch dari `git diff` saja mencakup file tracked yang berubah dan perlu dilengkapi dengan file untracked.
 
@@ -42,10 +42,15 @@ Target akhir produk mencakup prompt bebas, profil skenario oleh AI, 50 agen, lim
 | Rekaman | Menghasilkan event berurutan dengan schema `1.1` dan snapshot lengkap pada ronde 0–5 |
 | Replay Python | Memulihkan state dari checkpoint ke ronde tujuan, termasuk skor, zona, pengetahuan dan memori |
 | Laporan | Menghitung distribusi, perubahan sejak awal, pengaruh teratribusi dan hingga tiga sorotan perubahan berdasarkan event |
-| CLI | Menjalankan profil pilihan dan seed, menampilkan laporan, serta menyimpan JSON secara atomik |
+| CLI | Menjalankan profil pilihan dan seed, menampilkan laporan, serta menyimpan JSON secara atomik. `--dialog` menampilkan seluruh percakapan, `--agent <nama atau id>` menampilkan riwayat satu agen beserta alasan setiap perubahan |
+| Engine live | `iter_simulate(profile, seed, write_dialogue=None)` menghasilkan event satu per satu begitu dicatat dan mengembalikan rekaman lengkap di akhir. `simulate` memakainya dan hasilnya identik. Siap dipakai task latar dan SSE |
+| Hook dialog AI | `write_dialogue(context) -> str \| None` menulis kalimat diskusi. Konteks berisi salinan pembicara, pendengar, argumen, dan hanya argumen yang sudah diketahui pembicara. Hook tidak memengaruhi jadwal maupun skor. Gagal, kosong, atau lebih dari 280 karakter memakai kalimat cadangan dengan `LLM_FALLBACK` beralasan `WRITER_ERROR`, `WRITER_SKIPPED` atau `WRITER_INVALID` |
+| Demo satu perintah | `npm run demo` menyalakan server di port 8765 dan membuka browser. Halaman awal berisi pilihan skenario (semua JSON di `backend/examples/`). User tidak memilih seed: setiap run memakai seed acak yang ditulis ke alamat halaman agar Putar ulang mengulang run yang sama, sesuai PRD yang menyimpan seed per run tanpa menampilkannya di layar input. `?seed=` tetap bisa dipakai untuk demo dan pengujian. Port yang sudah dipakai menghasilkan pesan jelas |
+| Stream live | `GET /api/demo/stream?profile=&seed=` mengirim `run` (profil + 50 agen dari `casting`), satu `sim` per event dengan `id` = `sequence_no`, lalu `done` (laporan). Sambung ulang memakai `Last-Event-ID`. Viewer memutar per ronde begitu event ronde itu tiba, dengan label Live |
+| Penjelasan | `explain(recording, event_id)` untuk Reason Explorer dan `agent_history(recording, agent_id)` untuk inspector, di `backend/app/explain.py` |
 | Viewer presentasi | Memasangkan 50 persona ke prototipe 3D dan memainkan rekaman lengkap atau cuplikan titik balik. Diskusi satu ronde diputar paralel di 6 jalur. Kartu AGORA berisi pertanyaan, strip 5 ronde, bar distribusi sikap yang bergeser saat ada perpindahan kategori, feed 4 percakapan terbaru dengan kutipan dan chip perubahan skor (kuning jika pindah kategori), serta hasil akhir setelah replay selesai |
 
-Dialog memakai template dari argumen dengan gaya formal atau informal. Rekaman mencatat `dialogue_source = fallback` dan event `LLM_FALLBACK` dengan alasan `OFFLINE_MODE`. Engine baru menjalankan nol panggilan AI.
+Tanpa penulis dialog, kalimat dibuat dari ringkasan argumen dengan empat variasi pembuka per gaya bicara (formal atau informal), termasuk pembuka yang menyebut peran pembicara. Variasi dipilih dengan hash stabil, bukan PRNG engine, sehingga jadwal dan skor tidak berubah. Rekaman seed 42 kini memuat 25 kalimat unik dari 66 diskusi. Rekaman mencatat `dialogue_source = fallback` dan event `LLM_FALLBACK` dengan alasan `OFFLINE_MODE`. Penulis dialog AI sungguhan (OpenAI) belum dibuat; hook-nya sudah tersedia.
 
 Profil contoh larangan motor dipilih dari PRD untuk presentasi. Distribusi nama, sifat agen, bobot zona, pembentukan graf dan kebijakan pemilihan diskusi merupakan pilihan implementasi awal. Detailnya tersedia di kode dan pengujian untuk ditinjau oleh tim.
 
@@ -84,6 +89,13 @@ Hitung ulang di terminal.
 npm run demo:engine -- --seed 42
 ```
 
+Lihat seluruh percakapan atau riwayat satu agen.
+
+```sh
+npm run demo:engine -- --seed 42 --dialog
+npm run demo:engine -- --seed 42 --agent Bayu
+```
+
 Simpan rekaman untuk viewer.
 
 ```sh
@@ -109,10 +121,14 @@ Semua path pada tabel berikut relatif terhadap root salinan kerja.
 | File | Tanggung jawab |
 | --- | --- |
 | `backend/app/population.py` | `validate_profile`, `generate_population`, `stance_label` dan kosakata populasi |
-| `backend/app/engine.py` | `simulate(profile, seed=42)`, graf, scheduler, rumus dan pencatatan run |
+| `backend/app/engine.py` | `simulate` dan `iter_simulate`, hook `write_dialogue`, dialog cadangan, graf, scheduler, rumus dan pencatatan run |
 | `backend/app/replay.py` | Penerapan event, rilis argumen, memori dan `replay(recording, from_round=0, through_round=5)` |
 | `backend/app/report.py` | Metrik dari snapshot dan event serta laporan akhir |
-| `backend/app/demo.py` | CLI, laporan terminal dan penulisan JSON atomik |
+| `backend/app/demo.py` | CLI, laporan terminal, `--dialog`, `--agent` dan penulisan JSON atomik |
+| `backend/app/explain.py` | `explain` dan `agent_history` dari rekaman tersimpan |
+| `backend/app/live.py` | Daftar profil contoh dan generator SSE `stream_run` |
+| `backend/app/serve.py` | Peluncur `npm run demo` |
+| `backend/examples/campus-medicine.json` | Profil contoh 2 dari PRD: obat resep di kampus |
 | `backend/app/main.py` | FastAPI, endpoint penyajian demo dan endpoint starter |
 | `backend/app/simulation.py` | Engine hello world yang masih digunakan WebSocket starter |
 | `backend/tests/` | Pengujian populasi, engine dan laporan |
@@ -137,7 +153,7 @@ npm run build
 git diff --check
 ```
 
-Kelima belas pengujian backend lulus saat dokumen ini dibuat. Pengujian mencakup validasi profil, populasi, determinisme, graf, pembagian slot, pembatasan pengaruh berulang, eksposur argumen, perhitungan delta, bukti perubahan, replay dari seluruh 21 kombinasi checkpoint, kecocokan fixture dengan engine, dan deteksi rekaman terpotong.
+Kedua puluh sembilan pengujian backend lulus. Pengujian mencakup stream SSE demo (header, seluruh event, laporan, sambung ulang), casting live yang sama dengan rekaman, semua profil contoh bisa dijalankan, aliran event `iter_simulate`, hook dialog yang tidak mengubah skor atau state, fallback jujur saat penulis gagal, variasi dialog cadangan, `explain`, `agent_history`, validasi profil, populasi, determinisme, graf, pembagian slot, pembatasan pengaruh berulang, eksposur argumen, perhitungan delta, bukti perubahan, replay dari seluruh 21 kombinasi checkpoint, kecocokan fixture dengan engine, dan deteksi rekaman terpotong.
 
 Build frontend berhasil pada sesi implementasi sebelumnya dan mengeluarkan peringatan bundle lebih besar dari 500 kB. Browser juga sudah memperlihatkan cuplikan Nanda–Bayu selesai, perubahan kategori Bayu, dan distribusi akhir. Replay penuh selama seluruh durasi, target FPS dengan 50 agen, serta eksekusi Windows masih memerlukan verifikasi.
 

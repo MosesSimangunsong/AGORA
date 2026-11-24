@@ -6,21 +6,24 @@ Desain produk terkini ada di [PRD final v1.1](docs/AGORA-3D-MVP/AGORA-3D-MVP/REA
 
 ## Demo engine Python
 
-Untuk presentasi, jalankan dari root repo dengan Node dan uv terpasang.
+Butuh Node.js dan [uv](https://docs.astral.sh/uv/). Dari root repo:
 
 ```sh
-npm run demo:replay
+npm run setup
+npm run demo
 ```
 
-Buka [cuplikan perubahan sikap](http://127.0.0.1:8765/demo). Demo memutar [rekaman seed 42](examples/campus-motor-run.json) untuk skenario larangan motor di kampus. Panel menunjukkan percakapan penyebab, skor sebelum dan sesudah, serta distribusi akhir. Pilih **Putar dari awal** untuk mengikuti lima ronde. Tampilan 3D memuat Three.js dari CDN. Panel teks juga bisa memutar rekaman saat WebGL atau CDN tidak tersedia.
+Browser terbuka di http://127.0.0.1:8765/. Pilih skenario, lalu tekan **Jalankan simulasi live**: engine Python menghitung 50 agen selama 5 ronde dan mengirim setiap event ke dunia 3D lewat SSE begitu dicatat. Setiap run memakai seed acak, jadi masyarakat sintetisnya berbeda-beda. Seed tercatat di kartu dan di alamat halaman, sehingga **Putar ulang** mengulang run yang sama persis. Untuk demo, seed bisa dipaksa lewat alamat, misalnya `?live=1&seed=42`. Dari halaman yang sama tersedia **Cuplikan titik balik** dan **Replay rekaman** seed 42. Tekan `Ctrl+C` di terminal untuk berhenti. Tampilan 3D memuat Three.js dari CDN, jadi butuh internet.
 
-Untuk menghitung simulasi baru dan menampilkan laporan di terminal:
+Simulasi di terminal tanpa browser:
 
 ```sh
-npm run demo:engine -- --seed 42
+npm run demo:engine -- --seed 42            # tabel per ronde dan titik balik
+npm run demo:engine -- --seed 42 --dialog   # seluruh percakapan
+npm run demo:engine -- --seed 42 --agent Bayu   # riwayat dan alasan perubahan satu agen
 ```
 
-Engine menerima [profil JSON](backend/examples/campus-motor.json) berisi peran, kepentingan, argumen dan ronde rilis. Opsi `--profile` menerima profil lain. Opsi `--output ../examples/campus-motor-run.json` mengganti rekaman yang dibuka viewer. Kedua path relatif terhadap `backend/`. Simulasi dan replay berjalan tanpa API key. Integrasi prompt bebas, SQLite, dan streaming SSE dijadwalkan pada tahap berikutnya.
+Profil skenario ada di [`backend/examples/`](backend/examples/). File JSON baru di folder itu otomatis muncul di pilihan skenario. Opsi `--profile` menerima profil lain dan `--output ../examples/campus-motor-run.json` mengganti rekaman replay; kedua path relatif terhadap `backend/`. Semua berjalan tanpa API key. Dialog masih kalimat cadangan dari argumen; engine sudah menyediakan hook `write_dialogue` untuk dialog AI.
 
 **Keluaran untuk tim visual.** `agents` berisi 50 persona beserta zona dan sikap awal. `events` mengikuti kontrak v1.1. Setiap perubahan skor menunjuk ke percakapan penyebab lewat `cause_event_ids`. Faktor numerik yang dipakai engine tersedia di `payload.influence_factors`. `snapshots` memuat seluruh state pada ronde 0–5, `metrics` memuat distribusi tiap ronde, dan `report` memuat distribusi akhir, asumsi, serta titik balik. Dalam graf, edge dari pendengar ke pembicara menyimpan kepercayaan pendengar pada pembicara.
 
