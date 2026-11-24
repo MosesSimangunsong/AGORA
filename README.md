@@ -2,7 +2,7 @@
 
 Simulasi "what-if" berbasis multi-agent AI. User mengetik skenario, lalu masyarakat 3D bereaksi secara real-time dan diakhiri laporan dampak.
 
-Desain produk terkini ada di [PRD final v1.1](docs/AGORA-3D-MVP/AGORA-3D-MVP/README.md).
+Desain produk terkini ada di [PRD final v1.1](docs/AGORA-3D-MVP/AGORA-3D-MVP/README.md). Untuk melanjutkan pengerjaan, mulai dari [apa yang sudah ada dan siapa melanjutkan apa](docs/LANJUTAN-TIM.md).
 
 ## Demo engine Python
 
