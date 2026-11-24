@@ -1,5 +1,6 @@
 import { useSimulation } from '../store'
 import type { ServerMessage } from '../types'
+import { handleChat } from './director'
 
 // Membuka koneksi ke backend dan meneruskan setiap pesan ke store.
 export function runSimulation(scenario: string) {
@@ -28,6 +29,7 @@ export function runSimulation(scenario: string) {
             [msg.speakerId]: { speakerId: msg.speakerId, text: msg.text, stance: msg.stance, at: Date.now() },
           },
         }))
+        handleChat(msg.speakerId, msg.text)
         break
       case 'done':
         set({ summary: msg.summary, phase: 'report' })
