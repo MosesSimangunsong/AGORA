@@ -97,6 +97,7 @@ export class Character {
     this.target = null;
     this._resolveArrival = null;
     this._stuckTime = 0;
+    this._lastPos = new THREE.Vector3();
 
     this.yaw = rng() * Math.PI * 2;
     this.root.rotation.y = this.yaw;
@@ -294,6 +295,9 @@ export class Character {
 
   update(dt, others) {
     const position = this.root.position;
+    // Perpindahan nyata sejak frame lalu (sudah termasuk dorongan keluar dari dinding).
+    const moved = dt > 0 ? position.distanceTo(this._lastPos) / dt : Infinity;
+    this._lastPos.copy(position);
     tmpDesired.set(0, 0, 0);
 
     if (this.target) {
@@ -330,7 +334,7 @@ export class Character {
 
     // Jika terhalang terlalu lama, anggap sudah cukup dekat supaya Promise tidak menggantung.
     if (this.target) {
-      this._stuckTime = speed < 0.3 ? this._stuckTime + dt : 0;
+      this._stuckTime = speed < 0.3 || moved < 0.3 ? this._stuckTime + dt : 0;
       if (this._stuckTime > 1.5) {
         this.target = null;
         this._settleArrival(true);

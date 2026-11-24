@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { WORLD, ZONES } from '../vocab.js';
+import { WALK, WORLD, ZONES } from '../vocab.js';
 import { clamp, mulberry32, randRange } from '../utils/random.js';
+import { MapKit } from './MapKit.js';
 
 // Komponen peta: lapangan kosong dengan jalan bersilang dan 5 zona.
 // Tombol perintah yang dipakai sutradara/ambient:
@@ -22,7 +23,11 @@ function flatMaterial(color) {
 }
 
 export class CampusMap {
-  constructor() {
+  // `template` opsional (lihat MapTemplates.js). Tanpa template = map generik "tanah kosong".
+  constructor(template = null) {
+    this.template = template;
+    // Rintangan: kotak {x, z, hx, hz} dan lingkaran {x, z, r}. Diisi saat membangun scenery.
+    this.obstacles = [];
     this.group = new THREE.Group();
     this.group.name = 'CampusMap';
     this.zonePads = new Map();
@@ -33,27 +38,28 @@ export class CampusMap {
 
   _build() {
     const { halfWidth: hw, halfDepth: hd } = WORLD;
+    const colors = this.template?.colors ?? {};
 
     // Rumput luar (di luar area jalan kaki).
-    const outer = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 + 60, hd * 2 + 60), flatMaterial(0x7fb069));
+    const outer = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 + 60, hd * 2 + 60), flatMaterial(colors.outer ?? 0x7fb069));
     outer.rotation.x = -Math.PI / 2;
     outer.receiveShadow = true;
     this.group.add(outer);
 
     // Lapangan utama (area yang boleh dilalui agent).
-    const field = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, hd * 2), flatMaterial(0x9ccc7a));
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, hd * 2), flatMaterial(colors.field ?? 0x9ccc7a));
     field.rotation.x = -Math.PI / 2;
     field.position.y = 0.005;
     field.receiveShadow = true;
     this.group.add(field);
 
-    this._buildRoads(hw, hd);
+    this._buildRoads(hw, hd, colors.road ?? 0x5b6168);
     this._buildZones();
     this._buildScenery(hw, hd);
   }
 
-  _buildRoads(hw, hd) {
-    const roadMaterial = flatMaterial(0x5b6168);
+  _buildRoads(hw, hd, roadColor) {
+    const roadMaterial = flatMaterial(roadColor);
     const horizontal = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 60, 0.04, ROAD_WIDTH), roadMaterial);
     horizontal.position.y = 0.02;
     horizontal.receiveShadow = true;
@@ -113,7 +119,7 @@ export class CampusMap {
 
       const labelElement = document.createElement('div');
       labelElement.className = 'zone-label';
-      labelElement.textContent = zone.label;
+      labelElement.textContent = this.template?.zones?.[zoneId]?.label ?? zone.label;
       const label = new CSS2DObject(labelElement);
       label.position.set(signX, 1.9, signZ);
       label.center.set(0.5, 1);
@@ -122,6 +128,12 @@ export class CampusMap {
   }
 
   _buildScenery(hw, hd) {
+    // Template bertema merakit bangunan dan pohonnya sendiri (di luar lapangan).
+    if (this.template) {
+      this.template.build(new MapKit(this.group, this.obstacles));
+      return;
+    }
+
     // Pohon dan lampu hanya di luar lapangan, jadi lapangan tetap kosong untuk agent.
     const rng = mulberry32(7);
     const trunkGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.8, 5);
@@ -151,6 +163,7 @@ export class CampusMap {
       tree.position.set(x, 0, z);
       tree.rotation.y = rng() * Math.PI;
       this.group.add(tree);
+      if (Math.abs(x) < WALK.halfWidth && Math.abs(z) < WALK.halfDepth) this.obstacles.push({ x, z, r: 0.5 * scale });
       placed++;
     }
 
@@ -178,9 +191,15 @@ export class CampusMap {
     return new THREE.Vector3(zone.center[0] + Math.cos(angle) * radius, 0, zone.center[1] + Math.sin(angle) * radius);
   }
 
+  // Titik acak di seluruh area jalan (bukan hanya lapangan), di luar rintangan.
   randomPoint(rng = Math.random) {
-    const { halfWidth: hw, halfDepth: hd } = WORLD;
-    return new THREE.Vector3(randRange(rng, -hw + 1, hw - 1), 0, randRange(rng, -hd + 1, hd - 1));
+    const { halfWidth: hw, halfDepth: hd } = WALK;
+    for (let i = 0; i < 20; i++) {
+      const x = randRange(rng, -hw + 1, hw - 1);
+      const z = randRange(rng, -hd + 1, hd - 1);
+      if (!this.isBlocked(x, z)) return new THREE.Vector3(x, 0, z);
+    }
+    return new THREE.Vector3(0, 0, 0);
   }
 
   randomPointNear(origin, radius, rng = Math.random) {
@@ -190,15 +209,101 @@ export class CampusMap {
     return this.clamp(point);
   }
 
+  // Menahan posisi di dalam area jalan dan mendorong keluar dari bangunan/pohon.
   clamp(vector) {
     const margin = 0.5;
-    vector.x = clamp(vector.x, -WORLD.halfWidth + margin, WORLD.halfWidth - margin);
-    vector.z = clamp(vector.z, -WORLD.halfDepth + margin, WORLD.halfDepth - margin);
+    const body = 0.45; // jari-jari badan agent
+    const limit = (v, half) => clamp(v, -half + margin, half - margin);
+    vector.x = limit(vector.x, WALK.halfWidth);
+    vector.z = limit(vector.z, WALK.halfDepth);
+
+    for (const o of this.obstacles) {
+      const dx = vector.x - o.x;
+      const dz = vector.z - o.z;
+      if (o.r !== undefined) {
+        const min = o.r + body;
+        const dist = Math.hypot(dx, dz);
+        if (dist < min) {
+          const nx = dist > 1e-4 ? dx / dist : 1;
+          const nz = dist > 1e-4 ? dz / dist : 0;
+          vector.x = o.x + nx * min;
+          vector.z = o.z + nz * min;
+        }
+      } else {
+        const px = o.hx + body - Math.abs(dx);
+        const pz = o.hz + body - Math.abs(dz);
+        if (px > 0 && pz > 0) {
+          if (px < pz) vector.x += (dx >= 0 ? 1 : -1) * px;
+          else vector.z += (dz >= 0 ? 1 : -1) * pz;
+        }
+      }
+    }
+    vector.x = limit(vector.x, WALK.halfWidth);
+    vector.z = limit(vector.z, WALK.halfDepth);
     return vector;
+  }
+
+  /** Apakah titik berada di dalam bangunan/pohon (dengan ruang ekstra `pad`). */
+  isBlocked(x, z, pad = 0.6) {
+    for (const o of this.obstacles) {
+      if (o.r !== undefined) {
+        if (Math.hypot(x - o.x, z - o.z) < o.r + pad) return true;
+      } else if (Math.abs(x - o.x) < o.hx + pad && Math.abs(z - o.z) < o.hz + pad) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Apakah garis lurus dari `a` ke `b` bebas dari rintangan? Dipakai agar agent tidak menabrak dinding. */
+  segmentClear(a, b, pad = 0.6) {
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    for (const o of this.obstacles) {
+      if (o.r !== undefined) {
+        const len2 = dx * dx + dz * dz || 1;
+        const t = clamp(((o.x - a.x) * dx + (o.z - a.z) * dz) / len2, 0, 1);
+        if (Math.hypot(a.x + dx * t - o.x, a.z + dz * t - o.z) < o.r + pad) return false;
+      } else {
+        // Garis vs kotak (metode slab).
+        const hx = o.hx + pad;
+        const hz = o.hz + pad;
+        let t0 = 0;
+        let t1 = 1;
+        let hit = true;
+        for (const [d, start, lo, hi] of [
+          [dx, a.x, o.x - hx, o.x + hx],
+          [dz, a.z, o.z - hz, o.z + hz],
+        ]) {
+          if (Math.abs(d) < 1e-9) {
+            if (start < lo || start > hi) hit = false;
+          } else {
+            let ta = (lo - start) / d;
+            let tb = (hi - start) / d;
+            if (ta > tb) [ta, tb] = [tb, ta];
+            t0 = Math.max(t0, ta);
+            t1 = Math.min(t1, tb);
+            if (t0 > t1) hit = false;
+          }
+        }
+        if (hit) return false;
+      }
+    }
+    return true;
   }
 
   highlightZone(zoneId, durationMs = 2500) {
     if (this.zonePads.has(zoneId)) this._pulses.set(zoneId, durationMs / 1000);
+  }
+
+  // Dipanggil saat map diganti: buang label HTML (CSS2D tidak membersihkannya sendiri).
+  dispose() {
+    this.group.traverse((object) => {
+      if (object.element?.parentNode) object.element.parentNode.removeChild(object.element);
+    });
+    for (const pad of this.zonePads.values()) pad.material.dispose();
+    this.zonePads.clear();
+    this._pulses.clear();
   }
 
   update(dt) {

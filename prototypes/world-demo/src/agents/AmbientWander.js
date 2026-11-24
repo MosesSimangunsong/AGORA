@@ -34,10 +34,18 @@ export class AmbientWander {
     }
   }
 
+  // Tujuan menyebar di seluruh map. Titik yang terhalang bangunan/pohon dicoret
+  // dan dicari ulang, supaya agent tidak berjalan menabrak dinding.
   _pickDestination(character) {
-    const roll = this.rng();
-    if (roll < 0.55) return this.map.randomPointNear(character.position, 6, this.rng);
-    if (roll < 0.85) return this.map.getZonePoint(pick(this.rng, ZONE_IDS), this.rng);
-    return this.map.randomPoint(this.rng);
+    const from = character.position;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const roll = this.rng();
+      let point;
+      if (roll < 0.2) point = this.map.randomPointNear(from, 10, this.rng);
+      else if (roll < 0.3) point = this.map.getZonePoint(pick(this.rng, ZONE_IDS), this.rng);
+      else point = this.map.randomPoint(this.rng);
+      if (!this.map.isBlocked(point.x, point.z) && this.map.segmentClear(from, point)) return point;
+    }
+    return this.map.getZonePoint(pick(this.rng, ZONE_IDS), this.rng);
   }
 }

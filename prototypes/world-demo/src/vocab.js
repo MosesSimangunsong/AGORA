@@ -8,6 +8,13 @@ export const WORLD = {
   halfDepth: 16,
 };
 
+// Batas area yang boleh dilalui agent di seluruh map (lebih luas dari lapangan di atas).
+// Bangunan dan pohon di luar lapangan menjadi rintangan; agent berjalan mengitarinya.
+export const WALK = {
+  halfWidth: 40,
+  halfDepth: 30,
+};
+
 // Lima zona netral sesuai 07-3D-VISUALIZATION.md (dipakai untuk prompt apa pun).
 // `center` di tiap zona = [x, z] di lantai. Sumbu z negatif = utara (atas layar).
 export const ZONES = {
@@ -19,6 +26,22 @@ export const ZONES = {
 };
 
 export const ZONE_IDS = Object.keys(ZONES);
+
+// Template map yang tersedia. `generic` adalah bawaan MVP (tanah kosong); sisanya bertema.
+// Semua memakai 5 zona di atas, jadi backend tetap hanya mengirim `zone_id`.
+export const MAP_IDS = [
+  'generic',
+  'sekolah',
+  'kampus',
+  'perkantoran',
+  'gedung_tinggi',
+  'pusat_belanja',
+  'perumahan',
+  'permukiman',
+  'rumah_sakit',
+  'klinik',
+  'pemerintahan',
+];
 
 // Kosakata tampilan badan. Peran bebas (dari profil skenario), tampilan tetap.
 export const APPEARANCES = ['casual', 'formal', 'uniform', 'worker', 'student'];

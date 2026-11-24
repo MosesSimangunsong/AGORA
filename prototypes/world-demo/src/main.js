@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { CampusMap } from './world/CampusMap.js';
+import { createMap, MAP_LABELS } from './world/createMap.js';
 import { AgentRegistry } from './agents/AgentRegistry.js';
 import { AmbientWander } from './agents/AmbientWander.js';
 import { Director } from './director/Director.js';
 import { DEMO_PERSONAS } from './data/personas.js';
-import { STANCE, WORLD, toCssColor } from './vocab.js';
+import { MAP_IDS, STANCE, WALK, toCssColor } from './vocab.js';
 import { clamp } from './utils/random.js';
 
 const container = document.getElementById('app');
@@ -70,7 +70,10 @@ function start() {
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
-  const map = new CampusMap();
+  // Template map dipilih lewat ?map=<id> atau dropdown di HUD (ID di vocab.js MAP_IDS).
+  const requested = new URLSearchParams(location.search).get('map');
+  let currentMapId = MAP_IDS.includes(requested) ? requested : 'generic';
+  let map = createMap(currentMapId);
   scene.add(map.group);
 
   const registry = new AgentRegistry(scene, map);
@@ -80,6 +83,39 @@ function start() {
   for (const character of registry.list) ambient.attach(character);
 
   const director = new Director({ registry, map });
+
+  // Ganti map tanpa mengubah agent: semua map memakai 5 zona dan batas lapangan yang sama.
+  function switchMap(mapId) {
+    if (mapId === currentMapId) return;
+    scene.remove(map.group);
+    map.dispose();
+    currentMapId = mapId;
+    map = createMap(mapId);
+    scene.add(map.group);
+    registry.map = map;
+    ambient.map = map;
+    director.map = map;
+    window.agora.map = map;
+  }
+
+  const mapSelect = document.getElementById('map-select');
+  for (const id of MAP_IDS) {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = MAP_LABELS[id];
+    mapSelect.append(option);
+  }
+  mapSelect.value = currentMapId;
+  mapSelect.addEventListener('change', () => {
+    switchMap(mapSelect.value);
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('map', mapSelect.value);
+      history.replaceState(null, '', url);
+    } catch {
+      // Abaikan: mengganti URL hanya kenyamanan.
+    }
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -96,8 +132,8 @@ function start() {
   // Batasi geser kamera agar tetap di area peta.
   controls.addEventListener('change', () => {
     const target = controls.target;
-    const dx = clamp(target.x, -WORLD.halfWidth, WORLD.halfWidth) - target.x;
-    const dz = clamp(target.z, -WORLD.halfDepth, WORLD.halfDepth) - target.z;
+    const dx = clamp(target.x, -WALK.halfWidth, WALK.halfWidth) - target.x;
+    const dz = clamp(target.z, -WALK.halfDepth, WALK.halfDepth) - target.z;
     if (dx !== 0 || dz !== 0) {
       target.x += dx;
       target.z += dz;
@@ -138,7 +174,7 @@ function start() {
   });
 
   // Akses dari console browser untuk mencoba sutradara (lihat README.md).
-  window.agora = { director, registry, map, ambient };
+  window.agora = { director, registry, map, ambient, switchMap };
 }
 
 buildLegend();
