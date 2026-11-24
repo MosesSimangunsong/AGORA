@@ -2,7 +2,7 @@
 
 Diperbarui 24 November 2026, waktu Asia/Jakarta.
 
-AGORA sudah memiliki engine awal yang menghitung 50 agen selama lima ronde dari profil skenario JSON, menghasilkan percakapan dan perubahan sikap yang dapat ditelusuri, lalu mengekspor rekaman untuk prototipe 3D. Pengembangan berikutnya perlu merapikan demo dan menyelesaikan commit, kemudian menghubungkan engine ke alur aplikasi sesuai PRD final.
+AGORA sudah memiliki engine awal yang menghitung 50 agen selama lima ronde dari profil skenario JSON, menghasilkan percakapan dan perubahan sikap yang dapat ditelusuri, lalu mengekspor rekaman untuk prototipe 3D. Tahap engine sudah di-commit. Arah berikutnya adalah simulasi live: user mengetik prompt lalu langsung melihat agen berinteraksi dan berubah sikap sampai laporan keluar, bukan layar loading. Lihat bagian **Posisi tahap saat ini**, **Arah berikutnya** dan **Panduan presentasi** di bawah.
 
 **Status penting saat diserahterimakan**
 
@@ -10,8 +10,8 @@ AGORA sudah memiliki engine awal yang menghitung 50 agen selama lima ronde dari 
 | --- | --- |
 | Lokasi kode baru | `/Users/tristanto/Documents/ChatGPT/AGORA` |
 | Branch kode baru | `feat/python-simulation-engine` |
-| Commit HEAD | `9ae662d`, dokumen PRD final dan prototipe dunia |
-| Status pekerjaan baru | File di working tree, termasuk sejumlah file untracked. Commit engine masih tertunda |
+| Commit engine | `772558f`, engine simulasi Python tahap awal dan replay presentasi. Perapian panel dan replay paralel menyusul pada commit berikutnya di branch yang sama |
+| Status pekerjaan baru | Sudah di-commit di branch fitur. Belum di-push ke `origin` |
 | Remote salinan kerja | `origin` menunjuk ke `/Users/tristanto/AGORA` |
 | Repo yang disebut pengguna | `/Users/tristanto/AGORA`, masih pada branch `dokumen-prd-final` dan commit `9ae662d` |
 | Remote repo tersebut | `git@github.com:MosesSimangunsong/AGORA.git` |
@@ -43,7 +43,7 @@ Target akhir produk mencakup prompt bebas, profil skenario oleh AI, 50 agen, lim
 | Replay Python | Memulihkan state dari checkpoint ke ronde tujuan, termasuk skor, zona, pengetahuan dan memori |
 | Laporan | Menghitung distribusi, perubahan sejak awal, pengaruh teratribusi dan hingga tiga sorotan perubahan berdasarkan event |
 | CLI | Menjalankan profil pilihan dan seed, menampilkan laporan, serta menyimpan JSON secara atomik |
-| Viewer presentasi | Memasangkan 50 persona ke prototipe 3D dan memainkan rekaman lengkap atau cuplikan titik balik |
+| Viewer presentasi | Memasangkan 50 persona ke prototipe 3D dan memainkan rekaman lengkap atau cuplikan titik balik. Diskusi satu ronde diputar paralel di 6 jalur, panel ringkas dengan progres ronde dan diskusi, hasil akhir baru tampil setelah replay selesai |
 
 Dialog memakai template dari argumen dengan gaya formal atau informal. Rekaman mencatat `dialogue_source = fallback` dan event `LLM_FALLBACK` dengan alasan `OFFLINE_MODE`. Engine baru menjalankan nol panggilan AI.
 
@@ -161,6 +161,8 @@ Di sandbox sebelumnya, akses cache uv default dibatasi. CLI berhasil dijalankan 
 
 **Urutan kelanjutan yang diusulkan**
 
+Langkah 1–4 selesai pada 24 November 2026. Lanjutkan dari langkah 5.
+
 1. Baca dokumen ini, lalu periksa `pwd`, branch, `git status`, remote dan diff di salinan kerja. Cocokkan dengan kondisi terkini karena catatan ini adalah snapshot handoff.
 2. Rapikan dua hal pada panel replay yang tercatat di atas. Uji cuplikan sampai selesai dan periksa bahwa dialog, event penyebab serta perubahan skor tetap bisa dibaca.
 3. Jalankan pengujian backend, build frontend dan pemeriksaan diff. Sertakan file untracked engine, tes, profil, fixture, viewer dan handoff ketika menyiapkan commit. Pengujian fixture membandingkan hasil semantik dengan engine.
@@ -170,6 +172,56 @@ Di sandbox sebelumnya, akses cache uv default dibatasi. CLI berhasil dijalankan 
 
 Untuk presentasi dari kondisi sekarang, cuplikan pada `/demo` dan laporan CLI sudah menunjukkan rantai profil, diskusi, perubahan skor dan laporan. Pengembangan MVP lengkap mengikuti pekerjaan terbuka di atas.
 
+**Posisi tahap saat ini**
+
+| Tahap | Isi | Status |
+| --- | --- | --- |
+| 0. PRD final v1.1 | Spesifikasi, keputusan tim, roadmap, prototipe dunia | Selesai, commit `9ae662d` |
+| **1. Engine offline** | Profil JSON → 50 agen → 5 ronde → event, snapshot, laporan. Rekaman diputar di prototipe 3D | **Selesai, posisi sekarang** |
+| 2. Engine live | Engine mengirim event per ronde lewat SSE, frontend memutarnya langsung | Belum dimulai |
+| 3. Prompt ke profil AI | Prompt bebas, aturan topik sensitif, profil oleh AI, layar konfirmasi | Belum dimulai |
+| 4. Investigasi | Inspector, Reason Explorer, opinion timeline, event feed, laporan | Belum dimulai |
+| 5. LLM selektif | Nama/bio, dialog terpilih, laporan AI dengan budget sekitar 30 panggilan per run | Belum dimulai |
+
+Durasi yang perlu dibedakan saat menjelaskan:
+
+| Bagian | Durasi |
+| --- | --- |
+| Engine menghitung 50 agen × 5 ronde | sekitar 0,1 detik |
+| Replay penuh di 3D, 66 diskusi diputar 6 jalur paralel per ronde | sekitar 3,5 menit (terukur 29 diskusi pada detik ke-91), sesuai target PRD 3–5 menit |
+| Cuplikan titik balik Nanda → Bayu | sekitar 20 detik |
+
+Sebelum perubahan paralel, replay penuh memutar diskusi satu per satu dan memakan sekitar 10–12 menit. Dengan 4 jalur terukur sekitar 5,5–6 menit, sehingga dipakai 6 jalur. Paralel aman karena scheduler engine menjamin satu percakapan per agen per slot, dan rekaman campus-motor memakai satu slot per ronde. Jumlah jalur diatur oleh `PARALLEL_LANES` di `prototypes/world-demo/src/start.js`.
+
+**Arah berikutnya: simulasi live yang terlihat**
+
+Target tim adalah pengalaman seperti acuan "microfish AI" yang disebut pengguna: user mengetik prompt, lalu langsung menonton agen bertemu, berbicara, saling memengaruhi dan berubah sikap secara real-time sampai laporan keluar. Proses menunggu ikut divisualisasikan, tidak berupa teks "loading simulation". Arah ini sejalan dengan PRD (FR live via SSE, kecepatan 1x) dan menjadi tahap 2–3 di atas.
+
+Rancangan yang disarankan, memakai yang sudah ada:
+
+1. **Engine sebagai generator.** Ubah loop ronde di `backend/app/engine.py` agar menghasilkan event per slot (`yield`) selain mengembalikan rekaman utuh. Rumus, seed dan bukti event tidak berubah, sehingga pengujian determinisme tetap berlaku. Rekaman akhir tetap sama dengan hasil `simulate`.
+2. **SSE.** Endpoint `GET /api/v1/simulations/{id}/stream` mengirim event yang sudah tersimpan, dengan reconnect berdasarkan `sequence_no` atau `Last-Event-ID` (09-API-EVENT-CONTRACTS).
+3. **Player yang sama untuk live dan replay.** `start.js` sudah menyusun event menjadi rantai diskusi → perubahan sikap dan memutarnya per ronde. Untuk live, sumber event diganti dari `fetch` JSON menjadi `EventSource`, lalu rantai diputar saat event penyebab dan akibatnya sudah tiba. Director tetap satu-satunya penerjemah event ke animasi.
+4. **Fase tunggu yang hidup.** Saat AI menyusun profil dan persona, dunia sudah tampil: agen muncul satu per satu sesuai peran yang diumumkan, zona menyala, dan pengumuman keputusan diperagakan sebagai event `ANNOUNCEMENT`. Setiap visual yang menyatakan isi simulasi wajib berasal dari event asli. Gerak ambient boleh dekoratif.
+5. **Tempo.** Engine jauh lebih cepat dari animasi. Latensi utama berasal dari panggilan AI untuk dialog. Antrekan event, putar di 1x, dan jangan buang event (04-SYSTEM-ARCHITECTURE, Live vs tontonan).
+
+Catatan lingkup: model AGORA adalah sikap terhadap satu pertanyaan keputusan. Prompt berupa kejadian, misalnya "bagaimana jika ada korban meninggal di mal", perlu diubah AI menjadi pertanyaan yang bisa disikapi, misalnya "Perlukah pemeriksaan keamanan wajib di pintu masuk mal?". Simulasi kepanikan, evakuasi atau rumor (`RUMOR`, `REACTION`) berada di P1 dan memperluas PRD. Catat sebagai keputusan tim di `14-DECISIONS-ASSUMPTIONS.md` sebelum dikerjakan. Map tetap generik sesuai D-02.
+
+**Panduan presentasi tahap engine**
+
+Bingkai sebagai "tahap 1: engine", bukan produk jadi. Alur sekitar 5 menit:
+
+1. **Masalah dan ide** (30 detik). Sulit membayangkan dinamika sosial dari suatu keputusan. AGORA menguji keputusan pada masyarakat sintetis 50 agen.
+2. **Profil skenario** (30 detik). Tunjukkan `backend/examples/campus-motor.json`: pertanyaan utama, peran dan dampak, argumen yang beredar. Di tahap 3 profil ini dibuat AI dari prompt bebas.
+3. **Engine berjalan** (1 menit). Jalankan `npm run demo:engine -- --seed 42`. Tabel per ronde keluar dalam sekejap. Jalankan ulang untuk menunjukkan hasil yang sama persis.
+4. **Titik balik di 3D** (1 menit). Buka `http://127.0.0.1:8765/demo`. Nanda berbicara kepada Bayu tentang ongkos (`evt_0040`), skor Bayu −20 → −21, Netral → Menolak (`evt_0041`). Tekankan bahwa angka berasal dari engine, sedangkan 3D hanya memperagakan.
+5. **Suasana keseluruhan** (opsional, 30–60 detik). Klik "Putar dari awal" untuk memperlihatkan beberapa percakapan paralel, lalu hentikan. Replay penuh sekitar 3,5 menit.
+6. **Rencana berikutnya** (1 menit). Tabel tahap 2–5 di atas, dengan target pengalaman live dari prompt sampai laporan.
+
+Kalimat kunci: "Engine menghitung simulasi dalam sekitar 0,1 detik dan setiap perubahan sikap tercatat bersama percakapan penyebabnya. Yang kalian lihat di 3D adalah tontonan dari catatan itu. Tahap berikutnya membuat tontonan ini berjalan live begitu user mengetik prompt."
+
+Persiapan sebelum presentasi: jalankan `npm run demo:replay`, buka kedua URL sekali agar Three.js dari CDN sudah termuat, dan siapkan terminal di root repo. Tampilan 3D membutuhkan internet untuk CDN Three.js. Jika gagal, viewer menampilkan rekaman dalam bentuk teks.
+
 **Prompt siap tempel untuk sesi lanjutan**
 
 ```text
@@ -177,14 +229,12 @@ Lanjutkan pekerjaan AGORA dari handoff yang ada.
 
 Gunakan workspace /Users/tristanto/Documents/ChatGPT/AGORA.
 Baca docs/HANDOFF-ENGINE.md, lalu verifikasi branch, git status, remote dan diff.
-Branch yang dicatat adalah feat/python-simulation-engine dengan perubahan engine
-yang masih belum di-commit pada saat handoff dibuat.
+Tahap engine offline sudah di-commit di feat/python-simulation-engine.
 
-Tujuan awal saya adalah engine simulasi Python tahap awal yang siap presentasi
-dan langsung di-commit. Engine, fixture dan viewer awal sudah tersedia.
-Mulai dengan merapikan panel replay yang tercatat di handoff, jalankan tes serta
-build, kemudian selesaikan commit tahap ini pada branch fitur.
-Periksa lokasi repo dan remote sebelum memindahkan branch ke repo utama.
+Lanjutkan ke tahap 2: engine live. Ubah engine agar menghasilkan event per slot,
+siapkan kontrak Pydantic, penyimpanan run dan endpoint SSE, lalu sambungkan
+player di prototipe ke EventSource dengan player yang sama untuk live dan replay.
+Ikuti bagian "Arah berikutnya" di handoff.
 
 Pakai PRD final v1.1 sebagai acuan produk. Pertahankan aturan skor, determinisme
 dan bukti event. Laporkan hasil aktual, hash commit dan sisa integrasi MVP.

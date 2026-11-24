@@ -37,6 +37,17 @@ export class Director {
     });
   }
 
+  // Memainkan satu event langsung tanpa antrean, untuk diskusi satu slot yang
+  // berjalan bersamaan. Urutan per rantai diskusi dijaga oleh pemanggil.
+  async play(event) {
+    const handler = this.handlers[event.type];
+    try {
+      if (handler) await handler(event);
+    } catch (error) {
+      console.error('Gagal memainkan event', event, error);
+    }
+  }
+
   get backlog() {
     return this.queue.length;
   }

@@ -5,6 +5,7 @@ const query = new URLSearchParams(location.search);
 const replay = query.get('replay') === '1';
 const el = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const PARALLEL_LANES = 6;
 
 async function openWorld(personas) {
   try {
@@ -46,7 +47,9 @@ async function playRecording() {
   const { profile, agents, events, report, seed } = await response.json();
   const names = new Map(agents.map((agent) => [agent.agent_id, agent.display_name]));
   el('scenario').textContent = profile.main_question;
-  el('run-info').textContent = `Replay · Seed ${seed} · ${agents.length} agent`;
+  const offline = events.some((e) => e.type === 'LLM_FALLBACK');
+  el('run-info').textContent =
+    `Replay · Seed ${seed} · ${agents.length} agent${offline ? ' · dialog cadangan (offline)' : ''}`;
   const counts = report.final_distribution;
   el('distribution').textContent = `${counts.support} setuju · ${counts.neutral} netral · ${counts.oppose} menolak`;
   el('synthetic-warning').textContent = report.synthetic_warning;
@@ -75,36 +78,75 @@ async function playRecording() {
     el('evidence').textContent = `Titik balik ronde ${turningPoint.round} · ${describe(turningPoint, names)}`;
   }
 
+  const lastRound = Math.max(...events.map((e) => e.round));
+  const totalDiscussions = events.slice(startIndex, endIndex).filter((e) => e.type === 'DISCUSSION').length;
+  let discussionNo = 0;
   const byId = new Map(events.map((e) => [e.event_id, e]));
+  const line = (e) => `${e.event_id} · ${describe(e, names)}`;
   function displayEvent(event) {
-    // Event meta tidak boleh menimpa bukti sosial yang sedang dibaca.
-    if (event.type === 'LLM_FALLBACK') {
-      el('dialogue-source').textContent = `${event.event_id} · ${describe(event, names)}`;
-      return;
-    }
-    el('event-status').textContent = `Ronde ${event.round} · ${event.event_id} · ${event.type}`;
-    const line = (e) => `${e.event_id} · ${describe(e, names)}`;
+    // Event meta cukup diringkas di run-info agar tidak menimpa bukti sosial.
+    if (event.type === 'LLM_FALLBACK') return;
+    if (event.type === 'DISCUSSION') discussionNo += 1;
+    el('event-status').textContent =
+      `Ronde ${event.round}/${lastRound} · Diskusi ${discussionNo}/${totalDiscussions}`;
     const cause = event.type === 'STANCE_CHANGE' && byId.get(event.cause_event_ids[0]);
     // Perubahan skor tetap ditampilkan bersama kutipan percakapan penyebabnya.
     el('event-description').textContent = cause ? `${line(cause)}\n${line(event)}` : line(event);
   }
 
-  // Bukti pertama dapat dibaca sambil renderer dan modul Three.js dimuat.
-  if (events[startIndex]) displayEvent(events[startIndex]);
-  const world = await openWorld([...cast.values()]);
+  // Susun langkah: pengumuman berdiri sendiri, diskusi satu ronde dikumpulkan
+  // bersama perubahan sikap dan event meta yang disebabkannya.
+  const steps = [];
+  const chains = new Map();
   for (const event of events.slice(startIndex, endIndex)) {
-    displayEvent(event);
-    if (world) {
-      const visible = new Set(event.type === 'ANNOUNCEMENT' ? [] : [...event.actor_ids, ...event.target_ids]);
-      for (const character of world.registry.list) character.nameTag.visible = visible.has(character.id);
-      await world.director.enqueue(event);
+    const chain = chains.get(event.cause_event_ids[0]);
+    if (event.type === 'DISCUSSION') {
+      const fresh = [event];
+      chains.set(event.event_id, fresh);
+      const last = steps.at(-1);
+      if (last?.round === event.round) last.chains.push(fresh);
+      else steps.push({ round: event.round, chains: [fresh] });
+    } else if (chain) {
+      chain.push(event);
     } else {
-      await wait(event.type === 'DISCUSSION' ? 2600 : 1100);
+      steps.push({ round: null, chains: [[event]] });
     }
+  }
+
+  // Bukti pertama dapat dibaca sambil renderer dan modul Three.js dimuat.
+  if (events[startIndex]) el('event-description').textContent = line(events[startIndex]);
+  const world = await openWorld([...cast.values()]);
+  const active = new Set();
+  const syncTags = () => {
+    if (world) for (const character of world.registry.list) character.nameTag.visible = active.has(character.id);
+  };
+  async function runChain(chain) {
+    const head = chain[0];
+    const people = head.type === 'ANNOUNCEMENT' ? [] : [...head.actor_ids, ...head.target_ids];
+    for (const id of people) active.add(id);
+    syncTags();
+    for (const event of chain) {
+      displayEvent(event);
+      if (world) await world.director.play(event);
+      else if (event.type !== 'LLM_FALLBACK') await wait(event.type === 'DISCUSSION' ? 2600 : 1100);
+    }
+    for (const id of people) active.delete(id);
+    syncTags();
+  }
+  // Engine menjamin satu percakapan per agen per slot, jadi diskusi satu ronde
+  // aman diputar bersamaan. Batas jalur menjaga gelembung tetap terbaca.
+  const lanes = world ? PARALLEL_LANES : 1;
+  for (const step of steps) {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(lanes, step.chains.length) }, async (_, lane) => {
+      await wait(lane * 700);
+      while (next < step.chains.length) await runChain(step.chains[next++]);
+    }));
   }
   el('event-status').textContent = excerpt
     ? `Cuplikan titik balik selesai · ${parent.event_id} → ${turningPoint.event_id}`
-    : 'Replay selesai';
+    : `Replay selesai · ${totalDiscussions} diskusi`;
+  el('report').hidden = false;
   el('report').open = true;
 }
 
