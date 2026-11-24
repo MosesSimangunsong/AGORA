@@ -1,11 +1,13 @@
 import { DEMO_PERSONAS } from './data/personas.js';
-import { STANCE } from './vocab.js';
+import { STANCE, toCssColor } from './vocab.js';
 
 const query = new URLSearchParams(location.search);
 const replay = query.get('replay') === '1';
 const el = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const PARALLEL_LANES = 6;
+const FEED_SIZE = 4;
+const STANCE_ORDER = ['support', 'neutral', 'oppose'];
 
 async function openWorld(personas) {
   try {
@@ -38,6 +40,47 @@ function describe(event, names) {
   return `Dialog cadangan · ${event.payload.reason}`;
 }
 
+const node = (tag, className, text) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+};
+
+// Bar distribusi sikap yang bergeser setiap kali event STANCE_CHANGE melewati ambang.
+function opinionBar(counts) {
+  const bar = el('dist-bar');
+  const legend = el('dist-legend');
+  const segments = {};
+  const values = {};
+  for (const label of STANCE_ORDER) {
+    const color = toCssColor(STANCE[label].color);
+    segments[label] = bar.appendChild(node('span'));
+    segments[label].style.background = color;
+    const item = legend.appendChild(node('li'));
+    item.appendChild(node('i')).style.background = color;
+    values[label] = item.appendChild(node('b'));
+    item.append(` ${STANCE[label].label}`);
+  }
+  const render = () => {
+    for (const label of STANCE_ORDER) {
+      segments[label].style.flexGrow = counts[label];
+      values[label].textContent = counts[label];
+    }
+    bar.setAttribute('aria-label',
+      STANCE_ORDER.map((label) => `${counts[label]} ${STANCE[label].label.toLowerCase()}`).join(', '));
+  };
+  render();
+  return (from, to) => {
+    counts[from] -= 1;
+    counts[to] += 1;
+    render();
+    bar.classList.remove('pulse');
+    void bar.offsetWidth; // mulai ulang animasi
+    bar.classList.add('pulse');
+  };
+}
+
 async function playRecording() {
   document.body.classList.add('replaying');
   el('replay').hidden = false;
@@ -46,12 +89,18 @@ async function playRecording() {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { profile, agents, events, report, seed } = await response.json();
   const names = new Map(agents.map((agent) => [agent.agent_id, agent.display_name]));
+  const roles = new Map(agents.map((agent) => [agent.agent_id, agent.role_label]));
   el('scenario').textContent = profile.main_question;
   const offline = events.some((e) => e.type === 'LLM_FALLBACK');
-  el('run-info').textContent =
-    `Replay · Seed ${seed} · ${agents.length} agent${offline ? ' · dialog cadangan (offline)' : ''}`;
-  const counts = report.final_distribution;
-  el('distribution').textContent = `${counts.support} setuju · ${counts.neutral} netral · ${counts.oppose} menolak`;
+  el('run-info').textContent = `Seed ${seed} · ${agents.length} agen${offline ? ' · dialog offline' : ''}`;
+  const final = report.final_distribution;
+  const initial = report.initial_distribution;
+  const delta = (label) => {
+    const change = final[label] - initial[label];
+    return change ? ` (${change > 0 ? '+' : ''}${change})` : '';
+  };
+  el('distribution').textContent = STANCE_ORDER
+    .map((label) => `${final[label]} ${STANCE[label].label.toLowerCase()}${delta(label)}`).join(' · ');
   el('synthetic-warning').textContent = report.synthetic_warning;
 
   const turningPoint = events.find((e) => e.event_id === report.turning_points[0]?.event_id);
@@ -78,20 +127,53 @@ async function playRecording() {
     el('evidence').textContent = `Titik balik ronde ${turningPoint.round} · ${describe(turningPoint, names)}`;
   }
 
+  const counts = { support: 0, neutral: 0, oppose: 0 };
+  for (const agent of cast.values()) counts[agent.stance_label] += 1;
+  const shiftOpinion = opinionBar(counts);
+
   const lastRound = Math.max(...events.map((e) => e.round));
+  const roundStrip = el('rounds');
+  roundStrip.style.setProperty('--round-count', lastRound);
+  const roundCells = Array.from({ length: lastRound }, () => roundStrip.appendChild(node('li')));
+  const showRound = (round) => {
+    el('round-label').textContent = `Ronde ${round}/${lastRound}`;
+    roundCells.forEach((cell, index) => {
+      cell.className = index + 1 < round ? 'done' : index + 1 === round ? 'current' : '';
+    });
+  };
+
   const totalDiscussions = events.slice(startIndex, endIndex).filter((e) => e.type === 'DISCUSSION').length;
   let discussionNo = 0;
-  const byId = new Map(events.map((e) => [e.event_id, e]));
-  const line = (e) => `${e.event_id} · ${describe(e, names)}`;
+  const feed = el('feed');
+  const feedItems = new Map();
   function displayEvent(event) {
-    // Event meta cukup diringkas di run-info agar tidak menimpa bukti sosial.
-    if (event.type === 'LLM_FALLBACK') return;
-    if (event.type === 'DISCUSSION') discussionNo += 1;
-    el('event-status').textContent =
-      `Ronde ${event.round}/${lastRound} · Diskusi ${discussionNo}/${totalDiscussions}`;
-    const cause = event.type === 'STANCE_CHANGE' && byId.get(event.cause_event_ids[0]);
-    // Perubahan skor tetap ditampilkan bersama kutipan percakapan penyebabnya.
-    el('event-description').textContent = cause ? `${line(cause)}\n${line(event)}` : line(event);
+    showRound(event.round);
+    if (event.type === 'DISCUSSION') {
+      discussionNo += 1;
+      el('event-status').textContent = `${discussionNo}/${totalDiscussions}`;
+      const item = node('li');
+      item.title = event.event_id;
+      const who = item.appendChild(node('div', 'who'));
+      who.append(names.get(event.actor_ids[0]), node('small', '', roles.get(event.actor_ids[0])), ' → ',
+        names.get(event.target_ids[0]), node('small', '', roles.get(event.target_ids[0])));
+      item.appendChild(node('q', '', event.payload.dialogue));
+      feed.prepend(item);
+      feedItems.set(event.event_id, item);
+      while (feed.children.length > FEED_SIZE) feed.lastElementChild.remove();
+    } else if (event.type === 'STANCE_CHANGE') {
+      const patch = event.state_patch[event.target_ids[0]];
+      const switched = patch.label_before !== patch.label_after;
+      if (switched) shiftOpinion(patch.label_before, patch.label_after);
+      const chip = node('span', switched ? 'shift switch' : 'shift',
+        `${names.get(event.target_ids[0])} ${patch.stance_before} → ${patch.stance_after}` +
+        (switched ? ` · ${STANCE[patch.label_before].label} → ${STANCE[patch.label_after].label}` : ''));
+      chip.title = `${event.event_id}, penyebab ${event.cause_event_ids.join(', ')}`;
+      feedItems.get(event.cause_event_ids[0])?.appendChild(chip);
+    } else if (event.type === 'ANNOUNCEMENT') {
+      const item = node('li');
+      item.append(node('div', 'who', 'Pengumuman'), node('q', '', event.payload.text));
+      feed.prepend(item);
+    }
   }
 
   // Susun langkah: pengumuman berdiri sendiri, diskusi satu ronde dikumpulkan
@@ -113,8 +195,7 @@ async function playRecording() {
     }
   }
 
-  // Bukti pertama dapat dibaca sambil renderer dan modul Three.js dimuat.
-  if (events[startIndex]) el('event-description').textContent = line(events[startIndex]);
+  showRound(events[startIndex]?.round ?? 1);
   const world = await openWorld([...cast.values()]);
   const active = new Set();
   const syncTags = () => {
@@ -143,18 +224,19 @@ async function playRecording() {
       while (next < step.chains.length) await runChain(step.chains[next++]);
     }));
   }
-  el('event-status').textContent = excerpt
-    ? `Cuplikan titik balik selesai · ${parent.event_id} → ${turningPoint.event_id}`
-    : `Replay selesai · ${totalDiscussions} diskusi`;
-  el('report').hidden = false;
-  el('report').open = true;
+  el('event-status').textContent = 'Selesai';
+  if (!excerpt) {
+    roundCells.forEach((cell) => { cell.className = 'done'; });
+    el('report').hidden = false;
+  }
 }
 
 if (replay) {
   playRecording().catch((error) => {
     console.error(error);
-    el('event-status').textContent = 'Rekaman tidak dapat diputar.';
-    el('event-description').textContent = 'Periksa file examples/campus-motor-run.json dan jalankan server dari root repo.';
+    el('event-status').textContent = 'Gagal';
+    el('feed').replaceChildren(node('li', '',
+      'Rekaman tidak dapat diputar. Periksa examples/campus-motor-run.json dan jalankan server dari root repo.'));
   });
 } else {
   openWorld(DEMO_PERSONAS);

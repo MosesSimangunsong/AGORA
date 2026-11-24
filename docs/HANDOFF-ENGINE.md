@@ -43,7 +43,7 @@ Target akhir produk mencakup prompt bebas, profil skenario oleh AI, 50 agen, lim
 | Replay Python | Memulihkan state dari checkpoint ke ronde tujuan, termasuk skor, zona, pengetahuan dan memori |
 | Laporan | Menghitung distribusi, perubahan sejak awal, pengaruh teratribusi dan hingga tiga sorotan perubahan berdasarkan event |
 | CLI | Menjalankan profil pilihan dan seed, menampilkan laporan, serta menyimpan JSON secara atomik |
-| Viewer presentasi | Memasangkan 50 persona ke prototipe 3D dan memainkan rekaman lengkap atau cuplikan titik balik. Diskusi satu ronde diputar paralel di 6 jalur, panel ringkas dengan progres ronde dan diskusi, hasil akhir baru tampil setelah replay selesai |
+| Viewer presentasi | Memasangkan 50 persona ke prototipe 3D dan memainkan rekaman lengkap atau cuplikan titik balik. Diskusi satu ronde diputar paralel di 6 jalur. Kartu AGORA berisi pertanyaan, strip 5 ronde, bar distribusi sikap yang bergeser saat ada perpindahan kategori, feed 4 percakapan terbaru dengan kutipan dan chip perubahan skor (kuning jika pindah kategori), serta hasil akhir setelah replay selesai |
 
 Dialog memakai template dari argumen dengan gaya formal atau informal. Rekaman mencatat `dialogue_source = fallback` dan event `LLM_FALLBACK` dengan alasan `OFFLINE_MODE`. Engine baru menjalankan nol panggilan AI.
 
@@ -188,7 +188,7 @@ Durasi yang perlu dibedakan saat menjelaskan:
 | Bagian | Durasi |
 | --- | --- |
 | Engine menghitung 50 agen × 5 ronde | sekitar 0,1 detik |
-| Replay penuh di 3D, 66 diskusi diputar 6 jalur paralel per ronde | sekitar 3,5 menit (terukur 29 diskusi pada detik ke-91), sesuai target PRD 3–5 menit |
+| Replay penuh di 3D, 66 diskusi diputar 6 jalur paralel per ronde | sekitar 3,5–4 menit (terukur 29 diskusi pada detik ke-91 sebelum gelembung dialog diperpanjang menjadi 3–6,5 detik), sesuai target PRD 3–5 menit |
 | Cuplikan titik balik Nanda → Bayu | sekitar 20 detik |
 
 Sebelum perubahan paralel, replay penuh memutar diskusi satu per satu dan memakan sekitar 10–12 menit. Dengan 4 jalur terukur sekitar 5,5–6 menit, sehingga dipakai 6 jalur. Paralel aman karena scheduler engine menjamin satu percakapan per agen per slot, dan rekaman campus-motor memakai satu slot per ronde. Jumlah jalur diatur oleh `PARALLEL_LANES` di `prototypes/world-demo/src/start.js`.
@@ -214,8 +214,8 @@ Bingkai sebagai "tahap 1: engine", bukan produk jadi. Alur sekitar 5 menit:
 1. **Masalah dan ide** (30 detik). Sulit membayangkan dinamika sosial dari suatu keputusan. AGORA menguji keputusan pada masyarakat sintetis 50 agen.
 2. **Profil skenario** (30 detik). Tunjukkan `backend/examples/campus-motor.json`: pertanyaan utama, peran dan dampak, argumen yang beredar. Di tahap 3 profil ini dibuat AI dari prompt bebas.
 3. **Engine berjalan** (1 menit). Jalankan `npm run demo:engine -- --seed 42`. Tabel per ronde keluar dalam sekejap. Jalankan ulang untuk menunjukkan hasil yang sama persis.
-4. **Titik balik di 3D** (1 menit). Buka `http://127.0.0.1:8765/demo`. Nanda berbicara kepada Bayu tentang ongkos (`evt_0040`), skor Bayu −20 → −21, Netral → Menolak (`evt_0041`). Tekankan bahwa angka berasal dari engine, sedangkan 3D hanya memperagakan.
-5. **Suasana keseluruhan** (opsional, 30–60 detik). Klik "Putar dari awal" untuk memperlihatkan beberapa percakapan paralel, lalu hentikan. Replay penuh sekitar 3,5 menit.
+4. **Titik balik di 3D** (1 menit). Buka `http://127.0.0.1:8765/demo`. Nanda berbicara kepada Bayu tentang ongkos (`evt_0040`), skor Bayu −20 → −21, Netral → Menolak (`evt_0041`). Di kartu, chip kuning muncul di bawah kutipan dan bar distribusi bergeser. Tekankan bahwa angka berasal dari engine, sedangkan 3D hanya memperagakan.
+5. **Suasana keseluruhan** (opsional, 30–60 detik). Klik "Putar ulang" untuk memperlihatkan beberapa percakapan paralel. Feed di kartu memastikan dialog yang terlewat di 3D tetap terbaca. Replay penuh sekitar 3,5–4 menit.
 6. **Rencana berikutnya** (1 menit). Tabel tahap 2–5 di atas, dengan target pengalaman live dari prompt sampai laporan.
 
 Kalimat kunci: "Engine menghitung simulasi dalam sekitar 0,1 detik dan setiap perubahan sikap tercatat bersama percakapan penyebabnya. Yang kalian lihat di 3D adalah tontonan dari catatan itu. Tahap berikutnya membuat tontonan ini berjalan live begitu user mengetik prompt."

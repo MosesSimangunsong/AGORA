@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function dialogueDuration(text) {
-  return Math.min(6000, Math.max(2000, 1500 + text.length * 45));
+  return Math.min(6500, Math.max(3000, 1500 + text.length * 50));
 }
 
 export class Director {
