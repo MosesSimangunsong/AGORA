@@ -61,6 +61,60 @@ body {
   width: 300px;
 }
 
+.replaying .hud {
+  width: 360px;
+  max-height: calc(100% - 100px);
+  overflow: auto;
+}
+
+.replaying .hud-sub {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+#replay {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#replay nav {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0 14px;
+}
+
+#replay a {
+  color: var(--accent);
+}
+
+#replay p {
+  margin: 5px 0 12px;
+}
+
+#replay #evidence {
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+}
+
+#event-description {
+  white-space: pre-line;
+}
+
+#run-info, #synthetic-warning, #render-status, #dialogue-source {
+  color: var(--muted);
+}
+
+#replay summary {
+  cursor: pointer;
+}
+
+.hint[hidden] {
+  display: none;
+}
+
 .hud-title {
   display: flex;
   align-items: center;

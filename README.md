@@ -2,8 +2,29 @@
 
 Simulasi "what-if" berbasis multi-agent AI. User mengetik skenario, lalu masyarakat 3D bereaksi secara real-time dan diakhiri laporan dampak.
 
-- PRD dan user stories: https://claude.ai/artifact/3fFAKEM6ed84MaH99434Dp
-- Target versi yang bisa dicoba: **19 November 2026**
+Desain produk terkini ada di [PRD final v1.1](docs/AGORA-3D-MVP/AGORA-3D-MVP/README.md).
+
+## Demo engine Python
+
+Untuk presentasi, jalankan dari root repo dengan Node dan uv terpasang.
+
+```sh
+npm run demo:replay
+```
+
+Buka [cuplikan perubahan sikap](http://127.0.0.1:8765/demo). Demo memutar [rekaman seed 42](examples/campus-motor-run.json) untuk skenario larangan motor di kampus. Panel menunjukkan percakapan penyebab, skor sebelum dan sesudah, serta distribusi akhir. Pilih **Putar dari awal** untuk mengikuti lima ronde. Tampilan 3D memuat Three.js dari CDN. Panel teks juga bisa memutar rekaman saat WebGL atau CDN tidak tersedia.
+
+Untuk menghitung simulasi baru dan menampilkan laporan di terminal:
+
+```sh
+npm run demo:engine -- --seed 42
+```
+
+Engine menerima [profil JSON](backend/examples/campus-motor.json) berisi peran, kepentingan, argumen dan ronde rilis. Opsi `--profile` menerima profil lain. Opsi `--output ../examples/campus-motor-run.json` mengganti rekaman yang dibuka viewer. Kedua path relatif terhadap `backend/`. Simulasi dan replay berjalan tanpa API key. Integrasi prompt bebas, SQLite, dan streaming SSE dijadwalkan pada tahap berikutnya.
+
+**Keluaran untuk tim visual.** `agents` berisi 50 persona beserta zona dan sikap awal. `events` mengikuti kontrak v1.1. Setiap perubahan skor menunjuk ke percakapan penyebab lewat `cause_event_ids`. Faktor numerik yang dipakai engine tersedia di `payload.influence_factors`. `snapshots` memuat seluruh state pada ronde 0–5, `metrics` memuat distribusi tiap ronde, dan `report` memuat distribusi akhir, asumsi, serta titik balik. Dalam graf, edge dari pendengar ke pembicara menyimpan kepercayaan pendengar pada pembicara.
+
+Profil dan seed yang sama menghasilkan populasi, interaksi, skor, dan laporan yang sama. ID run dan waktu pencatatan dibuat per eksekusi. Jalankan uji engine dengan `uv run --directory backend python -m unittest discover -s tests`.
 
 ## Struktur repo
 

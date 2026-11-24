@@ -5,16 +5,11 @@ import { CampusMap } from './world/CampusMap.js';
 import { AgentRegistry } from './agents/AgentRegistry.js';
 import { AmbientWander } from './agents/AmbientWander.js';
 import { Director } from './director/Director.js';
-import { DEMO_PERSONAS } from './data/personas.js';
 import { STANCE, WORLD, toCssColor } from './vocab.js';
 import { clamp } from './utils/random.js';
 
 const container = document.getElementById('app');
 const VIEW_SIZE = 30;
-
-function showNoWebGl() {
-  document.getElementById('no-webgl').hidden = false;
-}
 
 function buildLegend() {
   const legend = document.getElementById('legend');
@@ -29,15 +24,8 @@ function buildLegend() {
   }
 }
 
-function start() {
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ antialias: true });
-  } catch (error) {
-    console.error(error);
-    showNoWebGl();
-    return;
-  }
+export function startWorld(personas) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -74,7 +62,7 @@ function start() {
   scene.add(map.group);
 
   const registry = new AgentRegistry(scene, map);
-  registry.cast(DEMO_PERSONAS);
+  registry.cast(personas);
 
   const ambient = new AmbientWander(map);
   for (const character of registry.list) ambient.attach(character);
@@ -139,7 +127,6 @@ function start() {
 
   // Akses dari console browser untuk mencoba sutradara (lihat README.md).
   window.agora = { director, registry, map, ambient };
+  buildLegend();
+  return window.agora;
 }
-
-buildLegend();
-start();

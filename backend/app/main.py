@@ -5,10 +5,27 @@ atau khusus backend:      cd backend && uv run uvicorn app.main:app --reload --p
 """
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import config, simulation
 
 app = FastAPI(title="AGORA Backend")
+app.mount(
+    "/prototypes/world-demo",
+    StaticFiles(directory=config.ROOT_DIR / "prototypes" / "world-demo", html=True),
+    name="world-demo",
+)
+
+
+@app.get("/demo", include_in_schema=False)
+async def presentation():
+    return RedirectResponse("/prototypes/world-demo/?replay=1&focus=turning-point")
+
+
+@app.get("/examples/campus-motor-run.json", response_class=FileResponse)
+async def demo_recording():
+    return FileResponse(config.ROOT_DIR / "examples" / "campus-motor-run.json", media_type="application/json")
 
 
 @app.get("/api/health")

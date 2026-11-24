@@ -19,8 +19,27 @@
 
     <div class="hud">
       <div class="hud-title">AGORA <span class="badge">Synthetic</span></div>
-      <div class="hud-sub">Prototipe dunia: 1 peta, 5 agent, gerak ambient (belum ada event).</div>
+      <div class="hud-sub" id="scenario">Prototipe dunia dengan 5 agent dan gerak ambient.</div>
       <ul class="legend" id="legend"></ul>
+      <section id="replay" hidden aria-label="Rekaman simulasi">
+        <div id="run-info"></div>
+        <nav aria-label="Pilihan replay">
+          <a href="?replay=1">Putar dari awal</a>
+          <a id="turning-point" href="?replay=1&amp;focus=turning-point" hidden>Lihat titik balik</a>
+        </nav>
+        <p id="evidence" hidden></p>
+        <div aria-live="polite">
+          <strong id="event-status"></strong>
+          <p id="event-description"></p>
+        </div>
+        <p id="dialogue-source"></p>
+        <details id="report">
+          <summary>Hasil akhir simulasi</summary>
+          <p id="distribution"></p>
+          <p id="synthetic-warning"></p>
+        </details>
+        <p id="render-status"></p>
+      </section>
     </div>
 
     <div class="hint">
@@ -32,6 +51,6 @@
 
     <div id="no-webgl" hidden>3D tidak tersedia pada perangkat ini.</div>
 
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/start.js"></script>
   </body>
 </html>

@@ -1,6 +1,15 @@
 # Prototipe Dunia AGORA (1 peta, 5 agent)
 
-Prototipe statis untuk mencoba komponen peta dan karakter sebelum dipindahkan ke frontend MVP. Agent hanya berjalan santai (gerak ambient), belum menerima event dari backend.
+Tanpa parameter URL, lima persona contoh berjalan santai. Mode **Replay** memasangkan persona dari rekaman engine Python dan memainkan event melalui sutradara yang sama.
+
+## Demo rekaman engine
+
+Dari root repo, jalankan `python -m http.server 8080 --bind 127.0.0.1`, lalu buka:
+
+- [Replay lengkap](http://127.0.0.1:8080/prototypes/world-demo/?replay=1) memutar event sesuai nomor urut dengan 50 persona hasil casting.
+- [Langsung ke titik balik](http://127.0.0.1:8080/prototypes/world-demo/?replay=1&focus=turning-point) membuka percakapan dari laporan beserta perubahan skor yang disebabkannya. Panel menampilkan ID event, kutipan dialog, skor, dan hasil akhir.
+
+Kedua mode membaca `/examples/campus-motor-run.json` dari server lokal. Untuk mode 3D perlu koneksi ke CDN Three.js dan dukungan WebGL. Panel teks dan laporan tetap bisa diputar saat 3D tidak tersedia.
 
 ## Cara membuka
 
