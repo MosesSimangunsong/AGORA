@@ -24,3 +24,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 tests/.results/
+
+# Hasil antara pembangun karakter (dibuat ulang oleh build_characters.py); versi akhir ada di frontend/public/models
+assets/person/*/person_rigged.glb

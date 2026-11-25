@@ -23,7 +23,7 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 
 FPS = 30
 SMOOTH_PASSES = 1  # penghalusan bobot lewat tetangga mesh; 0 membuat kulit dan baju berbobot identik
-HEAD_MESHES = ("eyebrow", "eyelash", "low-poly", "teeth", "tongue", "short", "hair")
+HEAD_MESHES = ("eyebrow", "eyelash", "low-poly", "teeth", "tongue", "short", "hair", "afro", "bob", "braid", "long0", "ponytail")
 D2R = math.pi / 180.0
 
 

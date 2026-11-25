@@ -3,7 +3,13 @@
 Model karakter dari MPFB (`assets/person/personN/person.glb`) diekspor **tanpa rangka**, jadi tidak bisa
 bergerak. Skrip ini memasang rangka humanoid, menghitung bobot kulit, dan membuat 5 klip animasi.
 
-## Membangun ulang
+## Alur lengkap
+
+1. `generate_characters.py`: membuat 48 karakter statis dengan MPFB (bentuk badan, kulit, rambut, pakaian acak dengan seed tetap).
+2. `rig_character.py`: memasang rangka dan animasi (di bawah).
+3. `build_characters.py`: menjalankan rig untuk semua karakter lalu mengecilkan hasilnya (tekstur 512 px, meshopt) ke `frontend/public/models/`.
+
+## Membangun ulang satu model
 
 ```
 blender -b --factory-startup -noaudio --python assets/blender/character-rig/rig_character.py -- \

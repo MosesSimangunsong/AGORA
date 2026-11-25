@@ -6,7 +6,7 @@ Letakkan file di folder ini. Jika file tidak ada, aplikasi memakai bentuk cadang
 | File | Fungsi |
 |---|---|
 | `character.glb` | Satu model karakter, dipakai ulang untuk ke-50 orang (belum ada) |
-| `person1.glb`, `person2.glb` | Sementara: Budi dan Sari (model penuh MPFB, belum ringan), **sudah berangka dengan klip Idle/Walk/Talk/Listen/Think** (dibuat `assets/blender/character-rig/`, jangan diedit manual). Aplikasi memakai keduanya bergantian untuk persona `p1`, `p2`, ... lewat `characterUrlFor` di `models.ts` |
+| `person1.glb` sampai `person50.glb` | 50 karakter berbeda, **berangka dengan klip Idle/Walk/Talk/Listen/Think**, tekstur 512 px, ~0,6 MB per file (total ~29 MB). Dibuat `assets/blender/character-rig/` (`build_characters.py`), jangan diedit manual. Persona `p1`..`p50` memakai `personN` lewat `characterUrlFor` di `models.ts` |
 | `map.glb` | Map desa di pulau melayang (alun-alun berbatu, 5 zona, rumah berangka kayu, kincir, sungai, pohon) |
 | `map.json` | Koordinat map: batas area jalan, titik tengah + radius 5 zona, alun-alun, dan daftar rintangan (rumah, pagar, sungai, pohon) |
 
