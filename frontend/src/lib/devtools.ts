@@ -1,15 +1,22 @@
 import { useSimulation } from '../store'
 import { crowd } from './crowd'
-import { handleChat } from './director'
+import { Director } from './director'
+import { startEngine } from './engine'
 import { getNavSync } from './navigation'
 
 // Pintu masuk untuk tes end-to-end dan debugging di console. Hanya ada di mode dev (tidak ikut build produksi).
 declare global {
   interface Window {
-    __agora?: { crowd: typeof crowd; useSimulation: typeof useSimulation; handleChat: typeof handleChat; getNavSync: typeof getNavSync }
+    __agora?: {
+      crowd: typeof crowd
+      useSimulation: typeof useSimulation
+      Director: typeof Director
+      startEngine: typeof startEngine
+      getNavSync: typeof getNavSync
+    }
   }
 }
 
 if (import.meta.env.DEV) {
-  window.__agora = { crowd, useSimulation, handleChat, getNavSync }
+  window.__agora = { crowd, useSimulation, Director, startEngine, getNavSync }
 }

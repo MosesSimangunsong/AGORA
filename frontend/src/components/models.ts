@@ -7,18 +7,23 @@ export const MODEL_URLS = {
   map: '/models/map.glb',
 }
 
-// Sementara (sebelum ada satu character.glb ringan untuk 50 orang): dua model, Budi dan Sari.
-// p1 -> Budi, p2 -> Sari, p3 -> Budi, dst. Id lain dipilih dari hash agar konsisten.
-export const CHARACTER_URLS = ['/models/person1.glb', '/models/person2.glb']
+// 50 karakter berbeda: /models/person1.glb sampai person50.glb (dibuat assets/blender/character-rig/).
+// Persona p1 memakai person1, p2 person2, dst. Id lain dipilih dari hash agar konsisten.
+export const CHARACTER_COUNT = 50
+
+/** Model karakter ke-N (hasil casting engine ke model, lihat lib/casting.ts). */
+export function characterUrl(number: number): string {
+  return `/models/person${number}.glb`
+}
 
 export function characterUrlFor(agentId: string): string {
   const m = /^p(\d+)$/.exec(agentId)
-  const n = m ? Number(m[1]) - 1 : hashString(agentId)
-  return CHARACTER_URLS[((n % CHARACTER_URLS.length) + CHARACTER_URLS.length) % CHARACTER_URLS.length]
+  const n = m ? (Number(m[1]) - 1) % CHARACTER_COUNT : hashString(agentId) % CHARACTER_COUNT
+  return `/models/person${(n + CHARACTER_COUNT) % CHARACTER_COUNT + 1}.glb`
 }
 
-// Tinggi karakter di dunia (satuan Three.js). Model otomatis diskalakan ke tinggi ini,
-// jadi ukuran asli dari Blender/Meshy/Tripo tidak perlu pas.
+// Tinggi rata-rata karakter di dunia (satuan Three.js). Semua model memakai skala yang sama (lihat
+// CharacterModel.tsx), jadi orang tinggi dan pendek tetap berbeda tingginya.
 export const CHARACTER_HEIGHT = 1.8
 
 const probeCache = new Map<string, Promise<boolean>>()

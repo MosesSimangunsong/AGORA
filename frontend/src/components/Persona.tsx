@@ -8,7 +8,7 @@ import { crowd, type AnimName, type AnimState } from '../lib/crowd'
 import { dialogueDuration } from '../lib/director'
 import { useNav } from '../lib/navigation'
 import { CharacterModel } from './CharacterModel'
-import { characterUrlFor, unitFor, useModelAvailable } from './models'
+import { characterUrl, characterUrlFor, unitFor, useModelAvailable } from './models'
 
 const stanceColor: Record<Stance, string> = {
   setuju: '#2e9e5b',
@@ -33,6 +33,7 @@ interface Brain {
   placed: boolean
   yaw: number
   speed: number
+  home: Point // titik asal di zona agen; jalan santai tetap di sekitarnya
   path: Point[]
   idleFor: number
   interactionId: number
@@ -57,8 +58,10 @@ function FallbackBody({ color }: { color: string }) {
 
 export function Persona({ persona }: { persona: PersonaType }) {
   const line = useSimulation((s) => s.lastLine[persona.id])
-  const stance: Stance = line?.stance ?? 'netral'
-  const hasModel = useModelAvailable(characterUrlFor(persona.id))
+  const stance: Stance = useSimulation((s) => s.stances[persona.id]) ?? 'netral'
+  const thinkTick = useSimulation((s) => s.thinkTick[persona.id] ?? 0)
+  const modelUrl = persona.model ? characterUrl(persona.model) : characterUrlFor(persona.id)
+  const hasModel = useModelAvailable(modelUrl)
   const nav = useNav()
 
   const group = useRef<Group>(null)
@@ -68,6 +71,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
     placed: false,
     yaw: 0,
     speed: 0,
+    home: [0, 0],
     path: [],
     idleFor: 0,
     interactionId: 0,
@@ -87,13 +91,10 @@ export function Persona({ persona }: { persona: PersonaType }) {
   }, [line])
   const bubbleVisible = !!line && expiredAt !== line.at
 
-  // Perubahan sikap (kalimat baru dengan sikap berbeda) -> berpikir sejenak.
-  const previousStance = useRef<Stance | null>(null)
+  // Event STANCE_CHANGE dari engine untuk agen ini -> berpikir sejenak.
   useEffect(() => {
-    if (!line) return
-    if (previousStance.current && previousStance.current !== line.stance) brain.current.thinkRequested = true
-    previousStance.current = line.stance
-  }, [line])
+    if (thinkTick > 0) brain.current.thinkRequested = true
+  }, [thinkTick])
 
   useEffect(() => {
     const id = persona.id
@@ -111,7 +112,8 @@ export function Persona({ persona }: { persona: PersonaType }) {
     const store = useSimulation.getState()
 
     if (!b.placed) {
-      const [x, z] = nav.nearestFree(persona.position[0], persona.position[1])
+      const [x, z] = nav.zonePoint(persona.zone)
+      b.home = [x, z]
       g.position.set(x, 0, z)
       b.yaw = Math.atan2(-x, -z) + (unitFor(persona.id, 'arah') - 0.5) * 2 // awalnya menghadap ke tengah map
       b.idleFor = 0.3 + unitFor(persona.id, 'mulai') * 2.5
@@ -129,6 +131,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
         b.path = nav.findPath(g.position.x, g.position.z, inter.stand[0], inter.stand[1])
       } else {
         b.phase = 'engaged'
+        if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
       }
     }
     if (!inter && b.phase !== 'none') b.phase = 'none'
@@ -140,6 +143,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
       const partnerNear = !partner || Math.hypot(partner.x - g.position.x, partner.z - g.position.z) < MEET_RANGE
       if ((left < 0.4 && partnerNear) || time - b.phaseStart > APPROACH_TIMEOUT) {
         b.phase = 'engaged'
+        if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
         b.phaseStart = time
         b.path = []
       } else if (b.path.length === 0 && left >= 0.4) {
@@ -147,6 +151,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
         if (b.path.length === 0) {
           b.phase = 'engaged'
           b.phaseStart = time
+          if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
         }
       }
     }
@@ -165,9 +170,8 @@ export function Persona({ persona }: { persona: PersonaType }) {
       if (b.idleFor <= 0) {
         const roll = Math.random()
         let goal: Point
-        if (roll < 0.5) goal = nav.randomPointNear(g.position.x, g.position.z, 12)
-        else if (roll < 0.75) goal = nav.zonePoint(['center', 'north', 'south', 'east', 'west'][Math.floor(Math.random() * 5)])
-        else goal = nav.randomFreePoint()
+        if (roll < 0.85) goal = nav.randomPointNear(b.home[0], b.home[1], 6) // di sekitar zona asal
+        else goal = nav.zonePoint(['center', 'north', 'south', 'east', 'west'][Math.floor(Math.random() * 5)])
         b.path = nav.findPath(g.position.x, g.position.z, goal[0], goal[1])
         b.idleFor = 2 + Math.random() * 5 // jeda setelah tiba di tujuan berikutnya
         if (b.path.length === 0) b.idleFor = 1
@@ -272,7 +276,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
       {hasModel ? (
         // Suspense sendiri agar pemuatan GLB tidak menangguhkan seluruh scene (dan melepas label Html).
         <Suspense fallback={<FallbackBody color="#c9b79c" />}>
-          <CharacterModel agentId={persona.id} anim={anim} designSpeed={designSpeed} />
+          <CharacterModel agentId={persona.id} url={modelUrl} anim={anim} designSpeed={designSpeed} />
         </Suspense>
       ) : (
         <FallbackBody color={line ? stanceColor[stance] : '#c9b79c'} />

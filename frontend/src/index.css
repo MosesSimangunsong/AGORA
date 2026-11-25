@@ -23,3 +23,14 @@ button:disabled { opacity: 0.4; cursor: default; }
 .report { position: fixed; inset: 0; overflow-y: auto; background: rgba(15, 17, 21, 0.92); padding: 48px max(16px, calc(50% - 360px)); line-height: 1.6; }
 .report .scenario { font-weight: 600; }
 .report .note { color: #a7adb8; font-size: 14px; }
+
+.chat-form select { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 8px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 15px; }
+.note { color: #a7adb8; font-size: 12px; margin-top: 6px; }
+.hud .dist-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 4px; background: #2c313a; }
+.hud .dist-bar span { transition: width 0.6s ease; }
+.hud .dist-legend { display: flex; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.hud .dist-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.hud .announcement { margin-top: 8px; padding: 6px 8px; border: 1px solid rgba(255, 210, 74, 0.6); border-radius: 6px; background: rgba(255, 210, 74, 0.12); font-size: 13px; }
+.report-table { border-collapse: collapse; margin: 12px 0; }
+.report-table th, .report-table td { text-align: left; padding: 4px 16px 4px 0; font-weight: 400; }
+.report-table thead th { color: #a7adb8; font-size: 13px; }

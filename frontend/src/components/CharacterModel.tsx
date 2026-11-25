@@ -4,7 +4,7 @@ import { useAnimations, useGLTF } from '@react-three/drei'
 import { Box3, Color, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial, Object3D, SkinnedMesh, Vector3 } from 'three'
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import type { AnimName, AnimState } from '../lib/crowd'
-import { CHARACTER_HEIGHT, characterUrlFor, shirtColorFor, unitFor } from './models'
+import { CHARACTER_HEIGHT, shirtColorFor, unitFor } from './models'
 
 // Bahan pakaian yang diberi warna berbeda per orang (dicampur lembut dengan tekstur aslinya).
 // Kulit, rambut, mata, dan sepatu tetap seperti di model.
@@ -25,6 +25,7 @@ function fixTransparency(material: MeshStandardMaterial) {
   material.needsUpdate = true
 }
 const FADE = 0.25 // detik pindah antar animasi
+const AVERAGE_MODEL_HEIGHT = 1.72 // tinggi model MPFB rata-rata (meter)
 
 // Nama klip di GLB (dibuat oleh assets/blender/character-rig/rig_character.py).
 const CLIP: Record<AnimName, string> = {
@@ -37,22 +38,24 @@ const CLIP: Record<AnimName, string> = {
 
 interface Props {
   agentId: string
+  url: string // file model karakter (/models/person<N>.glb)
   anim: RefObject<AnimState>
   /** Diisi saat model dimuat: kecepatan jalan rancangan klip Walk dalam satuan dunia. */
   designSpeed: RefObject<number>
 }
 
 /** Karakter berangka dari file .glb. Hanya dipasang jika file-nya ada (lihat Persona.tsx). */
-export function CharacterModel({ agentId, anim, designSpeed }: Props) {
-  const gltf = useGLTF(characterUrlFor(agentId))
+export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
+  const gltf = useGLTF(url)
 
   // Setiap orang memakai salinan sendiri dari model yang sama (aman untuk model berangka).
   const { root, scale, offsetY, walkSpeed } = useMemo(() => {
     const copy = cloneSkinned(gltf.scene) as Group
     const box = new Box3().setFromObject(copy)
     const size = box.getSize(new Vector3())
-    // Variasi tinggi kecil (+-4%) supaya 50 orang tidak tampak seragam.
-    const factor = (size.y > 0 ? CHARACTER_HEIGHT / size.y : 1) * (0.96 + 0.08 * unitFor(agentId, 'tinggi'))
+    // Tinggi asli tiap model dipertahankan (orang pendek tetap pendek): skala yang sama untuk semua,
+    // dengan tinggi rata-rata 1,72 m menjadi CHARACTER_HEIGHT. Ditambah variasi kecil (+-3%).
+    const factor = (size.y > 0 ? CHARACTER_HEIGHT / AVERAGE_MODEL_HEIGHT : 1) * (0.97 + 0.06 * unitFor(agentId, 'tinggi'))
     const tint = new Color('#ffffff').lerp(new Color(shirtColorFor(agentId)), OUTFIT_TINT)
 
     let designed = 1.1
