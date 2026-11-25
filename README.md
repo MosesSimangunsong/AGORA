@@ -2,8 +2,32 @@
 
 Simulasi "what-if" berbasis multi-agent AI. User mengetik skenario, lalu masyarakat 3D bereaksi secara real-time dan diakhiri laporan dampak.
 
-- PRD dan user stories: https://claude.ai/artifact/3fFAKEM6ed84MaH99434Dp
-- Target versi yang bisa dicoba: **19 November 2026**
+Desain produk terkini ada di [PRD final v1.1](docs/AGORA-3D-MVP/AGORA-3D-MVP/README.md).
+
+## Demo engine Python
+
+Butuh Node.js dan [uv](https://docs.astral.sh/uv/). Dari root repo:
+
+```sh
+npm run setup
+npm run demo
+```
+
+Browser terbuka di http://127.0.0.1:8765/. Pilih skenario, lalu tekan **Jalankan simulasi live**: engine Python menghitung 50 agen selama 5 ronde dan mengirim setiap event ke dunia 3D lewat SSE begitu dicatat. Setiap run memakai seed acak, jadi masyarakat sintetisnya berbeda-beda. Seed tercatat di kartu dan di alamat halaman, sehingga **Putar ulang** mengulang run yang sama persis. Untuk demo, seed bisa dipaksa lewat alamat, misalnya `?live=1&seed=42`. Dari halaman yang sama tersedia **Cuplikan titik balik** dan **Replay rekaman** seed 42. Tekan `Ctrl+C` di terminal untuk berhenti. Tampilan 3D memuat Three.js dari CDN, jadi butuh internet.
+
+Simulasi di terminal tanpa browser:
+
+```sh
+npm run demo:engine -- --seed 42            # tabel per ronde dan titik balik
+npm run demo:engine -- --seed 42 --dialog   # seluruh percakapan
+npm run demo:engine -- --seed 42 --agent Bayu   # riwayat dan alasan perubahan satu agen
+```
+
+Profil skenario ada di [`backend/examples/`](backend/examples/). File JSON baru di folder itu otomatis muncul di pilihan skenario. Opsi `--profile` menerima profil lain dan `--output ../examples/campus-motor-run.json` mengganti rekaman replay; kedua path relatif terhadap `backend/`. Semua berjalan tanpa API key. Dialog masih kalimat cadangan dari argumen; engine sudah menyediakan hook `write_dialogue` untuk dialog AI.
+
+**Keluaran untuk tim visual.** `agents` berisi 50 persona beserta zona dan sikap awal. `events` mengikuti kontrak v1.1. Setiap perubahan skor menunjuk ke percakapan penyebab lewat `cause_event_ids`. Faktor numerik yang dipakai engine tersedia di `payload.influence_factors`. `snapshots` memuat seluruh state pada ronde 0–5, `metrics` memuat distribusi tiap ronde, dan `report` memuat distribusi akhir, asumsi, serta titik balik. Dalam graf, edge dari pendengar ke pembicara menyimpan kepercayaan pendengar pada pembicara.
+
+Profil dan seed yang sama menghasilkan populasi, interaksi, skor, dan laporan yang sama. ID run dan waktu pencatatan dibuat per eksekusi. Jalankan uji engine dengan `uv run --directory backend python -m unittest discover -s tests`.
 
 ## Struktur repo
 

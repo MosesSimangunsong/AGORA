@@ -2,13 +2,11 @@ import * as THREE from 'three';
 
 // Sutradara: menerjemahkan event dari backend menjadi perintah ke komponen.
 // Event diantrekan dan dimainkan berurutan sesuai sequence_no.
-// Di prototipe ini belum ada event yang dikirim; sutradara bisa dicoba dari console
-// (lihat README.md).
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function dialogueDuration(text) {
-  return Math.min(6000, Math.max(2000, 1500 + text.length * 45));
+  return Math.min(6500, Math.max(3000, 1500 + text.length * 50));
 }
 
 export class Director {
@@ -33,9 +31,21 @@ export class Director {
       return;
     }
     this.lastSequence = event.sequence_no;
-    this.queue.push(event);
-    this.queue.sort((a, b) => a.sequence_no - b.sequence_no);
-    this._pump();
+    return new Promise((resolve) => {
+      this.queue.push({ event, resolve });
+      this._pump();
+    });
+  }
+
+  // Memainkan satu event langsung tanpa antrean, untuk diskusi satu slot yang
+  // berjalan bersamaan. Urutan per rantai diskusi dijaga oleh pemanggil.
+  async play(event) {
+    const handler = this.handlers[event.type];
+    try {
+      if (handler) await handler(event);
+    } catch (error) {
+      console.error('Gagal memainkan event', event, error);
+    }
   }
 
   get backlog() {
@@ -46,13 +56,14 @@ export class Director {
     if (this.running) return;
     this.running = true;
     while (this.queue.length > 0) {
-      const event = this.queue.shift();
+      const { event, resolve } = this.queue.shift();
       const handler = this.handlers[event.type];
       try {
         if (handler) await handler(event);
-        else console.info(`Jenis event belum punya visual: ${event.type}`);
       } catch (error) {
         console.error('Gagal memainkan event', event, error);
+      } finally {
+        resolve();
       }
     }
     this.running = false;

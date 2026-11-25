@@ -1,0 +1,62 @@
+{
+  "main_question": "Apakah membawa obat resep ke kampus sebaiknya diizinkan?",
+  "announcement": "Kampus mempertimbangkan izin membawa obat resep dokter ke area kampus.",
+  "interests": [
+    {"id": "health", "label": "Kesehatan"},
+    {"id": "safety", "label": "Keamanan kampus"},
+    {"id": "order", "label": "Kejelasan aturan"}
+  ],
+  "roles": [
+    {
+      "role_id": "patient_student", "label": "Mahasiswa butuh obat", "count": 8,
+      "appearance": "student", "speech_style": "informal", "impact": 0.8,
+      "interest_weights": {"health": 1.0, "safety": 0.3, "order": 0.5}
+    },
+    {
+      "role_id": "student", "label": "Mahasiswa umum", "count": 22,
+      "appearance": "student", "speech_style": "informal", "impact": 0.1,
+      "interest_weights": {"health": 0.5, "safety": 0.5, "order": 0.4}
+    },
+    {
+      "role_id": "lecturer", "label": "Dosen", "count": 8,
+      "appearance": "formal", "speech_style": "formal", "impact": -0.1,
+      "interest_weights": {"health": 0.6, "safety": 0.7, "order": 0.8}
+    },
+    {
+      "role_id": "security", "label": "Petugas keamanan", "count": 6,
+      "appearance": "uniform", "speech_style": "formal", "impact": -0.6,
+      "interest_weights": {"health": 0.3, "safety": 1.0, "order": 0.9}
+    },
+    {
+      "role_id": "organizer", "label": "Ketua organisasi", "count": 3,
+      "appearance": "casual", "speech_style": "informal", "impact": 0.0,
+      "interest_weights": {"health": 0.6, "safety": 0.6, "order": 0.6}
+    },
+    {
+      "role_id": "clinic", "label": "Petugas klinik", "count": 3,
+      "appearance": "worker", "speech_style": "formal", "impact": 0.3,
+      "interest_weights": {"health": 1.0, "safety": 0.6, "order": 0.7}
+    }
+  ],
+  "arguments": [
+    {
+      "argument_id": "arg_daily_need", "summary": "Penderita asma butuh obat setiap hari.",
+      "direction": 1, "strength": 0.8, "interests": ["health"],
+      "initial_holders": ["patient_student", "clinic"], "release_round": 1
+    },
+    {
+      "argument_id": "arg_hard_to_tell", "summary": "Sulit membedakan obat resep dan obat terlarang saat pemeriksaan.",
+      "direction": -1, "strength": 0.7, "interests": ["safety", "order"],
+      "initial_holders": ["security", "lecturer"], "release_round": 1
+    },
+    {
+      "argument_id": "arg_doctor_note", "summary": "Bisa diwajibkan membawa surat dokter.",
+      "direction": 1, "strength": 0.6, "interests": ["order", "safety"],
+      "initial_holders": ["clinic"], "release_round": 3
+    }
+  ],
+  "assumptions": [
+    "Obat keras berarti obat resep dokter, bukan narkotika ilegal.",
+    "Contoh skenario 2 dari PRD. Angka dampak adalah asumsi model, bukan data nyata."
+  ]
+}

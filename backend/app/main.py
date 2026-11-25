@@ -4,11 +4,69 @@ Jalankan dari root repo:  npm run dev
 atau khusus backend:      cd backend && uv run uvicorn app.main:app --reload --port 8000
 """
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+import json
+
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import config, simulation
+from .engine import casting
+from .live import MAX_SEED, demo_profiles, stream_run
 
 app = FastAPI(title="AGORA Backend")
+app.mount(
+    "/prototypes/world-demo",
+    StaticFiles(directory=config.ROOT_DIR / "prototypes" / "world-demo", html=True),
+    name="world-demo",
+)
+
+
+@app.get("/", include_in_schema=False)
+async def home():
+    return RedirectResponse("/prototypes/world-demo/")
+
+
+@app.get("/api/demo/profiles")
+def list_demo_profiles() -> list[dict]:
+    """Profil contoh untuk pilihan skenario di halaman awal demo."""
+    return [
+        {"id": name, "main_question": json.loads(path.read_text(encoding="utf-8"))["main_question"]}
+        for name, path in demo_profiles().items()
+    ]
+
+
+@app.get("/api/demo/stream")
+def demo_stream(
+    request: Request,
+    profile: str = "campus-motor",
+    seed: int = Query(42, ge=0, le=MAX_SEED),
+) -> StreamingResponse:
+    """Jalankan engine dan kirim setiap event lewat SSE begitu dicatat."""
+    path = demo_profiles().get(profile)
+    if path is None:
+        raise HTTPException(404, f"Profil '{profile}' tidak ada.")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        casting(data, seed)  # Tolak profil rusak sebelum stream dibuka.
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    last = request.headers.get("last-event-id", "")
+    after = int(last) if last.isdigit() else 0
+    return StreamingResponse(
+        stream_run(data, seed, after), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/demo", include_in_schema=False)
+async def presentation():
+    return RedirectResponse("/prototypes/world-demo/?replay=1&focus=turning-point")
+
+
+@app.get("/examples/campus-motor-run.json", response_class=FileResponse)
+async def demo_recording():
+    return FileResponse(config.ROOT_DIR / "examples" / "campus-motor-run.json", media_type="application/json")
 
 
 @app.get("/api/health")
