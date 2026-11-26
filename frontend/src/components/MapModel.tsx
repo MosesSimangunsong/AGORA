@@ -1,7 +1,13 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useLayoutEffect, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Mesh } from 'three'
 import { MODEL_URLS, useModelAvailable } from './models'
+import { useNav } from '../lib/navigation'
+import { buildGroundMask, type GroundMask } from '../lib/groundMask'
+import { mapTime, patchMapMaterial } from '../lib/mapShading'
+import { GrassField } from './GrassField'
+import { CloudSea } from './CloudSea'
 
 // Cadangan jika map.glb belum ada: bidang hijau datar.
 function FlatGround() {
@@ -15,26 +21,46 @@ function FlatGround() {
 
 function MapGlb() {
   const { scene } = useGLTF(MODEL_URLS.map)
-  useEffect(() => {
+  const nav = useNav()
+  const [mask, setMask] = useState<GroundMask | null>(null)
+
+  useLayoutEffect(() => {
+    scene.updateMatrixWorld(true)
     scene.traverse((obj) => {
       const mesh = obj as Mesh
-      if (mesh.isMesh) {
-        mesh.receiveShadow = true
-        mesh.castShadow = true // rumah, pohon, dan kios melempar bayangan ke tanah
-      }
+      if (!mesh.isMesh) return
+      mesh.receiveShadow = true
+      mesh.castShadow = true // rumah, pohon, dan kios melempar bayangan ke tanah
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) patchMapMaterial(material)
     })
+    setMask(buildGroundMask(scene))
   }, [scene])
-  return <primitive object={scene} />
+
+  useFrame((state) => {
+    mapTime.value = state.clock.elapsedTime
+  })
+
+  return (
+    <>
+      <primitive object={scene} />
+      {mask && nav && <GrassField mask={mask} nav={nav} />}
+    </>
+  )
 }
 
-/** Map dari file .glb jika ada, kalau tidak bidang hijau datar. */
+/** Map dari file .glb jika ada, kalau tidak bidang hijau datar. Awan di bawah pulau selalu ada. */
 export function MapModel() {
   const hasMap = useModelAvailable(MODEL_URLS.map)
-  return hasMap ? (
-    <Suspense fallback={<FlatGround />}>
-      <MapGlb />
-    </Suspense>
-  ) : (
-    <FlatGround />
+  return (
+    <>
+      <CloudSea />
+      {hasMap ? (
+        <Suspense fallback={<FlatGround />}>
+          <MapGlb />
+        </Suspense>
+      ) : (
+        <FlatGround />
+      )}
+    </>
   )
 }

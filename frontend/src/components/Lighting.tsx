@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Color, BackSide, Vector2, Vector3 } from 'three'
 import { Bloom, EffectComposer, HueSaturation, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import lighting from '../lib/lighting.json'
+import { NOISE_GLSL } from '../lib/mapShading'
 
 // Suasana sore yang hangat (golden hour). Semua angka berasal dari Blender:
 // assets/blender/map-generator/lighting.py menulis lib/lighting.json, jadi ubah di sana, bukan di sini.
@@ -36,6 +37,8 @@ const SKY_FRAGMENT = /* glsl */ `
   uniform vec3 glow;
   uniform vec3 top;
   uniform vec2 res;
+  uniform float t;
+  ${NOISE_GLSL}
   void main() {
     vec3 d = normalize(vDir);
     float h = clamp(d.y, -0.2, 1.0);
@@ -46,6 +49,15 @@ const SKY_FRAGMENT = /* glsl */ `
     float v = gl_FragCoord.y / res.y;
     col = mix(col, mix(mid, top, smoothstep(0.55, 1.0, v)), smoothstep(0.35, 0.95, v) * 0.85);
     float s = max(dot(d, sunDir), 0.0);
+    // Awan tipis di langit: lapisan datar yang diproyeksikan dari arah pandang, terang di sisi matahari, ungu di sisi lain.
+    {
+      vec2 cp = d.xz / (max(d.y, 0.0) + 0.22) * 0.9 + vec2(t * 0.004, 0.0);
+      float c1 = fbm(cp * 1.3);
+      float c2 = fbm(cp * 4.0 + 5.0);
+      float cloud = smoothstep(0.50, 0.78, c1 * 0.8 + c2 * 0.3) * smoothstep(-0.02, 0.25, d.y);
+      vec3 cloudCol = mix(vec3(0.58, 0.34, 0.5), vec3(1.0, 0.7, 0.42), clamp(0.35 + 0.9 * s + 0.4 * c2, 0.0, 1.0));
+      col = mix(col, cloudCol, cloud * 0.85);
+    }
     col += glow * (0.55 * pow(s, 6.0) + 0.9 * pow(s, 40.0));
     col += vec3(1.0, 0.85, 0.6) * smoothstep(0.9993, 0.9998, s) * 1.6; // piringan matahari
     // Bawah cakrawala memudar ke kabut agar tepi pulau tidak bertemu garis tajam.
@@ -60,6 +72,7 @@ function SunsetSky() {
   const dpr = useThree((s) => s.viewport.dpr)
   const uniforms = useMemo(
     () => ({
+      t: { value: 0 },
       top: { value: new Color('#6d5aa8') },
       res: { value: new Vector2(1, 1) },
       sunDir: { value: SUN_DIR.clone() },
@@ -71,6 +84,9 @@ function SunsetSky() {
     [],
   )
   uniforms.res.value.set(size.width * dpr, size.height * dpr)
+  useFrame((state) => {
+    uniforms.t.value = state.clock.elapsedTime
+  })
   return (
     <mesh renderOrder={-1} frustumCulled={false}>
       <sphereGeometry args={[480, 32, 24]} />
@@ -117,7 +133,7 @@ export function Lighting() {
         <EffectComposer multisampling={0}>
           <Bloom intensity={0.35} luminanceThreshold={0.82} luminanceSmoothing={0.25} mipmapBlur />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-          <HueSaturation saturation={0.12} />
+          <HueSaturation saturation={0.04} />
           <Vignette offset={0.3} darkness={0.5} />
           <SMAA />
         </EffectComposer>

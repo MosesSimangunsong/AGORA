@@ -78,19 +78,28 @@ test('klik orang membuka profil, klik tanah / Esc menutupnya', async ({ page }, 
     return { x: e.x, z: e.z }
   })
   await page.waitForTimeout(600)
-  const screen = await page.evaluate(() => {
-    const e = window.__agora!.crowd.get('p1')!
-    const cam = window.__agora!.three!.camera as { projectionMatrix: unknown; matrixWorldInverse: unknown; updateMatrixWorld: () => void }
-    cam.updateMatrixWorld()
-    // Proyeksi titik dada (y = 1) ke koordinat layar lewat Vector3 milik three yang sudah ada di kamera
-    const cam2 = cam as unknown as { position: { constructor: new (x: number, y: number, z: number) => { project: (c: unknown) => { x: number; y: number } } } }
-    const v = new cam2.position.constructor(e.x, 1, e.z).project(cam)
-    const r = document.querySelector('canvas')!.getBoundingClientRect()
-    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
-  })
-  console.log('p1 di', pos, 'layar', screen)
+  // Orang berjalan terus, jadi posisi layarnya dihitung ulang tepat sebelum tiap klik.
+  const screenPos = () =>
+    page.evaluate(() => {
+      const e = window.__agora!.crowd.get('p1')!
+      const cam = window.__agora!.three!.camera as { updateMatrixWorld: () => void; position: { constructor: new (x: number, y: number, z: number) => { project: (c: unknown) => { x: number; y: number } } } }
+      cam.updateMatrixWorld()
+      const v = new cam.position.constructor(e.x, 1, e.z).project(cam)
+      const r = document.querySelector('canvas')!.getBoundingClientRect()
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
+    })
+  const clickP1 = async () => {
+    for (let i = 0; i < 6; i++) {
+      const at = await screenPos()
+      await page.mouse.click(at.x, at.y)
+      if (await page.getByRole('complementary', { name: /Profil Orang 1/ }).isVisible()) return
+      await page.waitForTimeout(150)
+    }
+  }
+  console.log('p1 di', pos)
+  const screen = { x: 8, y: 8 }
 
-  await page.mouse.click(screen.x, screen.y)
+  await clickP1()
   const panel = page.getByRole('complementary', { name: /Profil Orang 1/ })
   await expect(panel).toBeVisible()
   await expect(panel).toContainText('Setuju')
@@ -100,11 +109,11 @@ test('klik orang membuka profil, klik tanah / Esc menutupnya', async ({ page }, 
   await page.screenshot({ path: 'tests/.results/profile-open.png' })
 
   // Klik tanah kosong menutup.
-  await page.mouse.click(8, 8)
+  await page.mouse.click(screen.x, screen.y)
   await expect(panel).toBeHidden()
 
   // Buka lagi lalu tutup dengan Esc.
-  await page.mouse.click(screen.x, screen.y)
+  await clickP1()
   await expect(panel).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()

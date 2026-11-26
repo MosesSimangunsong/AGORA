@@ -30,6 +30,8 @@ const APPROACH_TIMEOUT = 40 // detik; jika lawan bicara tak kunjung tiba, percak
 const MEET_RANGE = 2.2 // jarak antar dua orang yang dianggap sudah bertemu
 const THINK_SECONDS = 2.6
 const GAZE_RANGE = 5 // melirik orang lain yang lewat dalam jarak ini
+const LABEL_NEAR = 26 // nama tampil penuh bila kamera lebih dekat dari ini
+const LABEL_FAR = 48 // nama hilang sepenuhnya bila kamera lebih jauh dari ini
 
 type Point = [number, number]
 
@@ -88,6 +90,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
   const nav = useNav()
 
   const group = useRef<Group>(null)
+  const nameTag = useRef<HTMLDivElement>(null)
   const anim = useRef<AnimState>({ name: 'idle', speed: 0, turnRate: 0, lookYaw: 0, leanRoll: 0, leanPitch: 0 })
   const designSpeed = useRef<DesignSpeeds>({ walk: 1.2, stroll: 0.7 })
   const brain = useRef<Brain>({
@@ -136,6 +139,21 @@ export function Persona({ persona }: { persona: PersonaType }) {
       releaseGoal(id)
     }
   }, [persona.id])
+
+  useFrame((state) => {
+    const g = group.current
+    const tag = nameTag.current
+    if (!g || !tag) return
+    const dist = state.camera.position.distanceTo(g.position)
+    const always = useSimulation.getState().selectedId === persona.id
+    const o = always ? 1 : Math.max(0, Math.min(1, (LABEL_FAR - dist) / (LABEL_FAR - LABEL_NEAR)))
+    const next = o.toFixed(2)
+    if (tag.dataset.o !== next) {
+      tag.dataset.o = next
+      tag.style.opacity = next
+      tag.style.visibility = o > 0.02 ? 'visible' : 'hidden'
+    }
+  })
 
   useFrame((state, delta) => {
     const g = group.current
@@ -459,7 +477,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
       <Html position={[0, 2.4, 0]} center distanceFactor={12}>
         <div className="persona-label">
           {line && bubbleVisible && <div className="bubble" style={{ borderColor: stanceColor[stance] }}>{line.text}</div>}
-          <div className={`name${selected ? ' selected' : ''}`}>
+          <div ref={nameTag} className={`name${selected ? ' selected' : ''}`} style={{ visibility: 'hidden', opacity: 0 }}>
             <span className="stance-icon" style={{ background: stanceColor[stance] }}>{stanceIcon[stance]}</span>
             {persona.name} · {persona.role}
           </div>
