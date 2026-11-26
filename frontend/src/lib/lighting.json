@@ -1,0 +1,43 @@
+{
+  "_catatan": "Dibuat oleh assets/blender/map-generator/lighting.py. Jangan diedit manual; ubah skripnya lalu jalankan ulang.",
+  "mood": "golden-hour",
+  "sun": {
+    "elevationDeg": 18.0,
+    "azimuthDeg": 235.0,
+    "direction": [
+      -0.7791,
+      0.309,
+      0.5455
+    ],
+    "color": [
+      1.0,
+      0.56,
+      0.24
+    ],
+    "strength": 4.6
+  },
+  "skyFill": {
+    "color": [
+      0.38,
+      0.45,
+      0.8
+    ],
+    "strength": 0.8
+  },
+  "bounce": {
+    "color": [
+      1.0,
+      0.66,
+      0.38
+    ],
+    "strength": 0.3
+  },
+  "fog": {
+    "color": [
+      1.0,
+      0.74,
+      0.52
+    ]
+  },
+  "exposure": -0.15
+}

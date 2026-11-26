@@ -22,6 +22,19 @@ Folder `work/` diabaikan git.
 Untuk melihat hasilnya di Blender, jalankan file secara berurutan (urutan ada di `build_all.py`) lalu
 `preview.py` untuk render pratinjau isometrik atau kamera dekat (`PREVIEW = dict(persp=(lokasi, lensa), look=titik)`).
 
+## Pencahayaan sore (golden hour)
+
+```bash
+blender -b --factory-startup --python lighting.py -- --render ./preview            # render pratinjau
+blender -b --factory-startup --python lighting.py -- --blend ../agora_golden.blend  # simpan scene (opsional)
+```
+
+`lighting.py` mengimpor `map.glb`, memasang matahari rendah berwarna jingga (tinggi 18 derajat, dari barat daya),
+langit senja (Nishita/Multiple scattering), cahaya isi biru ungu dari sisi berlawanan, pantulan hangat dari tanah,
+dan tone mapping AgX. Semua angka (arah, warna, kekuatan) ada di bagian atas skrip. Skrip menulis
+`frontend/src/lib/lighting.json`, yang dipakai dunia 3D di browser (`components/Lighting.tsx`), sehingga Blender
+adalah satu-satunya sumber kebenaran suasana. Cahaya tidak diekspor ke `.glb`.
+
 ## Isi
 
 | File | Fungsi |
@@ -34,6 +47,7 @@ Untuk melihat hasilnya di Blender, jalankan file secara berurutan (urutan ada di
 | `scatter.py` | Pohon procedural, semak, bunga, batu, tong, peti, bangku; juga menulis `map.json` |
 | `export_map.py` | Perkecil tekstur dan ekspor `.glb` (tekstur WebP) |
 | `fetch_assets.py` | Unduh tekstur dan model CC0 dari Poly Haven |
+| `lighting.py` | Pencahayaan sore + `frontend/src/lib/lighting.json` |
 
 ## Tata letak dan koordinat
 

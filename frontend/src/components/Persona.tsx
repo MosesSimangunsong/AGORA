@@ -4,9 +4,10 @@ import { Html } from '@react-three/drei'
 import type { Group } from 'three'
 import { useSimulation, type Interaction } from '../store'
 import type { Persona as PersonaType, Stance } from '../types'
-import { crowd, type AnimName, type AnimState } from '../lib/crowd'
+import { crowd, type AnimName, type AnimState, type DesignSpeeds } from '../lib/crowd'
 import { dialogueDuration } from '../lib/director'
 import { useNav } from '../lib/navigation'
+import { pickGoal, releaseGoal, visit } from '../lib/wander'
 import { CharacterModel } from './CharacterModel'
 import { characterUrl, characterUrlFor, unitFor, useModelAvailable } from './models'
 
@@ -19,32 +20,46 @@ const stanceColor: Record<Stance, string> = {
 const stanceIcon: Record<Stance, string> = { setuju: '+', netral: '=', menolak: '-' }
 
 // Parameter gerak. Satuan dunia = meter (karakter setinggi 1,8).
-const ACCEL = 1.4 // m/s^2 saat mulai berjalan
-const DECEL = 2.2 // m/s^2 saat berhenti
-const TURN_RATE = 3.6 // rad/s, laju putar badan maksimum
-const PERSONAL_SPACE = 0.9 // jarak minimal antar orang saat berpapasan
+const ACCEL = 1.5 // m/s^2 saat mulai berjalan
+const DECEL = 2.0 // m/s^2 saat berhenti
+const YAW_ACCEL = 13 // rad/s^2, percepatan putar badan (berputar dimulai dan berhenti lembut)
+const TURN_IN_PLACE = 1.35 // rad; selisih arah lebih besar dari ini: berhenti dan berputar dulu
+const PERSONAL_SPACE = 0.85 // jarak minimal antar orang saat berpapasan (pegas terakhir)
+const AVOID_RADIUS = 2.8 // mulai menghindar orang di depan dalam jarak ini
 const APPROACH_TIMEOUT = 40 // detik; jika lawan bicara tak kunjung tiba, percakapan tetap dimulai
 const MEET_RANGE = 2.2 // jarak antar dua orang yang dianggap sudah bertemu
 const THINK_SECONDS = 2.6
+const GAZE_RANGE = 5 // melirik orang lain yang lewat dalam jarak ini
 
 type Point = [number, number]
 
 interface Brain {
   placed: boolean
   yaw: number
+  yawRate: number
   speed: number
-  home: Point // titik asal di zona agen; jalan santai tetap di sekitarnya
+  accel: number // percepatan halus (untuk badan condong)
   path: Point[]
-  idleFor: number
+  mode: 'rest' | 'go' // jalan santai: sedang berhenti atau berjalan ke tujuan
+  restUntil: number
+  restFace: number | null // arah hadap saat berhenti (null = bebas)
+  goal: Point | null // tujuan jalan santai yang sedang dituju
+  replans: number // berapa kali jalur dihitung ulang untuk tujuan ini (batas agar tidak berputar-putar)
+  gait: 'walk' | 'stroll'
+  tripPace: number // variasi kecepatan tiap perjalanan
   interactionId: number
   phase: 'none' | 'approach' | 'engaged'
   phaseStart: number
   thinkUntil: number
   thinkRequested: boolean
   pace: number // variasi kecepatan pribadi (0,9 sampai 1,1)
+  gazeId: string | null
+  gazeUntil: number
+  nextGaze: number
 }
 
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 // Cadangan jika file model belum ada: kapsul sederhana.
 function FallbackBody({ color }: { color: string }) {
@@ -65,21 +80,31 @@ export function Persona({ persona }: { persona: PersonaType }) {
   const nav = useNav()
 
   const group = useRef<Group>(null)
-  const anim = useRef<AnimState>({ name: 'idle', speed: 0, turning: false })
-  const designSpeed = useRef(1.2)
+  const anim = useRef<AnimState>({ name: 'idle', speed: 0, turnRate: 0, lookYaw: 0, leanRoll: 0, leanPitch: 0 })
+  const designSpeed = useRef<DesignSpeeds>({ walk: 1.2, stroll: 0.7 })
   const brain = useRef<Brain>({
     placed: false,
     yaw: 0,
+    yawRate: 0,
     speed: 0,
-    home: [0, 0],
+    accel: 0,
     path: [],
-    idleFor: 0,
+    mode: 'rest',
+    restUntil: 0,
+    restFace: null,
+    goal: null,
+    replans: 0,
+    gait: 'stroll',
+    tripPace: 1,
     interactionId: 0,
     phase: 'none',
     phaseStart: 0,
     thinkUntil: 0,
     thinkRequested: false,
     pace: 0.9 + 0.2 * unitFor(persona.id, 'laju'),
+    gazeId: null,
+    gazeUntil: 0,
+    nextGaze: 2 + 4 * unitFor(persona.id, 'lirik'),
   })
 
   // Gelembung tampil selama kalimat diucapkan, lalu hilang.
@@ -100,6 +125,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
     const id = persona.id
     return () => {
       crowd.delete(id)
+      releaseGoal(id)
     }
   }, [persona.id])
 
@@ -110,25 +136,31 @@ export function Persona({ persona }: { persona: PersonaType }) {
     const time = state.clock.elapsedTime
     const b = brain.current
     const store = useSimulation.getState()
+    const ds = designSpeed.current
 
     if (!b.placed) {
       const [x, z] = nav.zonePoint(persona.zone)
-      b.home = [x, z]
       g.position.set(x, 0, z)
       b.yaw = Math.atan2(-x, -z) + (unitFor(persona.id, 'arah') - 0.5) * 2 // awalnya menghadap ke tengah map
-      b.idleFor = 0.3 + unitFor(persona.id, 'mulai') * 2.5
+      b.restUntil = time + 0.3 + unitFor(persona.id, 'mulai') * 3
       b.placed = true
     }
+    const px = g.position.x
+    const pz = g.position.z
 
-    // ---- 1. Perintah interaksi dari sutradara (berasal dari event 'chat' asli)
+    // ---- 1. Perintah interaksi dari sutradara (berasal dari event DISCUSSION asli)
     let inter: Interaction | undefined = store.interaction[persona.id]
     if (inter && inter.id !== b.interactionId) {
       b.interactionId = inter.id
       b.phaseStart = time
       b.path = []
+      b.mode = 'rest'
+      releaseGoal(persona.id)
       if (inter.stand) {
         b.phase = 'approach'
-        b.path = nav.findPath(g.position.x, g.position.z, inter.stand[0], inter.stand[1])
+        b.gait = 'walk'
+        b.tripPace = 1.15 // menuju lawan bicara: langkah mantap
+        b.path = nav.smoothPath([px, pz], nav.findPath(px, pz, inter.stand[0], inter.stand[1]))
       } else {
         b.phase = 'engaged'
         if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
@@ -137,17 +169,17 @@ export function Persona({ persona }: { persona: PersonaType }) {
     if (!inter && b.phase !== 'none') b.phase = 'none'
 
     if (inter && b.phase === 'approach' && inter.stand) {
-      const left = Math.hypot(inter.stand[0] - g.position.x, inter.stand[1] - g.position.z)
+      const left = Math.hypot(inter.stand[0] - px, inter.stand[1] - pz)
       // Percakapan baru dimulai setelah lawan bicara juga dekat; yang tiba lebih dulu menunggu di tempat.
       const partner = inter.partnerId ? crowd.get(inter.partnerId) : undefined
-      const partnerNear = !partner || Math.hypot(partner.x - g.position.x, partner.z - g.position.z) < MEET_RANGE
+      const partnerNear = !partner || Math.hypot(partner.x - px, partner.z - pz) < MEET_RANGE
       if ((left < 0.4 && partnerNear) || time - b.phaseStart > APPROACH_TIMEOUT) {
         b.phase = 'engaged'
         if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
         b.phaseStart = time
         b.path = []
       } else if (b.path.length === 0 && left >= 0.4) {
-        b.path = nav.findPath(g.position.x, g.position.z, inter.stand[0], inter.stand[1])
+        b.path = nav.smoothPath([px, pz], nav.findPath(px, pz, inter.stand[0], inter.stand[1]))
         if (b.path.length === 0) {
           b.phase = 'engaged'
           b.phaseStart = time
@@ -159,81 +191,150 @@ export function Persona({ persona }: { persona: PersonaType }) {
       store.clearInteraction(persona.id, inter.id)
       b.interactionId = 0
       b.phase = 'none'
-      b.idleFor = 1 + unitFor(persona.id, String(inter.id)) * 1.5
+      b.restUntil = time + 1 + unitFor(persona.id, String(inter.id)) * 2 // berdiam sebentar setelah bercakap
+      b.restFace = null
       inter = undefined
     }
     const interacting = !!inter && b.phase !== 'none'
 
-    // ---- 2. Jalan santai (dekoratif): tidak pernah memunculkan gelembung atau mengubah sikap
+    // ---- 2. Jalan santai (dekoratif): berhenti sebentar, lalu pergi ke tempat lain di seluruh map.
+    // Tidak pernah memunculkan gelembung atau mengubah sikap.
+    visit(nav, px, pz, dt, time)
     if (!interacting && b.path.length === 0) {
-      b.idleFor -= dt
-      if (b.idleFor <= 0) {
-        const roll = Math.random()
-        let goal: Point
-        if (roll < 0.85) goal = nav.randomPointNear(b.home[0], b.home[1], 6) // di sekitar zona asal
-        else goal = nav.zonePoint(['center', 'north', 'south', 'east', 'west'][Math.floor(Math.random() * 5)])
-        b.path = nav.findPath(g.position.x, g.position.z, goal[0], goal[1])
-        b.idleFor = 2 + Math.random() * 5 // jeda setelah tiba di tujuan berikutnya
-        if (b.path.length === 0) b.idleFor = 1
+      if (b.mode === 'go' && b.goal && b.replans < 3 && Math.hypot(b.goal[0] - px, b.goal[1] - pz) > 1.5) {
+        // jalur terputus sebelum sampai (tersenggol rintangan atau orang): hitung ulang ke tujuan yang sama
+        b.replans++
+        b.path = nav.smoothPath([px, pz], nav.findPath(px, pz, b.goal[0], b.goal[1]))
+        if (b.path.length === 0) b.goal = null
+      } else if (b.mode === 'go') {
+        // baru tiba: berhenti. Kadang menghadap orang terdekat, kadang memandang ke arah lain.
+        b.mode = 'rest'
+        b.goal = null
+        releaseGoal(persona.id)
+        b.restUntil = time + 2.5 + Math.random() * 7
+        b.restFace = null
+        let near: string | null = null
+        let nearD = 3.5
+        for (const [id, other] of crowd) {
+          const d = id === persona.id ? Infinity : Math.hypot(other.x - px, other.z - pz)
+          if (d < nearD) [near, nearD] = [id, d]
+        }
+        if (near && Math.random() < 0.5) {
+          const o = crowd.get(near)!
+          b.restFace = Math.atan2(o.x - px, o.z - pz)
+        } else if (Math.random() < 0.5) {
+          b.restFace = b.yaw + (Math.random() - 0.5) * 2.4
+        }
+      } else if (time >= b.restUntil) {
+        const goal = pickGoal(nav, persona.id, [px, pz])
+        const found = nav.findPath(px, pz, goal[0], goal[1])
+        if (found.length === 0) {
+          releaseGoal(persona.id)
+          b.restUntil = time + 0.8
+        } else {
+          b.path = nav.smoothPath([px, pz], found)
+          b.goal = goal
+          b.replans = 0
+          const far = Math.hypot(goal[0] - px, goal[1] - pz) > 24
+          b.gait = far || Math.random() < 0.3 ? 'walk' : 'stroll'
+          b.tripPace = 0.9 + Math.random() * 0.3
+          b.mode = 'go'
+          b.restFace = null
+        }
       }
     }
 
-    // ---- 3. Arah dan kecepatan menuju titik jalur berikutnya
+    // ---- 3. Arah dan kecepatan menuju titik jalur berikutnya, sambil menghindari orang di depan
     let steerYaw: number | null = null
     let wantSpeed = 0
+    const partnerId = inter?.partnerId ?? null
     if (b.path.length > 0) {
       const [wx, wz] = b.path[0]
-      const dx = wx - g.position.x
-      const dz = wz - g.position.z
+      const dx = wx - px
+      const dz = wz - pz
       const dist = Math.hypot(dx, dz)
       const isLast = b.path.length === 1
-      if (dist < (isLast ? 0.12 : 0.35)) {
+      if (dist < (isLast ? 0.12 : 0.5)) {
         b.path.shift()
       } else {
-        steerYaw = Math.atan2(dx, dz)
+        const dirX = dx / dist
+        const dirZ = dz / dist
+        // Menghindar: orang di depan (di dalam kerucut jalan) mendorong arah ke samping. Semua orang membelok
+        // ke kanan dirinya sendiri, jadi dua orang yang berhadapan saling melewati, bukan buntu.
+        let ax = 0
+        let az = 0
+        let slow = 1
+        for (const [id, other] of crowd) {
+          if (id === persona.id || id === partnerId) continue
+          const rx = other.x - px
+          const rz = other.z - pz
+          const d = Math.hypot(rx, rz)
+          if (d > AVOID_RADIUS || d < 1e-3) continue
+          const ahead = (rx * dirX + rz * dirZ) / d // 1 = tepat di depan
+          if (ahead < 0.2) continue
+          const side = dirX * rz - dirZ * rx >= 0 ? -1 : 1
+          const w = (1 - d / AVOID_RADIUS) * ahead
+          ax += -dirZ * side * w * 1.5
+          az += dirX * side * w * 1.5
+          if (d < 1.7 && ahead > 0.7) slow = Math.min(slow, 0.5 + 0.5 * (d / 1.7))
+        }
+        steerYaw = Math.atan2(dirX + ax, dirZ + az)
         let remaining = dist
         for (let i = 1; i < b.path.length; i++) {
           remaining += Math.hypot(b.path[i][0] - b.path[i - 1][0], b.path[i][1] - b.path[i - 1][1])
         }
-        const vmax = designSpeed.current * b.pace
+        const vmax = (b.gait === 'walk' ? ds.walk : ds.stroll) * b.pace * b.tripPace
         const err = Math.abs(wrapAngle(steerYaw - b.yaw))
-        // Badan harus cukup searah dulu; belokan tajam membuat orang melambat lalu berputar.
-        const align = err > 1.1 ? 0 : Math.cos(err)
-        const brake = Math.max(0.25, Math.sqrt(2 * DECEL * remaining))
-        wantSpeed = Math.min(vmax * align, brake)
+        // Belokan landai tidak mengurangi laju banyak; belokan tajam membuat orang melambat, lalu berputar di tempat.
+        const align = err > TURN_IN_PLACE ? 0 : Math.max(0.3, Math.cos(err * 1.1))
+        const brake = Math.max(0.2, Math.sqrt(2 * DECEL * remaining))
+        wantSpeed = Math.min(vmax * align * slow, brake)
       }
     }
 
-    // ---- 4. Putar badan: ke arah jalan, atau menghadap lawan bicara saat bercakap
+    // ---- 4. Putar badan: ke arah jalan, atau menghadap lawan bicara saat bercakap (percepatan putar terbatas)
     let faceYaw = steerYaw
     if (faceYaw === null && interacting && inter?.partnerId) {
       const partner = crowd.get(inter.partnerId)
-      if (partner) faceYaw = Math.atan2(partner.x - g.position.x, partner.z - g.position.z)
+      if (partner) faceYaw = Math.atan2(partner.x - px, partner.z - pz)
     }
+    if (faceYaw === null && !interacting && b.restFace !== null) faceYaw = b.restFace
     let turning = false
     if (faceYaw !== null) {
       const err = wrapAngle(faceYaw - b.yaw)
-      const maxStep = TURN_RATE * dt
-      b.yaw += Math.max(-maxStep, Math.min(maxStep, err * Math.min(1, dt * 7)))
-      turning = Math.abs(err) > 0.45 && b.speed < 0.3
+      const maxRate = b.speed > 0.3 ? 2.6 : 3.6
+      const desired = clamp(err * 6, -maxRate, maxRate)
+      b.yawRate += clamp(desired - b.yawRate, -YAW_ACCEL * dt, YAW_ACCEL * dt)
+      if (Math.abs(err) < 0.02 && Math.abs(b.yawRate) < 0.1) b.yawRate = 0
+      turning = Math.abs(err) > 0.55 && b.speed < 0.35
+    } else {
+      b.yawRate *= Math.exp(-8 * dt)
     }
+    b.yaw = wrapAngle(b.yaw + b.yawRate * dt)
 
     // ---- 5. Kecepatan halus (percepatan dan perlambatan), lalu melangkah searah badan
+    const prevSpeed = b.speed
     const dv = wantSpeed - b.speed
-    b.speed += Math.max(-DECEL * dt, Math.min(ACCEL * dt, dv))
+    b.speed += clamp(dv, -DECEL * dt, ACCEL * dt)
     if (b.speed > 0.01) {
-      const nx = g.position.x + Math.sin(b.yaw) * b.speed * dt
-      const nz = g.position.z + Math.cos(b.yaw) * b.speed * dt
-      if (nav.isBlocked(nx, nz)) {
-        b.speed = 0
-        b.path = [] // tersangkut: cari jalan ulang
-      } else {
+      const nx = px + Math.sin(b.yaw) * b.speed * dt
+      const nz = pz + Math.cos(b.yaw) * b.speed * dt
+      if (!nav.isBlocked(nx, nz)) {
         g.position.x = nx
         g.position.z = nz
+      } else if (!nav.isBlocked(nx, pz) || !nav.isBlocked(px, nz)) {
+        // menyentuh tepi rintangan: meluncur menyusurinya (laju turun lembut), bukan berhenti mendadak
+        if (!nav.isBlocked(nx, pz)) g.position.x = nx
+        else g.position.z = nz
+        b.speed *= 1 - Math.min(1, dt * 4)
+      } else {
+        b.speed *= 1 - Math.min(1, dt * 8)
+        b.path = [] // buntu: hitung ulang jalur (lihat langkah 2)
       }
     }
+    b.accel += ((b.speed - prevSpeed) / Math.max(dt, 1e-3) - b.accel) * Math.min(1, dt * 5)
 
-    // ---- 6. Menghindari orang lain agar tidak saling menembus
+    // ---- 6. Menghindari orang lain agar tidak saling menembus (pegas terakhir setelah penghindaran di atas)
     let sx = 0
     let sz = 0
     for (const [id, other] of crowd) {
@@ -254,21 +355,60 @@ export function Persona({ persona }: { persona: PersonaType }) {
     }
     g.rotation.y = b.yaw
 
-    // ---- 7. Pilih animasi
+    // ---- 7. Tatapan: kepala menoleh ke lawan bicara; saat berjalan memandang arah jalan lebih dulu;
+    // sesekali melirik orang yang lewat dekat.
+    let lookYaw = 0
+    if (interacting && b.phase === 'engaged' && inter?.partnerId) {
+      const partner = crowd.get(inter.partnerId)
+      if (partner) lookYaw = wrapAngle(Math.atan2(partner.x - px, partner.z - pz) - b.yaw)
+    } else {
+      if (time > b.nextGaze) {
+        b.nextGaze = time + 2.5 + Math.random() * 5
+        b.gazeId = null
+        let best: string | null = null
+        let bestD = GAZE_RANGE
+        for (const [id, other] of crowd) {
+          if (id === persona.id) continue
+          const d = Math.hypot(other.x - px, other.z - pz)
+          const rel = Math.abs(wrapAngle(Math.atan2(other.x - px, other.z - pz) - b.yaw))
+          if (d < bestD && rel < 2.0) [best, bestD] = [id, d]
+        }
+        if (best && Math.random() < 0.6) {
+          b.gazeId = best
+          b.gazeUntil = time + 1.2 + Math.random() * 2
+        }
+      }
+      const gazed = b.gazeId && time < b.gazeUntil ? crowd.get(b.gazeId) : undefined
+      if (gazed) lookYaw = wrapAngle(Math.atan2(gazed.x - px, gazed.z - pz) - b.yaw)
+      else if (steerYaw !== null) lookYaw = clamp(wrapAngle(steerYaw - b.yaw) * 0.9, -1.1, 1.1)
+    }
+
+    // ---- 8. Pilih animasi
     if (b.thinkRequested) {
       b.thinkUntil = time + THINK_SECONDS
       b.thinkRequested = false
     }
     const was = anim.current.name
+    const moving = b.speed > (was === 'walk' || was === 'stroll' ? 0.08 : 0.25)
     let name: AnimName
-    if (b.speed > (was === 'walk' ? 0.08 : 0.25) || turning) name = 'walk'
+    if (moving) {
+      // Jalan cepat bila perlu: Walk untuk perjalanan bertujuan, Stroll untuk santai (pindah antar klip bersambung mulus).
+      const strollTop = ds.stroll * 1.35
+      if (b.gait === 'walk' || b.speed > strollTop) name = 'walk'
+      else name = 'stroll'
+    } else if (turning) name = 'turn'
     else if (interacting && b.phase === 'engaged' && inter) name = inter.role === 'speak' ? 'talk' : 'listen'
     else if (time < b.thinkUntil) name = 'think'
     else name = 'idle'
-    anim.current.name = name
+    const a = anim.current
+    a.name = name
+    a.speed = b.speed
+    a.turnRate = b.yawRate
+    a.lookYaw = lookYaw
+    // Badan condong ke dalam tikungan (lebih kuat saat cepat) dan ke depan saat mempercepat langkah.
+    a.leanRoll = clamp(b.yawRate * b.speed * 0.05, -0.12, 0.12)
+    a.leanPitch = clamp(b.accel * 0.05 + b.speed * 0.02, -0.08, 0.14)
     crowd.set(persona.id, { x: g.position.x, z: g.position.z, yaw: b.yaw, speed: b.speed, anim: name })
-    anim.current.speed = b.speed
-    anim.current.turning = turning && b.speed < 0.3
   })
 
   return (

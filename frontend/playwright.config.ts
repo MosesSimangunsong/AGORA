@@ -7,6 +7,8 @@ const BASE_URL = process.env.AGORA_URL ?? 'http://localhost:5173'
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Tes berat (scene 50 orang) berebut GPU yang sama; paralel membuat FPS anjlok dan tes ukur FPS gagal palsu.
+  workers: 1,
   outputDir: './tests/.results',
   reporter: [['list']],
   // Render WebGL lewat GPU (ANGLE/D3D11). Dengan render software (SwiftShader) scene ini hanya ~2 FPS

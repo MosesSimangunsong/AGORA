@@ -6,7 +6,7 @@ Letakkan file di folder ini. Jika file tidak ada, aplikasi memakai bentuk cadang
 | File | Fungsi |
 |---|---|
 | `character.glb` | Satu model karakter, dipakai ulang untuk ke-50 orang (belum ada) |
-| `person1.glb` sampai `person50.glb` | 50 karakter berbeda, **berangka dengan klip Idle/Walk/Talk/Listen/Think**, tekstur 512 px, ~0,6 MB per file (total ~29 MB). Dibuat `assets/blender/character-rig/` (`build_characters.py`), jangan diedit manual. Persona `p1`..`p50` memakai `personN` lewat `characterUrlFor` di `models.ts` |
+| `person1.glb` sampai `person50.glb` | 50 karakter berbeda, **berangka dengan klip Walk, Stroll, TurnStep, Idle, IdleShift, LookAround, Talk, Talk2, Listen, Think**, tekstur 512 px, ~0,6 MB per file (total ~29 MB). Dibuat `assets/blender/character-rig/` (`build_characters.py`), jangan diedit manual. Persona `p1`..`p50` memakai `personN` lewat `characterUrlFor` di `models.ts` |
 | `map.glb` | Map desa di pulau melayang (alun-alun berbatu, 5 zona, rumah berangka kayu, kincir, sungai, pohon) |
 | `map.json` | Koordinat map: batas area jalan, titik tengah + radius 5 zona, alun-alun, dan daftar rintangan (rumah, pagar, sungai, pohon) |
 
@@ -22,8 +22,8 @@ disorot per nama. Koordinat di `map.json` memakai sumbu Three.js (z negatif = ut
 - **Low-poly:** targetkan di bawah 3.000 segitiga. Ada 50 salinan di layar.
 - **Bahan baju bernama `Shirt`** (atau mengandung `baju`/`cloth`). Hanya bahan ini yang
   diwarnai berbeda untuk tiap orang. Bahan lain (kulit, rambut, celana) tetap.
-- **Animasi:** klip `Idle`, `Walk`, `Talk`, `Listen`, `Think`. Klip yang tidak ada dilewati (karakter tetap tampil).
-  Tambahkan extras `agora_walk_speed` (m/s kecepatan rancangan klip Walk) di objek armature agar langkah kaki pas dengan gerak.
+- **Animasi:** klip `Walk`, `Stroll`, `TurnStep`, `Idle`, `IdleShift`, `LookAround`, `Talk`, `Talk2`, `Listen`, `Think`. Klip yang tidak ada diganti klip terdekat (`Stroll`->`Walk`, `IdleShift`->`Idle`, dst. di `CharacterModel.tsx`) atau dilewati; karakter tetap tampil.
+  Tambahkan extras `agora_walk_speed` dan `agora_stroll_speed` (m/s kecepatan rancangan klip Walk dan Stroll) di objek armature agar langkah kaki pas dengan gerak.
   Cara membuatnya: lihat `assets/blender/character-rig/README.md`.
 - Gunakan warna polos atau satu texture kecil (maks 1024px).
 
@@ -51,3 +51,11 @@ Model AI sering terlalu berat; kurangi dengan Decimate atau:
 npx gltf-transform optimize character.glb character.glb --texture-compress webp
 ```
 
+
+## Pencahayaan
+
+Cahaya **tidak** ikut di `map.glb` (`export_lights=False`); browser memakai mesin cahaya real-time sendiri.
+Suasana sore yang hangat dibuat di Blender oleh `assets/blender/map-generator/lighting.py` (matahari rendah jingga,
+langit senja, cahaya isi, pantulan tanah, tone mapping AgX). Skrip itu menulis `frontend/src/lib/lighting.json`
+(warna linear dan arah matahari) yang dibaca `frontend/src/components/Lighting.tsx`. Ubah suasana di skrip Blender,
+jalankan ulang, jangan edit JSON manual.

@@ -9,6 +9,7 @@ type Obstacle = { type: 'poly'; pts: Point[] } | { type: 'circle'; x: number; z:
 interface MapData {
   walk: { halfWidth: number; halfDepth: number }
   zones: Record<string, { center: Point; radius: number }>
+  plaza?: { center: Point; radius: number }
   obstacles: Obstacle[]
 }
 
@@ -35,6 +36,10 @@ function insidePoly(px: number, pz: number, pts: Point[]): boolean {
 
 export class NavGrid {
   readonly zones: MapData['zones']
+  readonly plaza: NonNullable<MapData['plaza']>
+  readonly obstacles: Obstacle[]
+  readonly halfWidth: number
+  readonly halfDepth: number
   private readonly x0: number
   private readonly z0: number
   private readonly nx: number
@@ -43,6 +48,10 @@ export class NavGrid {
 
   constructor(data: MapData) {
     this.zones = data.zones
+    this.plaza = data.plaza ?? { center: [0, 0], radius: 7 }
+    this.obstacles = data.obstacles
+    this.halfWidth = data.walk.halfWidth
+    this.halfDepth = data.walk.halfDepth
     this.x0 = -data.walk.halfWidth
     this.z0 = -data.walk.halfDepth
     this.nx = Math.ceil((data.walk.halfWidth * 2) / CELL)
@@ -141,6 +150,32 @@ export class NavGrid {
     const zone = this.zones[zoneId]
     if (!zone) return this.randomFreePoint(rng)
     return this.randomPointNear(zone.center[0], zone.center[1], zone.radius, rng)
+  }
+
+  /**
+   * Menghaluskan jalur: sudut tajam dipotong jadi lengkung (Chaikin) selama garis hasilnya tetap bebas rintangan.
+   * Hasil tanpa titik awal. Orang berjalan menikung, bukan patah di tiap titik belok.
+   */
+  smoothPath(start: Point, path: Point[]): Point[] {
+    if (path.length < 2) return path
+    let pts: Point[] = [start, ...path]
+    for (let iter = 0; iter < 2; iter++) {
+      const next: Point[] = [pts[0]]
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, az] = pts[i]
+        const [bx, bz] = pts[i + 1]
+        if (i > 0) next.push([0.75 * ax + 0.25 * bx, 0.75 * az + 0.25 * bz])
+        if (i < pts.length - 2) next.push([0.25 * ax + 0.75 * bx, 0.25 * az + 0.75 * bz])
+      }
+      next.push(pts[pts.length - 1])
+      let clear = true
+      for (let i = 0; clear && i < next.length - 1; i++) {
+        clear = this.segmentClear(next[i][0], next[i][1], next[i + 1][0], next[i + 1][1])
+      }
+      if (!clear) break
+      pts = next
+    }
+    return pts.slice(1)
   }
 
   /** Jalur dari (sx, sz) ke (gx, gz) tanpa titik awal. Kosong jika tidak ada jalan. */

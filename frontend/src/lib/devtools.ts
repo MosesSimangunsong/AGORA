@@ -3,6 +3,7 @@ import { crowd } from './crowd'
 import { Director } from './director'
 import { startEngine } from './engine'
 import { getNavSync } from './navigation'
+import { coverageAt } from './wander'
 
 // Pintu masuk untuk tes end-to-end dan debugging di console. Hanya ada di mode dev (tidak ikut build produksi).
 declare global {
@@ -13,10 +14,12 @@ declare global {
       Director: typeof Director
       startEngine: typeof startEngine
       getNavSync: typeof getNavSync
+      coverageAt: typeof coverageAt
+      three?: { camera: unknown; controls: unknown } // diisi World.tsx (kamera + OrbitControls) untuk tes close-up
     }
   }
 }
 
 if (import.meta.env.DEV) {
-  window.__agora = { crowd, useSimulation, Director, startEngine, getNavSync }
+  window.__agora = { crowd, useSimulation, Director, startEngine, getNavSync, coverageAt }
 }
