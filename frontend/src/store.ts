@@ -14,6 +14,13 @@ export interface Interaction {
   text?: string // kalimat yang diucapkan (hanya untuk role 'speak')
 }
 
+// Catatan perilaku per orang yang ditampilkan di panel profil. Semuanya berasal dari event engine.
+export interface HistoryEntry {
+  round: number
+  kind: 'ucap' | 'sikap'
+  text: string
+}
+
 export interface Announcement {
   text: string
   zone: string | null
@@ -32,6 +39,9 @@ interface SimulationState {
   stances: Record<string, Stance>
   scores: Record<string, number>
   lastLine: Record<string, ChatLine> // gelembung terakhir per agen
+  history: Record<string, HistoryEntry[]> // riwayat ucapan dan perubahan sikap per agen
+  selectedId: string | null // orang yang profilnya sedang dibuka
+  following: boolean // kamera mengikuti orang terpilih
   interaction: Record<string, Interaction>
   thinkTick: Record<string, number> // bertambah tiap STANCE_CHANGE: pemicu gestur berpikir
   round: number
@@ -41,6 +51,8 @@ interface SimulationState {
   loadRun: (run: EngineRun) => void
   setStance: (agentId: string, stance: Stance, score: number) => void
   showLine: (agentId: string, text: string) => void
+  select: (agentId: string | null) => void
+  setFollowing: (following: boolean) => void
   setInteractions: (patch: Record<string, Interaction>) => void
   clearInteraction: (personaId: string, id: number) => void
   setRound: (round: number) => void
@@ -61,12 +73,21 @@ const initial = {
   stances: {} as Record<string, Stance>,
   scores: {} as Record<string, number>,
   lastLine: {} as Record<string, ChatLine>,
+  history: {} as Record<string, HistoryEntry[]>,
+  selectedId: null as string | null,
+  following: false,
   interaction: {} as Record<string, Interaction>,
   thinkTick: {} as Record<string, number>,
   round: 0,
   maxRounds: 5,
   announcement: null as Announcement | null,
   report: null as EngineReport | null,
+}
+
+const HISTORY_LIMIT = 30
+
+function addHistory(all: Record<string, HistoryEntry[]>, agentId: string, entry: HistoryEntry) {
+  return { ...all, [agentId]: [...(all[agentId] ?? []), entry].slice(-HISTORY_LIMIT) }
 }
 
 function toPersonas(agents: EngineAgent[]): Persona[] {
@@ -98,9 +119,15 @@ export const useSimulation = create<SimulationState>((set) => ({
       stances: { ...s.stances, [agentId]: stance },
       scores: { ...s.scores, [agentId]: score },
       thinkTick: { ...s.thinkTick, [agentId]: (s.thinkTick[agentId] ?? 0) + 1 },
+      history: addHistory(s.history, agentId, { round: s.round, kind: 'sikap', text: `Sikap berubah menjadi ${stance} (skor ${score.toFixed(2)})` }),
     })),
   showLine: (agentId, text) =>
-    set((s) => ({ lastLine: { ...s.lastLine, [agentId]: { speakerId: agentId, text, at: Date.now() } } })),
+    set((s) => ({
+      lastLine: { ...s.lastLine, [agentId]: { speakerId: agentId, text, at: Date.now() } },
+      history: addHistory(s.history, agentId, { round: s.round, kind: 'ucap', text }),
+    })),
+  select: (selectedId) => set((s) => ({ selectedId, following: selectedId === s.selectedId ? s.following : false })),
+  setFollowing: (following) => set({ following }),
   setInteractions: (patch) => set((s) => ({ interaction: { ...s.interaction, ...patch } })),
   clearInteraction: (personaId, id) =>
     set((s) => {

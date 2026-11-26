@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
 import type { Mesh } from 'three'
 import { useSimulation } from '../store'
 import { useNav } from '../lib/navigation'
 import { Persona } from './Persona'
 import { MapModel } from './MapModel'
 import { Lighting } from './Lighting'
+import { CameraRig } from './CameraRig'
+import { ProfilePanel } from './ProfilePanel'
 
 // Hanya mode dev: membuka kamera dan kontrol ke window.__agora supaya tes bisa memperbesar ke satu karakter.
 function DevCameraHook() {
@@ -90,18 +91,19 @@ export function World() {
 
   return (
     <div className="world">
-      <Canvas shadows camera={{ position: [60, 52, 60], fov: 45, far: 600 }}>
+      <Canvas shadows camera={{ position: [60, 52, 60], fov: 45, far: 600 }} onPointerMissed={() => useSimulation.getState().select(null)}>
         <Lighting />
         <MapModel />
         <AnnouncementZone />
         {personas.map((p) => (
           <Persona key={p.id} persona={p} />
         ))}
-        {/* US-07: kamera god mode, dibatasi agar tidak masuk ke bawah tanah */}
+        {/* US-07: kamera god mode ala strategi: geser bebas ke seluruh map, dibatasi agar tidak keluar map atau ke bawah tanah */}
         {import.meta.env.DEV && <DevCameraHook />}
-        <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2} minDistance={5} maxDistance={130} />
+        <CameraRig />
       </Canvas>
       {phase === 'world' && <Hud />}
+      {phase === 'world' && <ProfilePanel />}
     </div>
   )
 }

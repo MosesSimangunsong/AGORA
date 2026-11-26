@@ -125,6 +125,7 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
       const mesh = obj as Mesh
       if (!mesh.isMesh) return
       mesh.castShadow = true
+      mesh.raycast = () => {} // klik ditangani area bidik di Persona; raycast ke mesh berkulit mahal
       mesh.receiveShadow = true
       if ((mesh as SkinnedMesh).isSkinnedMesh) mesh.frustumCulled = false // batas kulit mengikuti rangka, bukan pose awal
       const original = mesh.material as MeshStandardMaterial

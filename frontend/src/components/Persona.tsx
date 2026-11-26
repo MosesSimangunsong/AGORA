@@ -75,6 +75,14 @@ export function Persona({ persona }: { persona: PersonaType }) {
   const line = useSimulation((s) => s.lastLine[persona.id])
   const stance: Stance = useSimulation((s) => s.stances[persona.id]) ?? 'netral'
   const thinkTick = useSimulation((s) => s.thinkTick[persona.id] ?? 0)
+  const selected = useSimulation((s) => s.selectedId === persona.id)
+  const [hovered, setHovered] = useState(false)
+  useEffect(() => {
+    document.body.style.cursor = hovered ? 'pointer' : ''
+    return () => {
+      document.body.style.cursor = ''
+    }
+  }, [hovered])
   const modelUrl = persona.model ? characterUrl(persona.model) : characterUrlFor(persona.id)
   const hasModel = useModelAvailable(modelUrl)
   const nav = useNav()
@@ -421,15 +429,37 @@ export function Persona({ persona }: { persona: PersonaType }) {
       ) : (
         <FallbackBody color={line ? stanceColor[stance] : '#c9b79c'} />
       )}
+      {/* Area klik tak terlihat: hanya ini yang kena raycast (model berkulit terlalu mahal dan kurang tepat untuk dibidik) */}
+      <mesh
+        visible={false}
+        position={[0, 0.95, 0]}
+        onClick={(e) => {
+          e.stopPropagation()
+          useSimulation.getState().select(persona.id)
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setHovered(true)
+        }}
+        onPointerOut={() => setHovered(false)}
+      >
+        <cylinderGeometry args={[0.55, 0.55, 1.9, 8]} />
+      </mesh>
       {/* Cincin sikap di kaki: terbaca sekilas tanpa mengubah warna baju */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <ringGeometry args={[0.5, 0.68, 32]} />
         <meshBasicMaterial color={stanceColor[stance]} transparent opacity={0.9} depthWrite={false} />
       </mesh>
+      {(selected || hovered) && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
+          <ringGeometry args={[0.8, selected ? 0.98 : 0.9, 40]} />
+          <meshBasicMaterial color={selected ? '#ffffff' : '#ffe6a8'} transparent opacity={selected ? 0.95 : 0.7} depthWrite={false} />
+        </mesh>
+      )}
       <Html position={[0, 2.4, 0]} center distanceFactor={12}>
         <div className="persona-label">
           {line && bubbleVisible && <div className="bubble" style={{ borderColor: stanceColor[stance] }}>{line.text}</div>}
-          <div className="name">
+          <div className={`name${selected ? ' selected' : ''}`}>
             <span className="stance-icon" style={{ background: stanceColor[stance] }}>{stanceIcon[stance]}</span>
             {persona.name} · {persona.role}
           </div>
