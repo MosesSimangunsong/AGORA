@@ -1,0 +1,62 @@
+{
+  "main_question": "Apakah larangan motor di area kampus sebaiknya diterapkan?",
+  "announcement": "Mulai semester depan, sepeda motor tidak boleh masuk ke area kampus.",
+  "interests": [
+    {"id": "safety", "label": "Keselamatan dan kenyamanan"},
+    {"id": "cost", "label": "Biaya perjalanan"},
+    {"id": "access", "label": "Akses ke kampus"}
+  ],
+  "roles": [
+    {
+      "role_id": "student", "label": "Mahasiswa", "count": 30,
+      "appearance": "student", "speech_style": "informal", "impact": -0.5,
+      "interest_weights": {"safety": 0.5, "cost": 0.9, "access": 0.8}
+    },
+    {
+      "role_id": "lecturer", "label": "Dosen", "count": 8,
+      "appearance": "formal", "speech_style": "formal", "impact": 0.2,
+      "interest_weights": {"safety": 0.9, "cost": 0.4, "access": 0.6}
+    },
+    {
+      "role_id": "staff", "label": "Staf kampus", "count": 6,
+      "appearance": "uniform", "speech_style": "formal", "impact": -0.2,
+      "interest_weights": {"safety": 0.7, "cost": 0.6, "access": 0.8}
+    },
+    {
+      "role_id": "organizer", "label": "Ketua organisasi", "count": 3,
+      "appearance": "casual", "speech_style": "informal", "impact": -0.3,
+      "interest_weights": {"safety": 0.8, "cost": 0.6, "access": 0.9}
+    },
+    {
+      "role_id": "vendor", "label": "Pedagang", "count": 3,
+      "appearance": "worker", "speech_style": "informal", "impact": -0.4,
+      "interest_weights": {"safety": 0.4, "cost": 0.8, "access": 0.9}
+    }
+  ],
+  "arguments": [
+    {
+      "argument_id": "arg_safety", "summary": "Jalan kampus akan lebih tenang dan aman bagi pejalan kaki.",
+      "direction": 1, "strength": 0.6, "interests": ["safety"],
+      "initial_holders": ["lecturer", "staff"], "release_round": 1
+    },
+    {
+      "argument_id": "arg_cost", "summary": "Ongkos ke kampus bisa naik bagi orang yang biasa naik motor.",
+      "direction": -1, "strength": 0.7, "interests": ["cost"],
+      "initial_holders": ["student", "vendor"], "release_round": 1
+    },
+    {
+      "argument_id": "arg_no_transit", "summary": "Sebagian rute belum memiliki angkutan pengganti.",
+      "direction": -1, "strength": 0.6, "interests": ["access"],
+      "initial_holders": ["organizer", "student"], "release_round": 2
+    },
+    {
+      "argument_id": "arg_parking", "summary": "Parkir di luar gerbang bisa menjaga akses sambil mengurangi motor di dalam.",
+      "direction": 1, "strength": 0.4, "interests": ["access", "safety"],
+      "initial_holders": ["staff", "organizer"], "release_round": 3
+    }
+  ],
+  "assumptions": [
+    "Larangan berlaku di dalam area kampus. Perjalanan menuju gerbang tetap diperbolehkan.",
+    "Jumlah peran, dampak, pilihan transportasi, dan kekuatan argumen adalah asumsi profil demo."
+  ]
+}

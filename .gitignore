@@ -14,9 +14,16 @@ __pycache__/
 *.blend1
 *.blend2
 
+# Folder kerja generator map (aset Poly Haven yang diunduh, keluaran sementara)
+assets/blender/map-generator/work/
+
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+tests/.results/
+
+# Hasil antara pembangun karakter (dibuat ulang oleh build_characters.py); versi akhir ada di frontend/public/models
+assets/person/*/person_rigged.glb

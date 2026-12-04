@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AGORA World Demo</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div class="hud">
+      <header class="hud-head">
+        <div class="hud-title">AGORA <span class="badge">Synthetic</span></div>
+        <span id="round-label" class="round-label"></span>
+      </header>
+      <div class="hud-sub" id="scenario">Prototipe dunia dengan 5 agent dan gerak ambient.</div>
+      <ul class="legend" id="legend"></ul>
+      <label class="map-picker">
+        Map
+        <select id="map-select"></select>
+      </label>
+      <form id="home" class="home" hidden aria-label="Mulai simulasi">
+        <label for="profile-select">Skenario</label>
+        <select id="profile-select" name="profile"></select>
+        <button type="submit">Jalankan simulasi live</button>
+        <p class="home-links"><a href="?replay=1&amp;focus=turning-point">Cuplikan titik balik</a> · <a href="?replay=1">Replay rekaman</a></p>
+        <p id="home-error" class="home-error" hidden></p>
+      </form>
+      <section id="replay" hidden aria-label="Rekaman simulasi">
+        <ol class="rounds" id="rounds" aria-label="Kemajuan ronde"></ol>
+        <div class="opinion">
+          <div class="dist-bar" id="dist-bar" role="img" aria-label="Distribusi sikap"></div>
+          <ul class="dist-legend" id="dist-legend"></ul>
+        </div>
+        <p id="evidence" hidden></p>
+        <div class="feed-head">
+          <span>Percakapan terbaru</span>
+          <strong id="event-status"></strong>
+        </div>
+        <ol class="feed" id="feed" aria-live="polite"></ol>
+        <div id="report" class="report" hidden>
+          <strong>Hasil akhir</strong>
+          <p id="distribution"></p>
+          <p id="synthetic-warning"></p>
+        </div>
+        <footer class="hud-foot">
+          <span id="run-info"></span>
+          <nav aria-label="Pilihan replay">
+            <a href="./">Beranda</a>
+            <a id="again" href="?replay=1">Putar ulang</a>
+            <a id="turning-point" href="?replay=1&amp;focus=turning-point" hidden>Titik balik</a>
+          </nav>
+        </footer>
+        <p id="render-status"></p>
+      </section>
+    </div>
+
+    <div class="hint">
+      <span>Seret: putar</span>
+      <span>Klik kanan: geser</span>
+      <span>Scroll: zoom</span>
+      <button id="reset-view" type="button">Reset kamera</button>
+    </div>
+
+    <div id="no-webgl" hidden>3D tidak tersedia pada perangkat ini.</div>
+
+    <script type="module" src="./src/start.js"></script>
+  </body>
+</html>

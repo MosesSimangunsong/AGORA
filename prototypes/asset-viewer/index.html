@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AGORA Asset Viewer</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3f2; font-family: system-ui, sans-serif; }
+      #app { position: fixed; inset: 0; }
+      .hud { position: fixed; top: 12px; left: 12px; background: rgba(255,255,255,.88); padding: 10px 14px; border-radius: 10px;
+             font-size: 13px; line-height: 1.5; box-shadow: 0 2px 10px rgba(0,0,0,.15); max-width: 320px; }
+      .hud b { font-size: 15px; }
+      .hud label { display: block; margin-top: 6px; }
+      .hud select, .hud button { font: inherit; margin-top: 4px; }
+      .hint { position: fixed; bottom: 12px; left: 12px; background: rgba(255,255,255,.85); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+      #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px; color: #234; pointer-events: none; text-align: center; padding: 24px; }
+      #status.error { color: #a11; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="hud">
+      <b>AGORA Asset Viewer</b><br />
+      Map + 2 orang (Budi, Sari)
+      <label>Map <select id="map-select"></select></label>
+      <label><input type="checkbox" id="walk" checked /> Jalan-jalan (hindari rintangan)</label>
+      <label><input type="checkbox" id="shadows" checked /> Bayangan</label>
+      <button id="reset" type="button">Reset kamera</button>
+      <div id="info" style="margin-top:6px;color:#456"></div>
+    </div>
+    <div class="hint">Seret: putar · Klik kanan: geser · Scroll: zoom</div>
+    <div id="status">Memuat map…</div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

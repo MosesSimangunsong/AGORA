@@ -1,5 +1,5 @@
 import { useSimulation } from './store'
-import { ChatScreen } from './components/ChatScreen'
+import { ScenarioScreen } from './components/ScenarioScreen'
 import { World } from './components/World'
 import { ReportScreen } from './components/ReportScreen'
 
@@ -10,7 +10,7 @@ export default function App() {
   return (
     <>
       <World />
-      {phase === 'chat' && <ChatScreen />}
+      {phase === 'chat' && <ScenarioScreen />}
       {phase === 'report' && <ReportScreen />}
     </>
   )

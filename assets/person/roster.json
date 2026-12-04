@@ -1,0 +1,1874 @@
+{
+ "3": {
+  "id": "p3",
+  "number": 3,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit06",
+  "shoes": "shoes02",
+  "hair": "short04",
+  "eyebrows": "eyebrow009",
+  "eyelashes": "eyelashes01",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.392,
+   "muscle": 0.456,
+   "weight": 0.486,
+   "proportions": 0.405,
+   "height": 0.467,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p3.body",
+   "p3.eyebrow009",
+   "p3.eyelashes01",
+   "p3.low-poly",
+   "p3.male_casualsuit06",
+   "p3.shoes02",
+   "p3.short04",
+   "p3.teeth_base",
+   "p3.tongue01"
+  ]
+ },
+ "4": {
+  "id": "p4",
+  "number": 4,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit02",
+  "shoes": "shoes05",
+  "hair": "bob02",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes02",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.448,
+   "muscle": 0.543,
+   "weight": 0.503,
+   "proportions": 0.438,
+   "height": 0.591,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p4.body",
+   "p4.bob02",
+   "p4.eyebrow001",
+   "p4.eyelashes02",
+   "p4.low-poly",
+   "p4.male_casualsuit02",
+   "p4.shoes05",
+   "p4.teeth_base",
+   "p4.tongue01"
+  ]
+ },
+ "5": {
+  "id": "p5",
+  "number": 5,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit04",
+  "shoes": "shoes01",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.441,
+   "muscle": 0.607,
+   "weight": 0.522,
+   "proportions": 0.599,
+   "height": 0.475,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p5.body",
+   "p5.eyebrow010",
+   "p5.eyelashes03",
+   "p5.low-poly",
+   "p5.male_casualsuit04",
+   "p5.shoes01",
+   "p5.short02",
+   "p5.teeth_base",
+   "p5.tongue01"
+  ]
+ },
+ "6": {
+  "id": "p6",
+  "number": 6,
+  "gender": "female",
+  "age_group": "old",
+  "appearance": "casual",
+  "outfit": "male_casualsuit01",
+  "shoes": "shoes02",
+  "hair": "long01",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes01",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.853,
+   "muscle": 0.413,
+   "weight": 0.35,
+   "proportions": 0.442,
+   "height": 0.481,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p6.body",
+   "p6.eyebrow010",
+   "p6.eyelashes01",
+   "p6.long01",
+   "p6.low-poly",
+   "p6.male_casualsuit01",
+   "p6.shoes02",
+   "p6.teeth_base",
+   "p6.tongue01"
+  ]
+ },
+ "7": {
+  "id": "p7",
+  "number": 7,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "worker",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes04",
+  "hair": "short01",
+  "eyebrows": "eyebrow008",
+  "eyelashes": "eyelashes03",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.66,
+   "muscle": 0.61,
+   "weight": 0.572,
+   "proportions": 0.562,
+   "height": 0.429,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p7.body",
+   "p7.eyebrow008",
+   "p7.eyelashes03",
+   "p7.low-poly",
+   "p7.male_worksuit01",
+   "p7.shoes04",
+   "p7.short01",
+   "p7.teeth_base",
+   "p7.tongue01"
+  ]
+ },
+ "8": {
+  "id": "p8",
+  "number": 8,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit06",
+  "shoes": "shoes01",
+  "hair": "bob02",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.446,
+   "muscle": 0.548,
+   "weight": 0.628,
+   "proportions": 0.41,
+   "height": 0.531,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p8.body",
+   "p8.bob02",
+   "p8.eyebrow010",
+   "p8.eyelashes03",
+   "p8.low-poly",
+   "p8.male_casualsuit06",
+   "p8.shoes01",
+   "p8.teeth_base",
+   "p8.tongue01"
+  ]
+ },
+ "9": {
+  "id": "p9",
+  "number": 9,
+  "gender": "male",
+  "age_group": "old",
+  "appearance": "casual",
+  "outfit": "male_casualsuit02",
+  "shoes": "shoes03",
+  "hair": "short02",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes01",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.812,
+   "muscle": 0.622,
+   "weight": 0.613,
+   "proportions": 0.501,
+   "height": 0.636,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p9.body",
+   "p9.eyebrow002",
+   "p9.eyelashes01",
+   "p9.low-poly",
+   "p9.male_casualsuit02",
+   "p9.shoes03",
+   "p9.short02",
+   "p9.teeth_base",
+   "p9.tongue01"
+  ]
+ },
+ "10": {
+  "id": "p10",
+  "number": 10,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "formal",
+  "outfit": "female_elegantsuit01",
+  "shoes": "shoes03",
+  "hair": "short02",
+  "eyebrows": "eyebrow012",
+  "eyelashes": "eyelashes03",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.713,
+   "muscle": 0.329,
+   "weight": 0.48,
+   "proportions": 0.433,
+   "height": 0.453,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p10.body",
+   "p10.eyebrow012",
+   "p10.eyelashes03",
+   "p10.female_elegantsuit01",
+   "p10.low-poly",
+   "p10.shoes03",
+   "p10.short02",
+   "p10.teeth_base",
+   "p10.tongue01"
+  ]
+ },
+ "11": {
+  "id": "p11",
+  "number": 11,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit01",
+  "shoes": "shoes03",
+  "hair": "short02",
+  "eyebrows": "eyebrow011",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.476,
+   "muscle": 0.455,
+   "weight": 0.585,
+   "proportions": 0.489,
+   "height": 0.527,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p11.body",
+   "p11.eyebrow011",
+   "p11.eyelashes03",
+   "p11.low-poly",
+   "p11.male_casualsuit01",
+   "p11.shoes03",
+   "p11.short02",
+   "p11.teeth_base",
+   "p11.tongue01"
+  ]
+ },
+ "12": {
+  "id": "p12",
+  "number": 12,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit01",
+  "shoes": "shoes02",
+  "hair": "bob02",
+  "eyebrows": "eyebrow008",
+  "eyelashes": "eyelashes04",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.5,
+   "muscle": 0.31,
+   "weight": 0.427,
+   "proportions": 0.57,
+   "height": 0.487,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p12.body",
+   "p12.bob02",
+   "p12.eyebrow008",
+   "p12.eyelashes04",
+   "p12.low-poly",
+   "p12.male_casualsuit01",
+   "p12.shoes02",
+   "p12.teeth_base",
+   "p12.tongue01"
+  ]
+ },
+ "13": {
+  "id": "p13",
+  "number": 13,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "uniform",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes01",
+  "hair": "short01",
+  "eyebrows": "eyebrow007",
+  "eyelashes": "eyelashes02",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.615,
+   "muscle": 0.554,
+   "weight": 0.6,
+   "proportions": 0.54,
+   "height": 0.549,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p13.body",
+   "p13.eyebrow007",
+   "p13.eyelashes02",
+   "p13.low-poly",
+   "p13.male_worksuit01",
+   "p13.shoes01",
+   "p13.short01",
+   "p13.teeth_base",
+   "p13.tongue01"
+  ]
+ },
+ "14": {
+  "id": "p14",
+  "number": 14,
+  "gender": "female",
+  "age_group": "old",
+  "appearance": "student",
+  "outfit": "male_casualsuit04",
+  "shoes": "shoes05",
+  "hair": "long01",
+  "eyebrows": "eyebrow008",
+  "eyelashes": "eyelashes01",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.803,
+   "muscle": 0.641,
+   "weight": 0.537,
+   "proportions": 0.493,
+   "height": 0.48,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p14.body",
+   "p14.eyebrow008",
+   "p14.eyelashes01",
+   "p14.long01",
+   "p14.low-poly",
+   "p14.male_casualsuit04",
+   "p14.shoes05",
+   "p14.teeth_base",
+   "p14.tongue01"
+  ]
+ },
+ "15": {
+  "id": "p15",
+  "number": 15,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit05",
+  "shoes": "shoes04",
+  "hair": "short04",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes04",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.533,
+   "muscle": 0.47,
+   "weight": 0.566,
+   "proportions": 0.552,
+   "height": 0.491,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p15.body",
+   "p15.eyebrow005",
+   "p15.eyelashes04",
+   "p15.low-poly",
+   "p15.male_casualsuit05",
+   "p15.shoes04",
+   "p15.short04",
+   "p15.teeth_base",
+   "p15.tongue01"
+  ]
+ },
+ "16": {
+  "id": "p16",
+  "number": 16,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "female_casualsuit01",
+  "shoes": "shoes03",
+  "hair": "ponytail01",
+  "eyebrows": "eyebrow009",
+  "eyelashes": "eyelashes04",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.552,
+   "muscle": 0.496,
+   "weight": 0.543,
+   "proportions": 0.531,
+   "height": 0.422,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p16.body",
+   "p16.eyebrow009",
+   "p16.eyelashes04",
+   "p16.female_casualsuit01",
+   "p16.low-poly",
+   "p16.ponytail01",
+   "p16.shoes03",
+   "p16.teeth_base",
+   "p16.tongue01"
+  ]
+ },
+ "17": {
+  "id": "p17",
+  "number": 17,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit06",
+  "shoes": "shoes02",
+  "hair": "short01",
+  "eyebrows": "eyebrow008",
+  "eyelashes": "eyelashes04",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.417,
+   "muscle": 0.333,
+   "weight": 0.444,
+   "proportions": 0.458,
+   "height": 0.617,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p17.body",
+   "p17.eyebrow008",
+   "p17.eyelashes04",
+   "p17.low-poly",
+   "p17.male_casualsuit06",
+   "p17.shoes02",
+   "p17.short01",
+   "p17.teeth_base",
+   "p17.tongue01"
+  ]
+ },
+ "18": {
+  "id": "p18",
+  "number": 18,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "male_casualsuit05",
+  "shoes": "shoes04",
+  "hair": "bob02",
+  "eyebrows": "eyebrow012",
+  "eyelashes": "eyelashes04",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.632,
+   "muscle": 0.537,
+   "weight": 0.586,
+   "proportions": 0.463,
+   "height": 0.558,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p18.body",
+   "p18.bob02",
+   "p18.eyebrow012",
+   "p18.eyelashes04",
+   "p18.low-poly",
+   "p18.male_casualsuit05",
+   "p18.shoes04",
+   "p18.teeth_base",
+   "p18.tongue01"
+  ]
+ },
+ "19": {
+  "id": "p19",
+  "number": 19,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit04",
+  "shoes": "shoes03",
+  "hair": "short03",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.515,
+   "muscle": 0.456,
+   "weight": 0.646,
+   "proportions": 0.598,
+   "height": 0.43,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p19.body",
+   "p19.eyebrow005",
+   "p19.eyelashes03",
+   "p19.low-poly",
+   "p19.male_casualsuit04",
+   "p19.shoes03",
+   "p19.short03",
+   "p19.teeth_base",
+   "p19.tongue01"
+  ]
+ },
+ "20": {
+  "id": "p20",
+  "number": 20,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit05",
+  "shoes": "shoes03",
+  "hair": "braid01",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes04",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.567,
+   "muscle": 0.363,
+   "weight": 0.584,
+   "proportions": 0.52,
+   "height": 0.428,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p20.body",
+   "p20.braid01",
+   "p20.eyebrow005",
+   "p20.eyelashes04",
+   "p20.low-poly",
+   "p20.male_casualsuit05",
+   "p20.shoes03",
+   "p20.teeth_base",
+   "p20.tongue01"
+  ]
+ },
+ "21": {
+  "id": "p21",
+  "number": 21,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit02",
+  "shoes": "shoes02",
+  "hair": "short01",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes02",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.376,
+   "muscle": 0.388,
+   "weight": 0.473,
+   "proportions": 0.486,
+   "height": 0.493,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p21.body",
+   "p21.eyebrow005",
+   "p21.eyelashes02",
+   "p21.low-poly",
+   "p21.male_casualsuit02",
+   "p21.shoes02",
+   "p21.short01",
+   "p21.teeth_base",
+   "p21.tongue01"
+  ]
+ },
+ "22": {
+  "id": "p22",
+  "number": 22,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "female_casualsuit02",
+  "shoes": "shoes03",
+  "hair": "long01",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes03",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.665,
+   "muscle": 0.585,
+   "weight": 0.513,
+   "proportions": 0.532,
+   "height": 0.552,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p22.body",
+   "p22.eyebrow001",
+   "p22.eyelashes03",
+   "p22.female_casualsuit02",
+   "p22.long01",
+   "p22.low-poly",
+   "p22.shoes03",
+   "p22.teeth_base",
+   "p22.tongue01"
+  ]
+ },
+ "23": {
+  "id": "p23",
+  "number": 23,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit04",
+  "shoes": "shoes02",
+  "hair": "short03",
+  "eyebrows": "eyebrow007",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.401,
+   "muscle": 0.448,
+   "weight": 0.351,
+   "proportions": 0.589,
+   "height": 0.497,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p23.body",
+   "p23.eyebrow007",
+   "p23.eyelashes03",
+   "p23.low-poly",
+   "p23.male_casualsuit04",
+   "p23.shoes02",
+   "p23.short03",
+   "p23.teeth_base",
+   "p23.tongue01"
+  ]
+ },
+ "24": {
+  "id": "p24",
+  "number": 24,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "worker",
+  "outfit": "male_casualsuit03",
+  "shoes": "shoes05",
+  "hair": "short02",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes02",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.597,
+   "muscle": 0.59,
+   "weight": 0.611,
+   "proportions": 0.42,
+   "height": 0.48,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p24.body",
+   "p24.eyebrow002",
+   "p24.eyelashes02",
+   "p24.low-poly",
+   "p24.male_casualsuit03",
+   "p24.shoes05",
+   "p24.short02",
+   "p24.teeth_base",
+   "p24.tongue01"
+  ]
+ },
+ "25": {
+  "id": "p25",
+  "number": 25,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit02",
+  "shoes": "shoes04",
+  "hair": "short03",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes01",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.479,
+   "muscle": 0.38,
+   "weight": 0.553,
+   "proportions": 0.477,
+   "height": 0.461,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p25.body",
+   "p25.eyebrow005",
+   "p25.eyelashes01",
+   "p25.low-poly",
+   "p25.male_casualsuit02",
+   "p25.shoes04",
+   "p25.short03",
+   "p25.teeth_base",
+   "p25.tongue01"
+  ]
+ },
+ "26": {
+  "id": "p26",
+  "number": 26,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit05",
+  "shoes": "shoes04",
+  "hair": "long01",
+  "eyebrows": "eyebrow009",
+  "eyelashes": "eyelashes01",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.57,
+   "muscle": 0.393,
+   "weight": 0.523,
+   "proportions": 0.483,
+   "height": 0.553,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p26.body",
+   "p26.eyebrow009",
+   "p26.eyelashes01",
+   "p26.long01",
+   "p26.low-poly",
+   "p26.male_casualsuit05",
+   "p26.shoes04",
+   "p26.teeth_base",
+   "p26.tongue01"
+  ]
+ },
+ "27": {
+  "id": "p27",
+  "number": 27,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "male_casualsuit06",
+  "shoes": "shoes04",
+  "hair": "short04",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes01",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.66,
+   "muscle": 0.614,
+   "weight": 0.598,
+   "proportions": 0.498,
+   "height": 0.351,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p27.body",
+   "p27.eyebrow001",
+   "p27.eyelashes01",
+   "p27.low-poly",
+   "p27.male_casualsuit06",
+   "p27.shoes04",
+   "p27.short04",
+   "p27.teeth_base",
+   "p27.tongue01"
+  ]
+ },
+ "28": {
+  "id": "p28",
+  "number": 28,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "female_casualsuit01",
+  "shoes": "shoes01",
+  "hair": "bob02",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes01",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.395,
+   "muscle": 0.388,
+   "weight": 0.619,
+   "proportions": 0.493,
+   "height": 0.491,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p28.body",
+   "p28.bob02",
+   "p28.eyebrow002",
+   "p28.eyelashes01",
+   "p28.female_casualsuit01",
+   "p28.low-poly",
+   "p28.shoes01",
+   "p28.teeth_base",
+   "p28.tongue01"
+  ]
+ },
+ "29": {
+  "id": "p29",
+  "number": 29,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit04",
+  "shoes": "shoes02",
+  "hair": "short03",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.423,
+   "muscle": 0.561,
+   "weight": 0.518,
+   "proportions": 0.572,
+   "height": 0.629,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p29.body",
+   "p29.eyebrow002",
+   "p29.eyelashes03",
+   "p29.low-poly",
+   "p29.male_casualsuit04",
+   "p29.shoes02",
+   "p29.short03",
+   "p29.teeth_base",
+   "p29.tongue01"
+  ]
+ },
+ "30": {
+  "id": "p30",
+  "number": 30,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "uniform",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes01",
+  "hair": "braid01",
+  "eyebrows": "eyebrow008",
+  "eyelashes": "eyelashes02",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.564,
+   "muscle": 0.529,
+   "weight": 0.407,
+   "proportions": 0.59,
+   "height": 0.63,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p30.body",
+   "p30.braid01",
+   "p30.eyebrow008",
+   "p30.eyelashes02",
+   "p30.low-poly",
+   "p30.male_worksuit01",
+   "p30.shoes01",
+   "p30.teeth_base",
+   "p30.tongue01"
+  ]
+ },
+ "31": {
+  "id": "p31",
+  "number": 31,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "formal",
+  "outfit": "male_elegantsuit01",
+  "shoes": "shoes06",
+  "hair": "short03",
+  "eyebrows": "eyebrow007",
+  "eyelashes": "eyelashes04",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.655,
+   "muscle": 0.597,
+   "weight": 0.444,
+   "proportions": 0.409,
+   "height": 0.633,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p31.body",
+   "p31.eyebrow007",
+   "p31.eyelashes04",
+   "p31.low-poly",
+   "p31.male_elegantsuit01",
+   "p31.shoes06",
+   "p31.short03",
+   "p31.teeth_base",
+   "p31.tongue01"
+  ]
+ },
+ "32": {
+  "id": "p32",
+  "number": 32,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "female_casualsuit01",
+  "shoes": "shoes02",
+  "hair": "long01",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes04",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.585,
+   "muscle": 0.418,
+   "weight": 0.488,
+   "proportions": 0.543,
+   "height": 0.319,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p32.body",
+   "p32.eyebrow005",
+   "p32.eyelashes04",
+   "p32.female_casualsuit01",
+   "p32.long01",
+   "p32.low-poly",
+   "p32.shoes02",
+   "p32.teeth_base",
+   "p32.tongue01"
+  ]
+ },
+ "33": {
+  "id": "p33",
+  "number": 33,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "uniform",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes05",
+  "hair": "short02",
+  "eyebrows": "eyebrow007",
+  "eyelashes": "eyelashes02",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.531,
+   "muscle": 0.616,
+   "weight": 0.371,
+   "proportions": 0.415,
+   "height": 0.597,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p33.body",
+   "p33.eyebrow007",
+   "p33.eyelashes02",
+   "p33.low-poly",
+   "p33.male_worksuit01",
+   "p33.shoes05",
+   "p33.short02",
+   "p33.teeth_base",
+   "p33.tongue01"
+  ]
+ },
+ "34": {
+  "id": "p34",
+  "number": 34,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "worker",
+  "outfit": "male_casualsuit03",
+  "shoes": "shoes05",
+  "hair": "bob02",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes02",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.626,
+   "muscle": 0.435,
+   "weight": 0.42,
+   "proportions": 0.476,
+   "height": 0.648,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p34.body",
+   "p34.bob02",
+   "p34.eyebrow001",
+   "p34.eyelashes02",
+   "p34.low-poly",
+   "p34.male_casualsuit03",
+   "p34.shoes05",
+   "p34.teeth_base",
+   "p34.tongue01"
+  ]
+ },
+ "35": {
+  "id": "p35",
+  "number": 35,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "formal",
+  "outfit": "male_elegantsuit01",
+  "shoes": "shoes03",
+  "hair": "short02",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes03",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.719,
+   "muscle": 0.392,
+   "weight": 0.372,
+   "proportions": 0.476,
+   "height": 0.53,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p35.body",
+   "p35.eyebrow001",
+   "p35.eyelashes03",
+   "p35.low-poly",
+   "p35.male_elegantsuit01",
+   "p35.shoes03",
+   "p35.short02",
+   "p35.teeth_base",
+   "p35.tongue01"
+  ]
+ },
+ "36": {
+  "id": "p36",
+  "number": 36,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "male_casualsuit02",
+  "shoes": "shoes05",
+  "hair": "long01",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.426,
+   "muscle": 0.552,
+   "weight": 0.362,
+   "proportions": 0.473,
+   "height": 0.349,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p36.body",
+   "p36.eyebrow002",
+   "p36.eyelashes03",
+   "p36.long01",
+   "p36.low-poly",
+   "p36.male_casualsuit02",
+   "p36.shoes05",
+   "p36.teeth_base",
+   "p36.tongue01"
+  ]
+ },
+ "37": {
+  "id": "p37",
+  "number": 37,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "male_casualsuit05",
+  "shoes": "shoes02",
+  "hair": "short02",
+  "eyebrows": "eyebrow009",
+  "eyelashes": "eyelashes02",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.611,
+   "muscle": 0.316,
+   "weight": 0.456,
+   "proportions": 0.457,
+   "height": 0.437,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p37.body",
+   "p37.eyebrow009",
+   "p37.eyelashes02",
+   "p37.low-poly",
+   "p37.male_casualsuit05",
+   "p37.shoes02",
+   "p37.short02",
+   "p37.teeth_base",
+   "p37.tongue01"
+  ]
+ },
+ "38": {
+  "id": "p38",
+  "number": 38,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit05",
+  "shoes": "shoes03",
+  "hair": "bob01",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes01",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.523,
+   "muscle": 0.471,
+   "weight": 0.487,
+   "proportions": 0.494,
+   "height": 0.352,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p38.body",
+   "p38.bob01",
+   "p38.eyebrow005",
+   "p38.eyelashes01",
+   "p38.low-poly",
+   "p38.male_casualsuit05",
+   "p38.shoes03",
+   "p38.teeth_base",
+   "p38.tongue01"
+  ]
+ },
+ "39": {
+  "id": "p39",
+  "number": 39,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "formal",
+  "outfit": "male_elegantsuit01",
+  "shoes": "shoes03",
+  "hair": "short02",
+  "eyebrows": "eyebrow003",
+  "eyelashes": "eyelashes01",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.585,
+   "muscle": 0.319,
+   "weight": 0.62,
+   "proportions": 0.559,
+   "height": 0.673,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p39.body",
+   "p39.eyebrow003",
+   "p39.eyelashes01",
+   "p39.low-poly",
+   "p39.male_elegantsuit01",
+   "p39.shoes03",
+   "p39.short02",
+   "p39.teeth_base",
+   "p39.tongue01"
+  ]
+ },
+ "40": {
+  "id": "p40",
+  "number": 40,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "male_casualsuit01",
+  "shoes": "shoes03",
+  "hair": "braid01",
+  "eyebrows": "eyebrow010",
+  "eyelashes": "eyelashes02",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.589,
+   "muscle": 0.429,
+   "weight": 0.606,
+   "proportions": 0.455,
+   "height": 0.575,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p40.body",
+   "p40.braid01",
+   "p40.eyebrow010",
+   "p40.eyelashes02",
+   "p40.low-poly",
+   "p40.male_casualsuit01",
+   "p40.shoes03",
+   "p40.teeth_base",
+   "p40.tongue01"
+  ]
+ },
+ "41": {
+  "id": "p41",
+  "number": 41,
+  "gender": "male",
+  "age_group": "old",
+  "appearance": "student",
+  "outfit": "male_casualsuit02",
+  "shoes": "shoes02",
+  "hair": "short02",
+  "eyebrows": "eyebrow008",
+  "eyelashes": "eyelashes02",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.837,
+   "muscle": 0.372,
+   "weight": 0.373,
+   "proportions": 0.478,
+   "height": 0.671,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p41.body",
+   "p41.eyebrow008",
+   "p41.eyelashes02",
+   "p41.low-poly",
+   "p41.male_casualsuit02",
+   "p41.shoes02",
+   "p41.short02",
+   "p41.teeth_base",
+   "p41.tongue01"
+  ]
+ },
+ "42": {
+  "id": "p42",
+  "number": 42,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit03",
+  "shoes": "shoes02",
+  "hair": "ponytail01",
+  "eyebrows": "eyebrow006",
+  "eyelashes": "eyelashes02",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.545,
+   "muscle": 0.61,
+   "weight": 0.497,
+   "proportions": 0.599,
+   "height": 0.566,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p42.body",
+   "p42.eyebrow006",
+   "p42.eyelashes02",
+   "p42.low-poly",
+   "p42.male_casualsuit03",
+   "p42.ponytail01",
+   "p42.shoes02",
+   "p42.teeth_base",
+   "p42.tongue01"
+  ]
+ },
+ "43": {
+  "id": "p43",
+  "number": 43,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "uniform",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes05",
+  "hair": "short02",
+  "eyebrows": "eyebrow012",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.555,
+   "muscle": 0.54,
+   "weight": 0.618,
+   "proportions": 0.464,
+   "height": 0.673,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p43.body",
+   "p43.eyebrow012",
+   "p43.eyelashes03",
+   "p43.low-poly",
+   "p43.male_worksuit01",
+   "p43.shoes05",
+   "p43.short02",
+   "p43.teeth_base",
+   "p43.tongue01"
+  ]
+ },
+ "44": {
+  "id": "p44",
+  "number": 44,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "worker",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes04",
+  "hair": "short02",
+  "eyebrows": "eyebrow009",
+  "eyelashes": "eyelashes02",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.571,
+   "muscle": 0.456,
+   "weight": 0.573,
+   "proportions": 0.56,
+   "height": 0.605,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p44.body",
+   "p44.eyebrow009",
+   "p44.eyelashes02",
+   "p44.low-poly",
+   "p44.male_worksuit01",
+   "p44.shoes04",
+   "p44.short02",
+   "p44.teeth_base",
+   "p44.tongue01"
+  ]
+ },
+ "45": {
+  "id": "p45",
+  "number": 45,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "uniform",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes05",
+  "hair": "short04",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes04",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.601,
+   "muscle": 0.6,
+   "weight": 0.561,
+   "proportions": 0.534,
+   "height": 0.646,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p45.body",
+   "p45.eyebrow002",
+   "p45.eyelashes04",
+   "p45.low-poly",
+   "p45.male_worksuit01",
+   "p45.shoes05",
+   "p45.short04",
+   "p45.teeth_base",
+   "p45.tongue01"
+  ]
+ },
+ "46": {
+  "id": "p46",
+  "number": 46,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "student",
+  "outfit": "female_casualsuit02",
+  "shoes": "shoes01",
+  "hair": "short02",
+  "eyebrows": "eyebrow005",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.433,
+   "muscle": 0.427,
+   "weight": 0.406,
+   "proportions": 0.574,
+   "height": 0.591,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p46.body",
+   "p46.eyebrow005",
+   "p46.eyelashes03",
+   "p46.female_casualsuit02",
+   "p46.low-poly",
+   "p46.shoes01",
+   "p46.short02",
+   "p46.teeth_base",
+   "p46.tongue01"
+  ]
+ },
+ "47": {
+  "id": "p47",
+  "number": 47,
+  "gender": "male",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "male_casualsuit01",
+  "shoes": "shoes04",
+  "hair": "short01",
+  "eyebrows": "eyebrow002",
+  "eyelashes": "eyelashes03",
+  "skin": "young_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.549,
+   "muscle": 0.464,
+   "weight": 0.459,
+   "proportions": 0.45,
+   "height": 0.643,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p47.body",
+   "p47.eyebrow002",
+   "p47.eyelashes03",
+   "p47.low-poly",
+   "p47.male_casualsuit01",
+   "p47.shoes04",
+   "p47.short01",
+   "p47.teeth_base",
+   "p47.tongue01"
+  ]
+ },
+ "48": {
+  "id": "p48",
+  "number": 48,
+  "gender": "female",
+  "age_group": "young",
+  "appearance": "casual",
+  "outfit": "female_casualsuit02",
+  "shoes": "shoes02",
+  "hair": "ponytail01",
+  "eyebrows": "eyebrow007",
+  "eyelashes": "eyelashes01",
+  "skin": "young_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.504,
+   "muscle": 0.53,
+   "weight": 0.439,
+   "proportions": 0.478,
+   "height": 0.328,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p48.body",
+   "p48.eyebrow007",
+   "p48.eyelashes01",
+   "p48.female_casualsuit02",
+   "p48.low-poly",
+   "p48.ponytail01",
+   "p48.shoes02",
+   "p48.teeth_base",
+   "p48.tongue01"
+  ]
+ },
+ "49": {
+  "id": "p49",
+  "number": 49,
+  "gender": "male",
+  "age_group": "middleage",
+  "appearance": "uniform",
+  "outfit": "male_worksuit01",
+  "shoes": "shoes01",
+  "hair": "short03",
+  "eyebrows": "eyebrow001",
+  "eyelashes": "eyelashes01",
+  "skin": "middleage_asian_male",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.601,
+   "muscle": 0.578,
+   "weight": 0.369,
+   "proportions": 0.496,
+   "height": 0.665,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p49.body",
+   "p49.eyebrow001",
+   "p49.eyelashes01",
+   "p49.low-poly",
+   "p49.male_worksuit01",
+   "p49.shoes01",
+   "p49.short03",
+   "p49.teeth_base",
+   "p49.tongue01"
+  ]
+ },
+ "50": {
+  "id": "p50",
+  "number": 50,
+  "gender": "female",
+  "age_group": "middleage",
+  "appearance": "casual",
+  "outfit": "male_casualsuit03",
+  "shoes": "shoes03",
+  "hair": "bob01",
+  "eyebrows": "eyebrow009",
+  "eyelashes": "eyelashes03",
+  "skin": "middleage_asian_female",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.598,
+   "muscle": 0.421,
+   "weight": 0.598,
+   "proportions": 0.575,
+   "height": 0.36,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "asian": 0.9,
+    "caucasian": 0.05,
+    "african": 0.05
+   }
+  },
+  "meshes": [
+   "p50.body",
+   "p50.bob01",
+   "p50.eyebrow009",
+   "p50.eyelashes03",
+   "p50.low-poly",
+   "p50.male_casualsuit03",
+   "p50.shoes03",
+   "p50.teeth_base",
+   "p50.tongue01"
+  ]
+ }
+}
