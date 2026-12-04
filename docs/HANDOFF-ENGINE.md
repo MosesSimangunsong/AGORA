@@ -240,7 +240,7 @@ Urutan disarankan. Bagian A dan S bisa jalan paralel karena kontraknya sudah tet
 3. SQLite + SQLAlchemy: tabel scenario, run, event, snapshot; event dan state dalam satu transaksi.
 4. `POST /api/v1/simulations` memulai task latar dengan `iter_simulate`, menyimpan setiap event.
 5. `GET /api/v1/simulations/{id}/stream` membaca event tersimpan, sambung ulang dari `Last-Event-ID`. Lalu endpoint `agents`, `events`, `snapshots`, `history` (pakai `agent_history`), `explanations/{event_id}` (pakai `explain`), `report`.
-6. Penulis dialog OpenAI untuk hook `write_dialogue`: satu kalimat sesuai persona, hanya dari argumen yang diketahui, lolos aturan topik sensitif, batas waktu, maks 1 retry. Nama/bio AI dan laporan AI. Budget sekitar 30 panggilan per run. Tanpa `OPENAI_API_KEY`, run tetap jalan dengan cadangan.
+6. Penulis dialog LLM (Gemini) untuk hook `write_dialogue`: satu kalimat sesuai persona, hanya dari argumen yang diketahui, lolos aturan topik sensitif, batas waktu, maks 1 retry. Nama/bio AI dan laporan AI. Budget sekitar 30 panggilan per run. Tanpa `GEMINI_API_KEY`, run tetap jalan dengan cadangan.
 
 **Selesai jika:** prompt dari `curl` menghasilkan profil, run dimulai, SSE mengalirkan event berbentuk sama dengan `examples/campus-motor-run.json`.
 

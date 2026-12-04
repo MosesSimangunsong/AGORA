@@ -2,6 +2,7 @@ import { STANCE_FROM_ENGINE, useSimulation } from '../store'
 import type { EngineEvent } from '../types'
 import { crowd } from './crowd'
 import { getNavSync } from './navigation'
+import { simClock } from './simClock'
 
 // Sutradara: memutar event dari engine (ANNOUNCEMENT, DISCUSSION, STANCE_CHANGE) menjadi gerak di dunia 3D.
 // Aturan produk: bicara, mendengarkan, dan perubahan sikap HANYA muncul dari event asli engine.
@@ -10,6 +11,7 @@ import { getNavSync } from './navigation'
 // Engine mengirim seluruh run dalam hitungan detik; sutradara yang mengatur tempo tontonan:
 // event diputar berurutan, sampai MAX_PARALLEL percakapan sekaligus (asal agennya tidak bentrok),
 // ronde baru dimulai setelah ronde sebelumnya selesai.
+// Tombol kecepatan (simClock.speed) mempercepat semua penantian ini; durasi percakapan dihitung di jam simulasi.
 
 const MAX_PARALLEL = 8
 const MEET_DISTANCE = 1.3 // jarak berdiri dua orang yang bercakap (satuan dunia)
@@ -78,7 +80,7 @@ export class Director {
           }
           break // diam; dibangunkan lagi oleh enqueue atau finish
         }
-        await sleep(100)
+        await sleep(Math.max(20, 100 / simClock.speed))
       }
     } finally {
       this.pumping = false
@@ -120,7 +122,7 @@ export class Director {
   private async runAnnouncement(event: EngineEvent) {
     const store = useSimulation.getState()
     store.setAnnouncement({ text: String(event.payload.text ?? ''), zone: event.zone_id, at: Date.now() })
-    await sleep(ANNOUNCE_SECONDS * 1000)
+    await sleep((ANNOUNCE_SECONDS * 1000) / simClock.speed)
     if (!this.stopped) useSimulation.getState().setAnnouncement(null)
     this.active--
     this.barrier = false
@@ -180,7 +182,7 @@ export class Director {
         // Macet (misalnya tak bisa mencapai titik temu): paksa selesai agar tontonan tidak berhenti.
         agentIds.forEach((a) => useSimulation.getState().clearInteraction(a, id))
         done()
-      }, (GIVE_UP_SECONDS + duration) * 1000)
+      }, ((GIVE_UP_SECONDS + duration) * 1000) / simClock.speed)
       const unsubscribe = useSimulation.subscribe(() => {
         if (gone() || this.stopped) done()
       })

@@ -15,7 +15,7 @@ declare global {
       startEngine: typeof startEngine
       getNavSync: typeof getNavSync
       coverageAt: typeof coverageAt
-      three?: { camera: unknown; controls: unknown } // diisi World.tsx (kamera + OrbitControls) untuk tes close-up
+      three?: { camera: unknown; controls: unknown; scene?: unknown } // diisi World.tsx (kamera, OrbitControls, scene) untuk tes
     }
   }
 }

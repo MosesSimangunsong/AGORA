@@ -94,8 +94,8 @@ sequenceDiagram
 ## 4. Runtime topology (lokal)
 
 ```text
-frontend  (Vite dev server, :5173, proxy /api ke :8000)
-backend   (FastAPI, :8000, task simulasi berjalan di proses yang sama)
+frontend  (Vite dev server, :5174, proxy /api ke :8010)
+backend   (FastAPI, :8010, task simulasi berjalan di proses yang sama)
 database  (file SQLite di backend/data/)
 ```
 

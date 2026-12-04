@@ -6,6 +6,7 @@ import { useSimulation, type Interaction } from '../store'
 import type { Persona as PersonaType, Stance } from '../types'
 import { crowd, type AnimName, type AnimState, type DesignSpeeds } from '../lib/crowd'
 import { dialogueDuration } from '../lib/director'
+import { simClock } from '../lib/simClock'
 import { useNav } from '../lib/navigation'
 import { pickGoal, releaseGoal, visit } from '../lib/wander'
 import { CharacterModel } from './CharacterModel'
@@ -28,6 +29,7 @@ const PERSONAL_SPACE = 0.85 // jarak minimal antar orang saat berpapasan (pegas 
 const AVOID_RADIUS = 2.8 // mulai menghindar orang di depan dalam jarak ini
 const APPROACH_TIMEOUT = 40 // detik; jika lawan bicara tak kunjung tiba, percakapan tetap dimulai
 const MEET_RANGE = 2.2 // jarak antar dua orang yang dianggap sudah bertemu
+const MAX_STEP = 0.05 // detik simulasi terbesar per langkah gerak
 const THINK_SECONDS = 2.6
 const GAZE_RANGE = 5 // melirik orang lain yang lewat dalam jarak ini
 const LABEL_NEAR = 26 // nama tampil penuh bila kamera lebih dekat dari ini
@@ -122,7 +124,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
   const [expiredAt, setExpiredAt] = useState(0) // waktu `at` dari kalimat yang gelembungnya sudah hilang
   useEffect(() => {
     if (!line) return
-    const timer = setTimeout(() => setExpiredAt(line.at), (dialogueDuration(line.text) + 1.5) * 1000)
+    const timer = setTimeout(() => setExpiredAt(line.at), ((dialogueDuration(line.text) + 1.5) * 1000) / simClock.speed)
     return () => clearTimeout(timer)
   }, [line])
   const bubbleVisible = !!line && expiredAt !== line.at
@@ -155,11 +157,10 @@ export function Persona({ persona }: { persona: PersonaType }) {
     }
   })
 
-  useFrame((state, delta) => {
+  // Satu langkah gerak sepanjang `dt` detik simulasi; `time` adalah jam simulasi pada akhir langkah.
+  const simulate = (dt: number, time: number) => {
     const g = group.current
     if (!g || !nav) return
-    const dt = Math.min(delta, 0.1)
-    const time = state.clock.elapsedTime
     const b = brain.current
     const store = useSimulation.getState()
     const ds = designSpeed.current
@@ -435,6 +436,17 @@ export function Persona({ persona }: { persona: PersonaType }) {
     a.leanRoll = clamp(b.yawRate * b.speed * 0.05, -0.12, 0.12)
     a.leanPitch = clamp(b.accel * 0.05 + b.speed * 0.02, -0.08, 0.14)
     crowd.set(persona.id, { x: g.position.x, z: g.position.z, yaw: b.yaw, speed: b.speed, anim: name })
+  }
+
+  // Pada kecepatan tinggi, waktu satu frame dipecah menjadi langkah kecil supaya gerak, penghindaran,
+  // dan tabrakan tetap stabil seperti pada kecepatan normal.
+  useFrame(() => {
+    const total = simClock.dt
+    if (total <= 0) return
+    const steps = Math.max(1, Math.ceil(total / MAX_STEP))
+    const stepDt = total / steps
+    const start = simClock.time - total
+    for (let i = 1; i <= steps; i++) simulate(stepDt, start + i * stepDt)
   })
 
   return (

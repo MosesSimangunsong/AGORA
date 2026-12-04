@@ -1,7 +1,7 @@
 """Server backend AGORA.
 
 Jalankan dari root repo:  npm run dev
-atau khusus backend:      cd backend && uv run uvicorn app.main:app --reload --port 8000
+atau khusus backend:      cd backend && uv run uvicorn app.main:app --reload --port 8010
 """
 
 import json
@@ -74,8 +74,8 @@ async def health() -> dict:
     """Cek cepat bahwa backend hidup dan API key terbaca."""
     return {
         "status": "ok",
-        "openai_key_loaded": bool(config.OPENAI_API_KEY),
-        "openai_model": config.OPENAI_MODEL,
+        "gemini_key_loaded": bool(config.GEMINI_API_KEY),
+        "gemini_model": config.GEMINI_MODEL,
         "tavily_key_loaded": bool(config.TAVILY_API_KEY),
     }
 

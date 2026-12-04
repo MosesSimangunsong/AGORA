@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from app.engine import casting, simulate
 from app.live import demo_profiles, stream_run
@@ -18,6 +19,7 @@ def parse(chunks):
     return messages
 
 
+@mock.patch("app.config.GEMINI_API_KEY", "")  # tes harus offline, jangan memanggil Gemini
 class LiveStreamEndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

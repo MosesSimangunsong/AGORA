@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Tes end-to-end AGORA. Server dev Vite dinyalakan otomatis (port 5173).
+// Tes end-to-end AGORA. Server dev Vite dinyalakan otomatis (port 5174).
 // Backend FastAPI tidak wajib untuk tes asap ini.
-// AGORA_URL: alamat frontend yang sudah berjalan (mis. http://localhost:5174 bila port 5173 dipakai).
-const BASE_URL = process.env.AGORA_URL ?? 'http://localhost:5173'
+// AGORA_URL: alamat frontend yang sudah berjalan (mis. http://localhost:5175 bila port 5174 dipakai).
+const BASE_URL = process.env.AGORA_URL ?? 'http://localhost:5174'
 
 export default defineConfig({
   testDir: './tests/e2e',

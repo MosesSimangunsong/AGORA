@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from . import config
+from .dialogue import make_writer
 from .engine import casting, iter_simulate
 from .population import validate_profile
 
@@ -34,7 +35,7 @@ def stream_run(profile: dict, seed: int, after: int = 0) -> Iterator[str]:
         "mode": "live", "seed": seed, "profile": validated,
         "profile_corrections": corrections, "agents": casting(profile, seed),
     })
-    stream = iter_simulate(profile, seed)
+    stream = iter_simulate(profile, seed, make_writer(profile, seed))
     while True:
         try:
             event = next(stream)

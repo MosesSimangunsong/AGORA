@@ -63,13 +63,13 @@ AGORA 3D ("A Flight Simulator for Human Decisions") adalah alat **eksplorasi dan
 
 ```
 npm run setup          # install semua (sekali)
-npm run dev            # backend :8000 + frontend :5173 sekaligus
+npm run dev            # backend :8010 + frontend :5174 sekaligus
 npm run build          # cek TypeScript + build frontend
 cd backend && uv add <lib>               # tambah library Python
 npm install <lib> --prefix frontend      # tambah library frontend
 ```
 
-Cek cepat: `http://localhost:5173/api/health`.
+Cek cepat: `http://localhost:5174/api/health`.
 
 ## Status kode saat ini (starter hello world, belum sesuai paket baru)
 

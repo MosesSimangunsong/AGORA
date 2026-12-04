@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import {
@@ -17,6 +17,7 @@ import {
 } from 'three'
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import type { AnimName, AnimState, DesignSpeeds } from '../lib/crowd'
+import { simClock } from '../lib/simClock'
 import { CHARACTER_HEIGHT, shirtColorFor, unitFor } from './models'
 
 // Bahan pakaian yang diberi warna berbeda per orang (dicampur lembut dengan tekstur aslinya).
@@ -50,12 +51,16 @@ const TALK_CLIPS = ['Talk', 'Talk2']
 const TALK_SWAP_SECONDS = 7
 
 // Klip pengganti jika sebuah model belum punya klip baru (model dibangun ulang lewat build_characters.py).
+// Pengganti berantai (mis. Talk2 -> Talk -> Idle), agar model tanpa klip bicara tetap bergerak.
 const FALLBACK: Record<string, string> = {
   Stroll: 'Walk',
   TurnStep: 'Walk',
   IdleShift: 'Idle',
   LookAround: 'Idle',
   Talk2: 'Talk',
+  Talk: 'Idle',
+  Listen: 'Idle',
+  Think: 'Idle',
 }
 
 // Kepala menoleh ke lawan bicara atau arah jalan: leher, kepala, dan sedikit dada berbagi sudutnya.
@@ -87,6 +92,31 @@ function addWorldRotation(bone: Object3D | null, axis: Vector3, angle: number) {
   // world' = Qrot * world  =>  local' = parent^-1 * Qrot * parent * local
   Q_DELTA.copy(Q_PARENT).invert().multiply(Q_ROT).multiply(Q_PARENT)
   bone.quaternion.premultiply(Q_DELTA)
+}
+
+// Lapisan prosedural menambah rotasi di atas hasil klip. AnimationMixer Three.js hanya menulis ke tulang jika nilai
+// hasil campurannya berubah; pada track konstan (mis. perut dan leher yang diam sepanjang klip jalan) mixer
+// berhenti menulis, sehingga rotasi tambahan menumpuk tiap frame dan badan terlipat. Karena itu, sebelum lapisan
+// diterapkan, tulang yang tidak disentuh mixer sejak frame lalu dikembalikan ke pose klipnya.
+interface LayerState {
+  base: Quaternion // pose klip sebelum lapisan
+  written: Quaternion // pose yang ditulis lapisan frame lalu
+}
+
+function beginLayer(bone: Object3D | null, state: Map<Object3D, LayerState>) {
+  if (!bone) return
+  let st = state.get(bone)
+  if (!st) {
+    st = { base: bone.quaternion.clone(), written: new Quaternion(NaN, NaN, NaN, NaN) }
+    state.set(bone, st)
+  }
+  if (bone.quaternion.equals(st.written)) bone.quaternion.copy(st.base) // mixer tidak menulis: buang lapisan lama
+  st.base.copy(bone.quaternion)
+}
+
+function endLayer(bone: Object3D | null, state: Map<Object3D, LayerState>) {
+  const st = bone && state.get(bone)
+  if (st) st.written.copy(bone.quaternion)
 }
 
 function pickWeighted(weights: number[], u: number): number {
@@ -146,19 +176,50 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
     }
   }, [gltf.scene, agentId])
 
-  const { actions } = useAnimations(gltf.animations, root)
+  const { actions, mixer } = useAnimations(gltf.animations, root)
+  // Hanya mode dev: mixer dibuka untuk alat audit (tests/tools/armaudit.mjs).
+  if (import.meta.env.DEV) root.userData.agoraMixer = mixer
   const outer = useRef<Group>(null)
   const current = useRef<{ name: AnimName; clip: string } | null>(null)
   const idleUntil = useRef(0) // kapan variasi berdiri diganti
   const talkSince = useRef(0)
   const look = useRef(0) // arah pandang yang sedang diterapkan (rad, halus)
   const lean = useRef({ roll: 0, pitch: 0 })
+  const layerState = useRef(new Map<Object3D, LayerState>()).current
+  const blend = useRef(new Map<AnimationAction, number>()).current // bobot mentah tiap klip yang sedang dicampur
+  const blendTarget = useRef<AnimationAction | null>(null)
+  const fadeTime = useRef(FADE)
 
   useEffect(() => {
     designSpeed.current = speeds
   }, [designSpeed, speeds])
 
-  const action = (clip: string): AnimationAction | null => actions[clip] ?? actions[FALLBACK[clip]] ?? null
+  const action = (clip: string): AnimationAction | null => {
+    for (let c: string | undefined = clip; c; c = FALLBACK[c]) if (actions[c]) return actions[c]
+    return null
+  }
+
+  // Pose awal sebelum frame pertama digambar. Tanpa ini, karakter yang baru dimuat tampil beberapa frame dalam pose
+  // diam rangka (A-pose, lengan terentang) sampai useFrame pertama memilih klip.
+  // Saat dilepas (termasuk pasang-lepas-pasang StrictMode, yang membuat drei menghentikan semua klip), data campuran
+  // dibersihkan agar pose awal dipasang lagi.
+  useLayoutEffect(() => {
+    const first = action('Idle')
+    if (first) {
+      first.reset().play()
+      first.time = unitFor(agentId, 'fase-awal') * first.getClip().duration
+      first.setEffectiveWeight(1)
+      blend.set(first, 1)
+      blendTarget.current = first
+      current.current = null
+      mixer.update(0)
+    }
+    return () => {
+      blend.clear()
+      blendTarget.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sekali per model (mixer dan root tetap)
+  }, [mixer, root])
 
   /** Klip untuk keadaan ini. Variasi berdiri dan bicara dipilih acak tetapi stabil per orang dan waktu. */
   const clipFor = (name: AnimName, time: number): string => {
@@ -180,9 +241,10 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
     }
   }
 
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.1)
-    const time = state.clock.elapsedTime
+  useFrame(() => {
+    const dt = simClock.dt
+    const time = simClock.time
+    mixer.timeScale = simClock.speed // klip jalan, bicara, dan diam ikut dipercepat
     const s = anim.current
     const cur = current.current
 
@@ -197,17 +259,21 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
       const next = action(wanted)
       const previous = cur ? action(cur.clip) : null
       if (next && next !== previous) {
-        next.reset()
-        if (previous && cur && isWalking(cur.clip) && isWalking(wanted)) {
-          // Walk <-> Stroll: lanjutkan di fase langkah yang sama supaya kaki tidak melompat.
-          next.time = (previous.time / previous.getClip().duration) * next.getClip().duration
-        } else if (wanted !== 'TurnStep' && !isWalking(wanted)) {
-          // Fase awal acak untuk klip berulang, supaya orang tidak bergerak serempak.
-          next.time = unitFor(agentId, 'fase' + wanted + Math.floor(time)) * next.getClip().duration
+        // Klip yang masih memudar (bobot > 0) dilanjutkan dari posisinya; hanya klip baru yang diatur ulang.
+        if (!blend.has(next)) {
+          next.reset()
+          if (previous && cur && isWalking(cur.clip) && isWalking(wanted)) {
+            // Walk <-> Stroll: lanjutkan di fase langkah yang sama supaya kaki tidak melompat.
+            next.time = (previous.time / previous.getClip().duration) * next.getClip().duration
+          } else if (wanted !== 'TurnStep' && !isWalking(wanted)) {
+            // Fase awal acak untuk klip berulang, supaya orang tidak bergerak serempak.
+            next.time = unitFor(agentId, 'fase' + wanted + Math.floor(time)) * next.getClip().duration
+          }
+          next.play()
+          blend.set(next, 0)
         }
-        const slow = !!cur && isIdle(cur.clip) && isIdle(wanted)
-        next.setEffectiveWeight(1).fadeIn(slow ? IDLE_FADE : FADE).play()
-        previous?.fadeOut(slow ? IDLE_FADE : FADE)
+        blendTarget.current = next
+        fadeTime.current = !!cur && isIdle(cur.clip) && isIdle(wanted) ? IDLE_FADE : FADE
       }
       if (isIdle(wanted)) {
         const duration = action(wanted)?.getClip().duration ?? 4
@@ -217,6 +283,33 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
       if (wanted.startsWith('Talk')) talkSince.current = time
     }
     current.current = { name: s.name, clip: wanted }
+
+    // ---- 1b. Campur bobot klip. Total bobot SELALU 1: jika kurang, AnimationMixer mengisi sisanya dengan pose diam
+    // rangka (A-pose, lengan terentang). fadeIn/fadeOut bawaan Three.js tidak menjamin itu saat keadaan berganti cepat
+    // (klip lama memudar dari sisa bobotnya sementara klip baru mulai dari 0), sehingga lengan sempat terentang.
+    const tgt = blendTarget.current
+    if (tgt) {
+      const step = dt / fadeTime.current
+      let sum = 0
+      for (const [a, w] of blend) {
+        const nw = a === tgt ? Math.min(1, w + step) : Math.max(0, w - step)
+        blend.set(a, nw)
+        sum += nw
+      }
+      if (sum < 1e-6) {
+        blend.set(tgt, 1) // klip pertama: langsung penuh
+        sum = 1
+      }
+      for (const [a, w] of blend) {
+        if (w <= 0 && a !== tgt) {
+          a.stop()
+          blend.delete(a)
+        } else {
+          a.enabled = true
+          a.setEffectiveWeight(w / sum)
+        }
+      }
+    }
 
     // ---- 2. Kecepatan putar klip mengikuti gerak sebenarnya agar telapak tidak meluncur.
     const act = action(wanted)
@@ -229,6 +322,8 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
     }
 
     // ---- 3. Lapisan prosedural di atas klip: kepala menoleh, badan condong mengikuti tikungan dan percepatan.
+    const layered = [bones.Neck, bones.Head, bones.Chest, bones.Spine]
+    for (const b of layered) beginLayer(b, layerState)
     const target = Math.max(-MAX_LOOK, Math.min(MAX_LOOK, s.lookYaw))
     look.current += (target - look.current) * (1 - Math.exp(-LOOK_STIFFNESS * dt))
     addWorldRotation(bones.Neck, UP, look.current * LOOK_SHARE.Neck)
@@ -245,6 +340,7 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
     addWorldRotation(bones.Spine, AXIS, -lean.current.roll)
     AXIS.set(Math.cos(yaw), 0, -Math.sin(yaw))
     addWorldRotation(bones.Spine, AXIS, lean.current.pitch)
+    for (const b of layered) endLayer(b, layerState)
   })
 
   return (

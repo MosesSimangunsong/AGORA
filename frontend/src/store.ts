@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { castModels } from './lib/casting'
+import { simClock } from './lib/simClock'
 import type { ChatLine, EngineAgent, EngineReport, EngineRun, Persona, Stance } from './types'
 
 type Phase = 'chat' | 'world' | 'report'
@@ -48,6 +49,8 @@ interface SimulationState {
   maxRounds: number
   announcement: Announcement | null
   report: EngineReport | null
+  speed: number // kecepatan tontonan (1, 2, 5, 10); tetap dipakai saat simulasi baru dimulai
+  setSpeed: (speed: number) => void
   loadRun: (run: EngineRun) => void
   setStance: (agentId: string, stance: Stance, score: number) => void
   showLine: (agentId: string, text: string) => void
@@ -104,6 +107,11 @@ function toPersonas(agents: EngineAgent[]): Persona[] {
 
 export const useSimulation = create<SimulationState>((set) => ({
   ...initial,
+  speed: 1,
+  setSpeed: (speed) => {
+    simClock.speed = speed
+    set({ speed })
+  },
   begin: (scenario) => set({ ...initial, scenario, phase: 'world', status: 'Menjalankan engine...' }),
   loadRun: (run) =>
     set({

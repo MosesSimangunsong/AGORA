@@ -75,7 +75,7 @@ Lalu buat file `.env` dari contoh:
 - Windows: `copy .env.example .env`
 - Mac: `cp .env.example .env`
 
-Isi `OPENAI_API_KEY` di file `.env`. Tanpa key, aplikasi tetap jalan dengan dialog dummy, jadi kamu tetap bisa mengerjakan bagian 3D.
+Isi `GEMINI_API_KEY` (key gratis dari Google AI Studio) di file `.env`. Tanpa key, aplikasi tetap jalan dengan dialog dummy, jadi kamu tetap bisa mengerjakan bagian 3D.
 
 > File `.env` berisi rahasia dan **tidak boleh di-commit**. Sudah otomatis diabaikan oleh `.gitignore`.
 
@@ -85,11 +85,11 @@ Isi `OPENAI_API_KEY` di file `.env`. Tanpa key, aplikasi tetap jalan dengan dial
 npm run dev
 ```
 
-Perintah ini menyalakan backend (port 8000) dan frontend (port 5173) sekaligus. Buka **http://localhost:5173**.
+Perintah ini menyalakan backend (port 8010) dan frontend (port 5174) sekaligus. Buka **http://localhost:5174**.
 
 ## 4. Cek environment sudah siap ("hello world")
 
-1. Buka http://localhost:5173/api/health. Harus muncul `"status": "ok"`, dan `openai_key_loaded: true` jika key sudah diisi.
+1. Buka http://localhost:5174/api/health. Harus muncul `"status": "ok"`, dan `gemini_key_loaded: true` jika key sudah diisi.
 2. Di halaman utama, ketik skenario, misalnya "Bagaimana jika kampus terbakar?", lalu Kirim.
 3. Layar berubah menjadi dunia 3D dengan 4 persona. Gelembung chat muncul bergantian, warnanya mengikuti sikap (hijau setuju, merah menolak, abu-abu netral).
 4. Kamera bisa digeser, diputar, dan di-zoom dengan mouse/trackpad.
@@ -140,6 +140,6 @@ Format pesan dari backend ada di `frontend/src/types.ts`. Kalau menambah jenis p
 | --- | --- |
 | `uv` atau `node` tidak dikenali | Tutup dan buka lagi terminal setelah install |
 | PowerShell menolak menjalankan script | Jalankan `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| Port 8000 atau 5173 sudah dipakai | Tutup aplikasi lain yang memakai port itu, atau matikan `npm run dev` yang masih jalan |
+| Port 8010 atau 5174 sudah dipakai | Tutup aplikasi lain yang memakai port itu, atau matikan `npm run dev` yang masih jalan |
 | Dunia 3D muncul tapi tidak ada persona | Backend belum jalan; cek terminal bagian `backend` |
-| Dialog selalu sama | `OPENAI_API_KEY` kosong atau salah; lihat log backend |
+| Dialog selalu sama | `GEMINI_API_KEY` kosong atau salah; lihat log backend |

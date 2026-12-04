@@ -36,7 +36,7 @@ LINE_DELAY_SECONDS = 1.5
 
 async def generate_lines(scenario: str) -> list[dict]:
     """Minta LLM membuat dialog singkat. Jika gagal, pakai dialog dummy."""
-    if not config.OPENAI_API_KEY:
+    if not config.GEMINI_API_KEY:
         return DUMMY_LINES
 
     roster = "\n".join(
@@ -50,13 +50,18 @@ async def generate_lines(scenario: str) -> list[dict]:
         f"Persona:\n{roster}"
     )
     try:
-        client = AsyncOpenAI(api_key=config.OPENAI_API_KEY)
-        response = await client.responses.create(
-            model=config.OPENAI_MODEL,
-            instructions=instructions,
-            input=f"Skenario: {scenario}",
+        client = AsyncOpenAI(api_key=config.GEMINI_API_KEY, base_url=config.LLM_BASE_URL)
+        response = await client.chat.completions.create(
+            model=config.GEMINI_MODEL,
+            messages=[
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": f"Skenario: {scenario}"},
+            ],
         )
-        lines = json.loads(response.output_text)
+        text = (response.choices[0].message.content or "").strip()
+        if text.startswith("```"):  # Gemini sering membungkus JSON dengan blok kode
+            text = text.strip("`").removeprefix("json").strip()
+        lines = json.loads(text)
         valid_ids = {p["id"] for p in PERSONAS}
         return [line for line in lines if line.get("speakerId") in valid_ids] or DUMMY_LINES
     except Exception as exc:  # noqa: BLE001 - hello world: jangan sampai demo berhenti

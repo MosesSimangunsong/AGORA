@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { Mesh } from 'three'
 import { useSimulation } from '../store'
 import { useNav } from '../lib/navigation'
+import { SPEEDS, advanceSimClock } from '../lib/simClock'
 import { Persona } from './Persona'
 import { MapModel } from './MapModel'
 import { Lighting } from './Lighting'
@@ -13,9 +14,10 @@ import { ProfilePanel } from './ProfilePanel'
 function DevCameraHook() {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
+  const scene = useThree((s) => s.scene)
   useEffect(() => {
-    if (import.meta.env.DEV && window.__agora) window.__agora.three = { camera, controls }
-  }, [camera, controls])
+    if (import.meta.env.DEV && window.__agora) window.__agora.three = { camera, controls, scene }
+  }, [camera, controls, scene])
   return null
 }
 
@@ -49,6 +51,27 @@ const DISTRIBUTION = [
   { key: 'menolak', label: 'Menolak', color: '#d64545' },
 ] as const
 
+// Memajukan jam simulasi sekali per frame, sebelum Persona dan CharacterModel membacanya.
+function SimClockTicker() {
+  useFrame((_, delta) => advanceSimClock(delta), -100)
+  return null
+}
+
+function SpeedControl() {
+  const speed = useSimulation((s) => s.speed)
+  const setSpeed = useSimulation((s) => s.setSpeed)
+  return (
+    <div className="speed" role="group" aria-label="Kecepatan simulasi">
+      <span>Kecepatan</span>
+      {SPEEDS.map((value) => (
+        <button key={value} type="button" aria-pressed={speed === value} className={speed === value ? 'on' : ''} onClick={() => setSpeed(value)}>
+          {value}x
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Hud() {
   const { scenario, round, maxRounds, status, error, stances, seed, announcement } = useSimulation()
   const counts = useMemo(() => {
@@ -79,6 +102,7 @@ function Hud() {
           </ul>
         </>
       )}
+      <SpeedControl />
       {announcement && <div className="announcement">{announcement.text}</div>}
       <div className="note">Simulasi sintetis{seed !== null ? ` · seed ${seed}` : ''}</div>
       {error && <div className="error">{error}</div>}
@@ -92,6 +116,7 @@ export function World() {
   return (
     <div className="world">
       <Canvas shadows camera={{ position: [60, 52, 60], fov: 45, far: 600 }} onPointerMissed={() => useSimulation.getState().select(null)}>
+        <SimClockTicker />
         <Lighting />
         <MapModel />
         <AnnouncementZone />
