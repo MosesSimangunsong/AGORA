@@ -29,6 +29,15 @@ Profil skenario ada di [`backend/examples/`](backend/examples/). File JSON baru 
 
 Profil dan seed yang sama menghasilkan populasi, interaksi, skor, dan laporan yang sama. ID run dan waktu pencatatan dibuat per eksekusi. Jalankan uji engine dengan `uv run --directory backend python -m unittest discover -s tests`.
 
+## Engine agen (prompt -> skenario, agen memutuskan lewat AI)
+
+Di halaman utama, tulis skenario lalu tekan **Buat skenario**. Gemini menyusun profil skenario (saat ini hanya larangan atau pembatasan motor di kampus), lalu setiap ronde 10 dari 50 agen memutuskan sendiri lewat Gemini: bicara, mendekati, pergi, atau diam. Python memvalidasi setiap tindakan dan menghitung opini dengan Friedkin–Johnsen plus bobot diri. Laporan dihitung engine; Gemini hanya menjelaskannya.
+
+- Butuh `GEMINI_API_KEY`. Satu run sekitar 52 panggilan (1 skenario + 50 keputusan + 1 laporan); dengan `GEMINI_RPM=15` engine menunggu kuota, jadi satu run sekitar 4 menit.
+- Tanpa key: isi `LLM_MOCK=1` di `.env` untuk mencoba alurnya dengan jawaban tiruan (diberi label di layar).
+- Kegagalan AI tidak diganti diam-diam: tercatat sebagai `LLM_ERROR` atau `ACTION_REJECTED` dan ditampilkan.
+- Kode: `backend/app/agents.py` (engine), `backend/app/llm.py` (Gemini dan tiruan), tes di `backend/tests/test_agents.py`. Skenario siap pakai dengan engine aturan tetap tersedia di halaman yang sama.
+
 ## Struktur repo
 
 ```

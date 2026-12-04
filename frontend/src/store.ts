@@ -18,7 +18,7 @@ export interface Interaction {
 // Catatan perilaku per orang yang ditampilkan di panel profil. Semuanya berasal dari event engine.
 export interface HistoryEntry {
   round: number
-  kind: 'ucap' | 'sikap'
+  kind: 'ucap' | 'sikap' | 'aksi'
   text: string
 }
 
@@ -49,6 +49,11 @@ interface SimulationState {
   maxRounds: number
   announcement: Announcement | null
   report: EngineReport | null
+  llm: string | null // engine agen: 'gemini' atau 'mock'
+  issues: number // keputusan LLM yang gagal atau ditolak engine
+  setStatus: (status: string) => void
+  note: (agentId: string, text: string) => void
+  addIssue: () => void
   speed: number // kecepatan tontonan (1, 2, 5, 10); tetap dipakai saat simulasi baru dimulai
   setSpeed: (speed: number) => void
   loadRun: (run: EngineRun) => void
@@ -85,6 +90,8 @@ const initial = {
   maxRounds: 5,
   announcement: null as Announcement | null,
   report: null as EngineReport | null,
+  llm: null as string | null,
+  issues: 0,
 }
 
 const HISTORY_LIMIT = 30
@@ -117,6 +124,7 @@ export const useSimulation = create<SimulationState>((set) => ({
     set({
       scenario: run.profile.main_question,
       seed: run.seed,
+      llm: run.llm ?? null,
       status: '',
       personas: toPersonas(run.agents),
       stances: Object.fromEntries(run.agents.map((a) => [a.agent_id, STANCE_FROM_ENGINE[a.stance_label] ?? 'netral'])),
@@ -145,6 +153,9 @@ export const useSimulation = create<SimulationState>((set) => ({
       return { interaction: next }
     }),
   setRound: (round) => set({ round }),
+  setStatus: (status) => set({ status }),
+  note: (agentId, text) => set((s) => ({ history: addHistory(s.history, agentId, { round: s.round, kind: 'aksi', text }) })),
+  addIssue: () => set((s) => ({ issues: s.issues + 1 })),
   setAnnouncement: (announcement) => set({ announcement }),
   finish: (report) => set({ report, phase: 'report' }),
   setError: (error) => set({ error }),

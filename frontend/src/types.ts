@@ -49,6 +49,7 @@ export interface EngineEvent {
 
 export interface EngineRun {
   mode: string
+  llm?: string // engine agen: 'gemini' atau 'mock' (jawaban tiruan)
   seed: number
   profile: { main_question: string; announcement?: string }
   agents: EngineAgent[]
@@ -67,6 +68,10 @@ export interface EngineReport {
   final_distribution: Distribution
   final_percentages: Distribution
   turning_points: { dialogue?: string; round: number }[]
+  final_variance?: number // engine agen
+  llm_error_count?: number
+  narrative?: string // penjelasan LLM dari angka engine
+  narrative_error?: string
 }
 
 export interface DemoProfile {

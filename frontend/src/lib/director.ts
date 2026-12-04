@@ -4,7 +4,7 @@ import { crowd } from './crowd'
 import { getNavSync } from './navigation'
 import { simClock } from './simClock'
 
-// Sutradara: memutar event dari engine (ANNOUNCEMENT, DISCUSSION, STANCE_CHANGE) menjadi gerak di dunia 3D.
+// Sutradara: memutar event dari engine (ANNOUNCEMENT, DISCUSSION, AGENT_ACTION, STANCE_CHANGE) menjadi gerak di dunia 3D.
 // Aturan produk: bicara, mendengarkan, dan perubahan sikap HANYA muncul dari event asli engine.
 // Gerak jalan santai saat tidak ada event adalah dekoratif (lihat Persona.tsx).
 //
@@ -45,13 +45,19 @@ export class Director {
     if (event.sequence_no <= this.lastSequence) return
     this.lastSequence = event.sequence_no
     if (event.type === 'STANCE_CHANGE') {
-      // Ditahan sampai percakapan penyebabnya selesai diputar.
-      for (const cause of event.cause_event_ids) {
-        this.stanceByCause.set(cause, [...(this.stanceByCause.get(cause) ?? []), event])
-      }
+      // Ditahan sampai percakapan penyebab terakhirnya selesai diputar (engine agen bisa punya beberapa penyebab).
+      const cause = event.cause_event_ids[event.cause_event_ids.length - 1]
+      this.stanceByCause.set(cause, [...(this.stanceByCause.get(cause) ?? []), event])
       return
     }
-    if (event.type === 'DISCUSSION' || event.type === 'ANNOUNCEMENT') this.queue.push(event)
+    if (event.type === 'LLM_ERROR' || event.type === 'ACTION_REJECTED') {
+      const store = useSimulation.getState()
+      store.addIssue()
+      const label = event.type === 'LLM_ERROR' ? 'Keputusan AI gagal' : 'Tindakan ditolak engine'
+      store.note(event.actor_ids[0], `${label}: ${String(event.payload.reason ?? '')}`)
+      return
+    }
+    if (event.type === 'DISCUSSION' || event.type === 'ANNOUNCEMENT' || event.type === 'AGENT_ACTION') this.queue.push(event)
     void this.pump()
   }
 
@@ -133,7 +139,19 @@ export class Director {
     const speaker = event.actor_ids[0]
     const listener = event.target_ids[0]
     const text = String(event.payload.dialogue ?? '')
-    const duration = dialogueDuration(text)
+    if (event.type === 'AGENT_ACTION') {
+      const p = event.payload as { action?: string; emotion?: string; reason_summary?: string }
+      const who = store.personas.find((x) => x.id === listener)?.name
+      const what = { idle: 'Diam', leave: 'Pergi dari percakapan', approach: `Mendekati ${who}` }[p.action ?? ''] ?? p.action
+      store.note(speaker, `${what} (${p.emotion ?? '-'})${p.reason_summary ? `: ${p.reason_summary}` : ''}`)
+    }
+    if (!listener) {
+      // Diam atau pergi: tidak ada pertemuan yang perlu diperagakan; jalan santai tetap berjalan.
+      this.busy.delete(speaker)
+      this.active--
+      return
+    }
+    const duration = text ? dialogueDuration(text) : 2
     const id = nextInteractionId++
 
     // Titik temu di zona kejadian; keduanya berjalan ke sana dan berdiri berhadapan.
@@ -154,7 +172,7 @@ export class Director {
       listenerStand = [mx - ux * half, mz - uz * half]
     }
     store.setInteractions({
-      [speaker]: { id, role: 'speak', partnerId: listener, stand: speakerStand, duration, text },
+      [speaker]: { id, role: text ? 'speak' : 'listen', partnerId: listener, stand: speakerStand, duration, text },
       [listener]: { id, role: 'listen', partnerId: speaker, stand: listenerStand, duration },
     })
 

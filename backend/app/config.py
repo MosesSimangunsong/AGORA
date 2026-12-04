@@ -17,3 +17,5 @@ LLM_BASE_URL = os.getenv(
     "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
 ).strip()
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
+# 1 = engine agen memakai jawaban LLM tiruan (untuk mencoba alur tanpa API key; layar memberi label "tiruan").
+LLM_MOCK = os.getenv("LLM_MOCK", "").strip() == "1"

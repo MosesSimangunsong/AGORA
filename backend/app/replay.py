@@ -22,7 +22,7 @@ def remember(state: dict, event: dict, summary: str, impact: int = 0) -> None:
     entry = {
         "memory_id": f"{state['agent_id']}:{event['event_id']}",
         "source_event_id": event["event_id"],
-        "argument_id": event["payload"]["argument_id"],
+        "argument_id": event["payload"].get("argument_id"),
         "summary": summary,
         "round": event["round"],
         "salience": abs(impact),
@@ -47,13 +47,16 @@ def apply_event(states: dict, event: dict) -> None:
         case "DISCUSSION":
             speaker, = event["actor_ids"]
             listener, = event["target_ids"]
-            argument = payload["argument_id"]
-            if argument not in states[speaker]["known_information"]:
-                raise ValueError(f"Pembicara belum menerima {argument}.")
-            learn(states[listener], argument)
+            argument = payload["argument_id"]  # None: ucapan agen LLM tanpa argumen profil
+            if argument is not None:
+                if argument not in states[speaker]["known_information"]:
+                    raise ValueError(f"Pembicara belum menerima {argument}.")
+                learn(states[listener], argument)
             for agent_id in (speaker, listener):
                 states[agent_id]["zone_id"] = event["zone_id"]
                 remember(states[agent_id], event, payload["dialogue"])
+            if "emotion" in payload:
+                states[speaker]["emotion"] = payload["emotion"]
         case "STANCE_CHANGE":
             listener, = event["target_ids"]
             patch = event["state_patch"][listener]
@@ -63,8 +66,13 @@ def apply_event(states: dict, event: dict) -> None:
             state["stance_score"] = patch["stance_after"]
             delta = patch["stance_after"] - patch["stance_before"]
             remember(state, event, f"Sikap {patch['stance_before']} → {patch['stance_after']}", delta)
-        case "LLM_FALLBACK":
-            pass  # Catatan penulisan dialog tidak mengubah state sosial.
+        case "AGENT_ACTION":
+            actor, = event["actor_ids"]
+            states[actor]["zone_id"] = event["zone_id"]
+            states[actor]["activity"] = payload["action"].upper()
+            states[actor]["emotion"] = payload["emotion"]
+        case "LLM_FALLBACK" | "LLM_ERROR" | "ACTION_REJECTED":
+            pass  # Catatan kegagalan LLM atau tindakan yang ditolak tidak mengubah state sosial.
         case _:
             raise ValueError(f"Jenis event tidak didukung: {event['type']}")
 
