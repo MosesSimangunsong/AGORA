@@ -139,18 +139,30 @@ export class Director {
     const speaker = event.actor_ids[0]
     const listener = event.target_ids[0]
     const text = String(event.payload.dialogue ?? '')
+    const emotion = event.payload.emotion ? String(event.payload.emotion) : undefined
     if (event.type === 'AGENT_ACTION') {
-      const p = event.payload as { action?: string; emotion?: string; reason_summary?: string }
+      const p = event.payload as { action?: string; reason_summary?: string }
       const who = store.personas.find((x) => x.id === listener)?.name
       const what = { idle: 'Diam', leave: 'Pergi dari percakapan', approach: `Mendekati ${who}` }[p.action ?? ''] ?? p.action
-      store.note(speaker, `${what} (${p.emotion ?? '-'})${p.reason_summary ? `: ${p.reason_summary}` : ''}`)
+      store.note(speaker, `${what} (${emotion ?? '-'})${p.reason_summary ? `: ${p.reason_summary}` : ''}`)
+      if (emotion) store.showLine(speaker, '', emotion)
     }
     if (!listener) {
-      // Diam atau pergi: tidak ada pertemuan yang perlu diperagakan; jalan santai tetap berjalan.
+      const nav = getNavSync()
+      if (event.payload.action === 'leave' && nav) {
+        // Pergi: berjalan sendiri ke zona baru yang dipilih engine.
+        const id = nextInteractionId++
+        store.setInteractions({ [speaker]: { id, role: 'listen', partnerId: null, stand: nav.zonePoint(event.zone_id ?? 'center'), duration: 1 } })
+        await this.untilDone([speaker], id, 1)
+      }
+      // Diam: tidak ada yang perlu diperagakan; jalan santai tetap berjalan.
       this.busy.delete(speaker)
       this.active--
       return
     }
+    const bystanders = (event.payload.overheard_by as string[] | undefined) ?? []
+    const speakerName = store.personas.find((x) => x.id === speaker)?.name ?? speaker
+    for (const id of bystanders) store.note(id, `Ikut mendengar ${speakerName}: ${text}`)
     const duration = text ? dialogueDuration(text) : 2
     const id = nextInteractionId++
 
@@ -172,7 +184,7 @@ export class Director {
       listenerStand = [mx - ux * half, mz - uz * half]
     }
     store.setInteractions({
-      [speaker]: { id, role: text ? 'speak' : 'listen', partnerId: listener, stand: speakerStand, duration, text },
+      [speaker]: { id, role: text ? 'speak' : 'listen', partnerId: listener, stand: speakerStand, duration, text, emotion },
       [listener]: { id, role: 'listen', partnerId: speaker, stand: listenerStand, duration },
     })
 

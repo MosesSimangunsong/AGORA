@@ -41,11 +41,11 @@ class RateLimit:
                 time.sleep(60 - (now - self.calls[0]) + 0.05)
 
 
-_limit = RateLimit(config.GEMINI_RPM)
+_limit = RateLimit(config.LLM_RPM)
 
 
 def parse_json(text: str) -> dict:
-    """JSON dari jawaban model; Gemini sering membungkusnya dengan blok kode."""
+    """JSON dari jawaban model; model sering membungkusnya dengan blok kode."""
     text = (text or "").strip()
     if text.startswith("```"):
         text = text.strip("`").removeprefix("json").strip()
@@ -55,22 +55,42 @@ def parse_json(text: str) -> dict:
     return data
 
 
-class Gemini:
+def decision_schema(context: dict) -> dict:
+    """Skema keluaran agen: target dan argumen hanya boleh dari daftar milik agen ini."""
+    def choice(values):
+        return {"type": ["string", "null"], "enum": [*values, None]}
+    props = {
+        "action": {"type": "string", "enum": ["idle", "speak", "approach", "leave"]},
+        "target_id": choice(c["agent_id"] for c in context["contacts"]),
+        "speech": {"type": "string"},
+        "argument_id": choice(a["argument_id"] for a in context["known_arguments"]),
+        "expressed_stance": {"type": "string", "enum": ["support", "neutral", "oppose"]},
+        "emotion": {"type": "string"},
+        "reason_summary": {"type": "string"},
+    }
+    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+
+
+class ChatLLM:
+    """Gemini atau OpenAI, sesuai key yang terisi (lihat `config.LLM_PROVIDER`)."""
+
     def __init__(self, client: OpenAI | None = None, limit: RateLimit = _limit):
-        if client is None and not config.GEMINI_API_KEY:
-            raise LLMUnavailable("GEMINI_API_KEY belum diisi di file .env.")
+        if client is None and not config.LLM_API_KEY:
+            raise LLMUnavailable("API key belum diisi: isi GEMINI_API_KEY atau OPENAI_API_KEY di file .env.")
         self.client = client or OpenAI(
-            api_key=config.GEMINI_API_KEY, base_url=config.LLM_BASE_URL,
+            api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL,
             timeout=REQUEST_TIMEOUT_SECONDS, max_retries=0,
         )
         self.limit = limit
+        self.name = config.LLM_PROVIDER
 
-    def ask(self, system: str, user: str) -> str:
+    def ask(self, system: str, user: str, schema: dict | None = None) -> str:
         self.limit.wait()
+        extra = {"response_format": {"type": "json_schema", "json_schema": {"name": "keputusan", "strict": True, "schema": schema}}} if schema else {}
         response = self.client.chat.completions.create(
-            model=config.GEMINI_MODEL,
+            model=config.LLM_MODEL,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            reasoning_effort="minimal",
+            reasoning_effort="minimal", **extra,
         )
         return response.choices[0].message.content or ""
 
@@ -103,23 +123,28 @@ class Gemini:
             "Kamu memerankan SATU orang dalam simulasi masyarakat kampus. Putuskan tindakanmu ronde ini "
             "hanya dari informasi yang kamu terima. Balas HANYA JSON: "
             '{"action": "idle|speak|approach|leave", "target_id": "<agent_id kenalan atau null>", '
-            '"speech": "<maks 200 karakter, kosong bila tidak bicara>", "argument_id": "<id argumen yang kamu ketahui atau null>", '
+            '"speech": "<1-2 kalimat, maks 200 karakter, kosong bila tidak bicara>", "argument_id": "<id argumen yang kamu ketahui atau null>", '
             '"expressed_stance": "support|neutral|oppose", "emotion": "<satu kata>", "reason_summary": "<maks 150 karakter>"}. '
-            "speak dan approach wajib punya target_id dari daftar kenalan. Jangan menyebut fakta atau argumen yang tidak kamu ketahui. "
-            "Ikuti gaya bicaramu: formal = sopan dan baku, informal = santai (gue/lu boleh)."
+            "speak dan approach wajib punya target_id dari daftar contacts (kenalan dan orang di dekatmu). Daftar itu urutannya acak, bukan peringkat: pilih lawan bicara karena alasan, misalnya hubungan (your_trust), orang yang tadi berbicara kepadamu (spoke_to_you), atau yang berada di dekatmu. Jangan menyebut fakta atau argumen yang tidak kamu ketahui. "
+            "Ikuti gaya bicaramu: formal = sopan dan baku, informal = santai (gue/lu boleh). "
+            "Jangan memperkenalkan diri atau menyebut namamu sendiri; langsung sampaikan pendapat atau tanggapanmu. "
+            "Jika ada yang berbicara kepadamu di memori, tanggapi ucapannya."
         )
-        return parse_json(self.ask(system, json.dumps(context, ensure_ascii=False)))
+        return parse_json(self.ask(system, json.dumps(context, ensure_ascii=False), decision_schema(context)))
 
     def explain(self, report: dict) -> str:
         system = (
-            "Jelaskan hasil simulasi masyarakat sintetis dalam 3-4 kalimat bahasa Indonesia yang sederhana. "
-            "Pakai HANYA angka yang diberikan, jangan menambah angka. Sebutkan bahwa ini simulasi eksploratif, bukan prediksi."
+            "Jelaskan hasil simulasi masyarakat sintetis kepada orang awam dalam satu paragraf 3-4 kalimat bahasa Indonesia, "
+            "tanpa daftar poin dan tanpa mengulang instruksi ini. Ceritakan apa yang terjadi dan artinya, bukan sekadar menyalin angka. "
+            "Angka yang kamu sebut harus persis berasal dari data yang diberikan, jangan menghitung angka baru. average_opinion_level_by_round adalah TINGKAT opini rata-rata (-1 menolak, +1 setuju), bukan perubahan; besar perubahannya ada di average_opinion_change_total. Pindah kelompok hanya sebanyak agents_changed_group. Akhiri dengan pengingat bahwa ini simulasi eksploratif, bukan prediksi."
         )
         return self.ask(system, json.dumps(report, ensure_ascii=False)).strip()
 
 
 class Mock:
     """Jawaban tiruan yang deterministik: untuk tes dan untuk mencoba alur sebelum API key ada."""
+
+    name = "mock"
 
     def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
         if "motor" not in prompt.lower():
@@ -149,4 +174,4 @@ class Mock:
 
 
 def make_llm():
-    return Mock() if config.LLM_MOCK else Gemini()
+    return Mock() if config.LLM_MOCK else ChatLLM()

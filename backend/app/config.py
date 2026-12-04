@@ -9,13 +9,22 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-# Batas permintaan per menit paket Gemini yang dipakai (gemini-3.5-flash-lite gratis: 15).
-GEMINI_RPM = int(os.getenv("GEMINI_RPM", "15") or "15")
-# Endpoint Gemini yang kompatibel dengan SDK OpenAI.
-LLM_BASE_URL = os.getenv(
-    "LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
-).strip()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+
+# Dua key boleh diisi bersamaan; satu dipilih otomatis. Gemini didahulukan karena gratis dan default tim.
+if GEMINI_API_KEY or not OPENAI_API_KEY:
+    LLM_PROVIDER = "gemini"
+    LLM_API_KEY = GEMINI_API_KEY
+    LLM_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+    # Batas permintaan per menit paket yang dipakai (gemini-3.5-flash-lite gratis: 15).
+    LLM_RPM = int(os.getenv("GEMINI_RPM", "") or "15")
+    LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+else:
+    LLM_PROVIDER = "openai"
+    LLM_API_KEY = OPENAI_API_KEY
+    LLM_MODEL = os.getenv("OPENAI_MODEL", "").strip() or "gpt-5-nano"
+    LLM_RPM = int(os.getenv("OPENAI_RPM", "") or "60")
+    LLM_BASE_URL = "https://api.openai.com/v1"
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
 # 1 = engine agen memakai jawaban LLM tiruan (untuk mencoba alur tanpa API key; layar memberi label "tiruan").
 LLM_MOCK = os.getenv("LLM_MOCK", "").strip() == "1"

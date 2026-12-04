@@ -190,7 +190,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
         b.path = nav.smoothPath([px, pz], nav.findPath(px, pz, inter.stand[0], inter.stand[1]))
       } else {
         b.phase = 'engaged'
-        if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
+        if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text, inter.emotion)
       }
     }
     if (!inter && b.phase !== 'none') b.phase = 'none'
@@ -202,7 +202,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
       const partnerNear = !partner || Math.hypot(partner.x - px, partner.z - pz) < MEET_RANGE
       if ((left < 0.4 && partnerNear) || time - b.phaseStart > APPROACH_TIMEOUT) {
         b.phase = 'engaged'
-        if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
+        if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text, inter.emotion)
         b.phaseStart = time
         b.path = []
       } else if (b.path.length === 0 && left >= 0.4) {
@@ -210,7 +210,7 @@ export function Persona({ persona }: { persona: PersonaType }) {
         if (b.path.length === 0) {
           b.phase = 'engaged'
           b.phaseStart = time
-          if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text)
+          if (inter.role === 'speak' && inter.text) store.showLine(persona.id, inter.text, inter.emotion)
         }
       }
     }
@@ -488,7 +488,12 @@ export function Persona({ persona }: { persona: PersonaType }) {
       )}
       <Html position={[0, 2.4, 0]} center distanceFactor={12}>
         <div className="persona-label">
-          {line && bubbleVisible && <div className="bubble" style={{ borderColor: stanceColor[stance] }}>{line.text}</div>}
+          {line && bubbleVisible && (line.text || line.emotion) && (
+            <div className="bubble" style={{ borderColor: stanceColor[stance] }}>
+              {line.emotion && <div className="emotion">{line.emotion}</div>}
+              {line.text}
+            </div>
+          )}
           <div ref={nameTag} className={`name${selected ? ' selected' : ''}`} style={{ visibility: 'hidden', opacity: 0 }}>
             <span className="stance-icon" style={{ background: stanceColor[stance] }}>{stanceIcon[stance]}</span>
             {persona.name} · {persona.role}

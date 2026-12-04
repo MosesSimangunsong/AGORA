@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocket
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config, simulation
+from . import config, history, simulation
 from .engine import casting
 from .live import MAX_SEED, demo_profiles, sse, stream_agents, stream_run
 from .llm import LLMUnavailable, make_llm
@@ -60,6 +60,21 @@ def demo_stream(
     )
 
 
+@app.get("/api/agents/runs")
+def agent_runs() -> list[dict]:
+    """Run engine agen yang tersimpan di SQLite, terbaru dulu."""
+    return history.list_runs()
+
+
+@app.get("/api/agents/runs/{run_id}")
+def agent_run(run_id: int) -> dict:
+    """Rekaman satu run: skenario, seed, state per ronde, relasi, semua event, dan laporan."""
+    run = history.get_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run tidak ditemukan.")
+    return run
+
+
 @app.get("/api/agents/stream")
 def agents_stream(
     prompt: str = Query(..., min_length=5, max_length=500),
@@ -91,8 +106,9 @@ async def health() -> dict:
     """Cek cepat bahwa backend hidup dan API key terbaca."""
     return {
         "status": "ok",
-        "gemini_key_loaded": bool(config.GEMINI_API_KEY),
-        "gemini_model": config.GEMINI_MODEL,
+        "llm_provider": config.LLM_PROVIDER,
+        "llm_key_loaded": bool(config.LLM_API_KEY),
+        "llm_model": config.LLM_MODEL,
         "llm_mock": config.LLM_MOCK,
         "tavily_key_loaded": bool(config.TAVILY_API_KEY),
     }

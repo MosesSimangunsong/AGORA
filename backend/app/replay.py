@@ -55,6 +55,10 @@ def apply_event(states: dict, event: dict) -> None:
             for agent_id in (speaker, listener):
                 states[agent_id]["zone_id"] = event["zone_id"]
                 remember(states[agent_id], event, payload["dialogue"])
+            for agent_id in payload.get("overheard_by", []):  # engine agen: orang di zona yang sama ikut mendengar
+                if argument is not None:
+                    learn(states[agent_id], argument)
+                remember(states[agent_id], event, payload["dialogue"])
             if "emotion" in payload:
                 states[speaker]["emotion"] = payload["emotion"]
         case "STANCE_CHANGE":

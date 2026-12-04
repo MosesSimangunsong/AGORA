@@ -31,11 +31,14 @@ Profil dan seed yang sama menghasilkan populasi, interaksi, skor, dan laporan ya
 
 ## Engine agen (prompt -> skenario, agen memutuskan lewat AI)
 
-Di halaman utama, tulis skenario lalu tekan **Buat skenario**. Gemini menyusun profil skenario (saat ini hanya larangan atau pembatasan motor di kampus), lalu setiap ronde 10 dari 50 agen memutuskan sendiri lewat Gemini: bicara, mendekati, pergi, atau diam. Python memvalidasi setiap tindakan dan menghitung opini dengan Friedkin–Johnsen plus bobot diri. Laporan dihitung engine; Gemini hanya menjelaskannya.
+Di halaman utama, tulis skenario lalu tekan **Buat skenario**. AI (Gemini atau OpenAI) menyusun profil skenario (saat ini hanya larangan atau pembatasan motor di kampus), lalu setiap ronde 10 dari 50 agen memutuskan sendiri lewat AI: bicara, mendekati, pergi, atau diam. Keputusan memakai structured output: target hanya boleh kenalan agen itu dan argumen hanya yang ia ketahui. Python tetap memvalidasi setiap tindakan dan menghitung opini dengan Friedkin–Johnsen plus bobot diri. Laporan (distribusi, rata-rata per ronde, variansi, agen yang berubah opini, ringkasan tindakan, percakapan paling berpengaruh) dihitung engine; AI hanya menjelaskannya.
 
-- Butuh `GEMINI_API_KEY`. Satu run sekitar 52 panggilan (1 skenario + 50 keputusan + 1 laporan); dengan `GEMINI_RPM=15` engine menunggu kuota, jadi satu run sekitar 4 menit.
+- Butuh `GEMINI_API_KEY` atau `OPENAI_API_KEY` (jika dua-duanya terisi, Gemini yang dipakai). Satu run sekitar 52 panggilan (1 skenario + 50 keputusan + 1 laporan); dengan `GEMINI_RPM=15` engine menunggu kuota, jadi satu run sekitar 4 menit di Gemini gratis, atau 1-2 menit di OpenAI (`OPENAI_RPM=60`).
 - Tanpa key: isi `LLM_MOCK=1` di `.env` untuk mencoba alurnya dengan jawaban tiruan (diberi label di layar).
+- Aturan interaksi (asumsi MVP, dijelaskan di `backend/app/agents.py`): agen bisa menyasar kenalan atau orang di zona yang sama; daftar pilihan diacak dengan seed karena AI cenderung memilih yang teratas; maksimal 3 orang di zona yang sama ikut mendengar dengan pengaruh setengah; giliran memutuskan dibagi bergilir.
+- Setiap laporan memuat **audit kualitas run** dari event log: jangkauan pesan, bias memilih orang teratas, penumpukan pada satu pasangan, porsi diam, dan keputusan gagal. Pola janggal ditampilkan sebagai peringatan.
 - Kegagalan AI tidak diganti diam-diam: tercatat sebagai `LLM_ERROR` atau `ACTION_REJECTED` dan ditampilkan.
+- Setiap run disimpan ke SQLite `backend/data/agora.db` (tidak di-commit): event disimpan satu per satu selama run, rekaman lengkap (seed, state per ronde, memori, relasi, event, laporan) di akhir. Lihat daftar run di `/api/agents/runs` dan satu run di `/api/agents/runs/{id}`.
 - Kode: `backend/app/agents.py` (engine), `backend/app/llm.py` (Gemini dan tiruan), tes di `backend/tests/test_agents.py`. Skenario siap pakai dengan engine aturan tetap tersedia di halaman yang sama.
 
 ## Struktur repo
@@ -84,7 +87,7 @@ Lalu buat file `.env` dari contoh:
 - Windows: `copy .env.example .env`
 - Mac: `cp .env.example .env`
 
-Isi `GEMINI_API_KEY` (key gratis dari Google AI Studio) di file `.env`. Tanpa key, aplikasi tetap jalan dengan dialog dummy, jadi kamu tetap bisa mengerjakan bagian 3D.
+Isi `GEMINI_API_KEY` (key gratis dari Google AI Studio) atau `OPENAI_API_KEY` di file `.env`; backend memilih otomatis, Gemini lebih dulu bila keduanya terisi. Tanpa key, aplikasi tetap jalan dengan dialog dummy, jadi kamu tetap bisa mengerjakan bagian 3D.
 
 > File `.env` berisi rahasia dan **tidak boleh di-commit**. Sudah otomatis diabaikan oleh `.gitignore`.
 
@@ -98,7 +101,7 @@ Perintah ini menyalakan backend (port 8010) dan frontend (port 5174) sekaligus. 
 
 ## 4. Cek environment sudah siap ("hello world")
 
-1. Buka http://localhost:5174/api/health. Harus muncul `"status": "ok"`, dan `gemini_key_loaded: true` jika key sudah diisi.
+1. Buka http://localhost:5174/api/health. Harus muncul `"status": "ok"`, dan `llm_key_loaded: true` jika key sudah diisi (`llm_provider` menunjukkan AI yang dipakai).
 2. Di halaman utama, ketik skenario, misalnya "Bagaimana jika kampus terbakar?", lalu Kirim.
 3. Layar berubah menjadi dunia 3D dengan 4 persona. Gelembung chat muncul bergantian, warnanya mengikuti sikap (hijau setuju, merah menolak, abu-abu netral).
 4. Kamera bisa digeser, diputar, dan di-zoom dengan mouse/trackpad.
@@ -151,4 +154,4 @@ Format pesan dari backend ada di `frontend/src/types.ts`. Kalau menambah jenis p
 | PowerShell menolak menjalankan script | Jalankan `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | Port 8010 atau 5174 sudah dipakai | Tutup aplikasi lain yang memakai port itu, atau matikan `npm run dev` yang masih jalan |
 | Dunia 3D muncul tapi tidak ada persona | Backend belum jalan; cek terminal bagian `backend` |
-| Dialog selalu sama | `GEMINI_API_KEY` kosong atau salah; lihat log backend |
+| Dialog selalu sama | `GEMINI_API_KEY`/`OPENAI_API_KEY` kosong atau salah; lihat log backend |

@@ -31,7 +31,7 @@ class GeminiWriterTests(unittest.TestCase):
     def setUp(self):
         dialogue._cache.clear()
         dialogue._recent_calls.clear()
-        patcher = mock.patch("app.config.GEMINI_RPM", 1000)
+        patcher = mock.patch("app.config.LLM_RPM", 1000)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -45,7 +45,7 @@ class GeminiWriterTests(unittest.TestCase):
 
     def test_rate_limit_returns_none_without_calling(self):
         client = FakeClient()
-        with mock.patch("app.config.GEMINI_RPM", 2):
+        with mock.patch("app.config.LLM_RPM", 2):
             writer = GeminiWriter("run", client=client)
             results = [writer(context(n)) for n in range(1, 6)]
         self.assertEqual(client.requests, 2)
@@ -66,7 +66,7 @@ class GeminiWriterTests(unittest.TestCase):
         self.assertEqual(client.requests, 1)
 
     def test_no_writer_without_api_key(self):
-        with mock.patch("app.config.GEMINI_API_KEY", ""):
+        with mock.patch("app.config.LLM_API_KEY", ""):
             self.assertIsNone(dialogue.make_writer({}, 42))
 
 

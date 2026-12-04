@@ -1,15 +1,25 @@
 """Engine agen (MVP): agen aktif memutuskan lewat LLM, Python memvalidasi, menjalankan, dan menghitung opini.
 
-Satu ronde: rilis argumen -> snapshot -> pilih agen aktif -> OBSERVE + RECALL -> DECIDE (LLM, paralel)
--> ACT (validasi, event) -> opini Friedkin-Johnsen dari snapshot -> snapshot akhir ronde.
+Satu ronde: rilis argumen -> snapshot -> pilih agen aktif (bergilir) -> OBSERVE + RECALL -> DECIDE (LLM, paralel)
+-> ACT (validasi, event, sebar pesan) -> opini Friedkin-Johnsen dari snapshot -> snapshot akhir ronde.
+
+Aturan interaksi (asumsi MVP, terdokumentasi):
+- Jangkauan agen = kenalan di graf sosial + orang di zona yang sama saat awal ronde. Daftar ini diacak per agen
+  per ronde (dengan seed) karena LLM cenderung memilih opsi teratas.
+- Penerima ucapan = target langsung + maksimal OVERHEAR_MAX orang lain di zona yang sama (ikut mendengar).
+  Pengaruh pendengar sambil lalu = trust x OVERHEAR_WEIGHT.
+- Agen aktif dipilih bergilir: yang paling sedikit mendapat giliran lebih dulu; seri dipecah dengan
+  mendahulukan agen yang baru diajak bicara (agar bisa membalas), lalu acak dengan seed.
 Populasi, graf, pengumuman, event, snapshot, dan laporan memakai kode engine aturan (`engine._Run`).
 """
 
+import random
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from .engine import _Run
 from .population import ZONES, stance_label, validate_profile
@@ -20,16 +30,24 @@ ACTIVE_PER_ROUND = 10  # 50 agen x 5 ronde: setiap agen rata-rata mendapat satu 
 SELF_WEIGHT = 1.0
 DEFAULT_TRUST = 0.25  # pendengar yang tidak punya edge ke pembicara (kenalan satu arah)
 MEMORY_IN_PROMPT = 5
+OVERHEAR_MAX = 3
+OVERHEAR_WEIGHT = 0.5  # mendengar sambil lalu lebih lemah daripada diajak bicara langsung
 
 
 class Decision(BaseModel):
     action: Literal["idle", "speak", "approach", "leave"]
     target_id: str | None = None
-    speech: str = Field("", max_length=280)
+    speech: str = Field("", max_length=500)  # prompt meminta <= 200; batas keras ini hanya menolak ucapan yang kebablasan
     argument_id: str | None = None
     expressed_stance: Literal["support", "neutral", "oppose"] = "neutral"
     emotion: str = Field("tenang", max_length=30)
     reason_summary: str = Field("", max_length=300)
+
+    @field_validator("target_id", "argument_id", mode="before")
+    @classmethod
+    def empty_is_none(cls, value):
+        # Model kadang menulis null sebagai teks "null".
+        return None if isinstance(value, str) and value.strip().lower() in ("", "null", "none") else value
 
 
 def friedkin_johnsen(now: float, start: float, heard: list[tuple[float, float]], stubbornness: float) -> float:
@@ -51,8 +69,10 @@ class AgentRun(_Run):
         super().__init__(profile, seed)
         self.llm = llm
         self.initial = {agent_id: state["stance_score"] for agent_id, state in self.states.items()}
-        self.spoken_to = set()  # agen yang diajak bicara ronde lalu: diprioritaskan agar bisa membalas
+        self.seed = seed
+        self.spoken_to = set()  # agen yang diajak bicara ronde lalu: pemecah seri giliran agar bisa membalas
         self.by_id = {}
+        self.shown = {}  # urutan pilihan target yang diperlihatkan ke tiap agen aktif ronde ini
 
     def record(self, *args, **kwargs):
         event_id = super().record(*args, **kwargs)
@@ -62,8 +82,19 @@ class AgentRun(_Run):
     def contacts(self, agent_id: str) -> list[str]:
         return sorted(set(self.graph.successors(agent_id)) | set(self.graph.predecessors(agent_id)))
 
+    def reachable(self, agent_id: str, snap: dict, round_no: int) -> list[str]:
+        """Kenalan + orang di zona yang sama, diacak (dengan seed) agar urutan tidak menentukan pilihan LLM."""
+        zone = snap[agent_id]["zone_id"]
+        near = {a for a, state in snap.items() if state["zone_id"] == zone and a != agent_id}
+        options = sorted(set(self.contacts(agent_id)) | near)
+        random.Random(f"{self.seed}:{round_no}:{agent_id}").shuffle(options)
+        return options
+
+    def trust(self, listener: str, speaker: str) -> float:
+        return self.graph[listener][speaker]["trust"] if self.graph.has_edge(listener, speaker) else DEFAULT_TRUST
+
     def pick_active(self) -> list[str]:
-        order = sorted(self.states, key=lambda a: (a not in self.spoken_to, self.participation[a], self.rng.random()))
+        order = sorted(self.states, key=lambda a: (self.participation[a], a not in self.spoken_to, self.rng.random()))
         active = order[:ACTIVE_PER_ROUND]
         self.participation.update(active)
         return active
@@ -77,18 +108,25 @@ class AgentRun(_Run):
                 entry["text"] = f"Pengumuman: {event['payload']['text']}"
             elif event["type"] == "DISCUSSION":
                 speaker, listener = event["actor_ids"][0], event["target_ids"][0]
+                said, to = event["payload"]["dialogue"], self.agents[listener]["display_name"]
                 if speaker == agent_id:
-                    entry["text"] = f"Kamu berkata kepada {self.agents[listener]['display_name']}: {event['payload']['dialogue']}"
+                    entry["text"] = f"Kamu berkata kepada {to}: {said}"
+                elif listener == agent_id:
+                    entry.update(from_id=speaker, text=f"{self.agents[speaker]['display_name']} berkata kepadamu: {said}")
                 else:
-                    entry.update(from_id=speaker, text=f"{self.agents[speaker]['display_name']} berkata kepadamu: {event['payload']['dialogue']}")
+                    entry.update(from_id=speaker, text=f"Kamu mendengar {self.agents[speaker]['display_name']} berkata kepada {to}: {said}")
             else:
                 entry["text"] = memory["summary"]
             memories.append(entry)
         return memories
 
     def observe(self, agent_id: str, snap: dict, round_no: int) -> dict:
-        """Hanya yang boleh diketahui agen: dirinya, kenalannya (tanpa opini mereka), argumen yang ia tahu, memorinya."""
+        """Hanya yang boleh diketahui agen: dirinya, orang dalam jangkauannya (tanpa opini mereka), argumen yang ia tahu, memorinya."""
         me, state = self.agents[agent_id], snap[agent_id]
+        contacts = set(self.contacts(agent_id))
+        memories = self.recall(agent_id, state)
+        talked = {m["from_id"] for m in memories if "from_id" in m}
+        self.shown[agent_id] = self.reachable(agent_id, snap, round_no)
         return {
             "round": round_no, "total_rounds": ROUNDS,
             "main_question": self.profile["main_question"],
@@ -98,16 +136,17 @@ class AgentRun(_Run):
                 "stance": stance_label(state["stance_score"]), "emotion": state.get("emotion", "tenang"),
                 "zone": state["zone_id"],
             },
-            "contacts": [
+            "contacts": [  # urutan acak: bukan peringkat
                 {"agent_id": c, "name": self.agents[c]["display_name"], "role": self.agents[c]["role_label"],
-                 "zone": snap[c]["zone_id"]}
-                for c in self.contacts(agent_id)
+                 "zone": snap[c]["zone_id"], "relation": "kenalan" if c in contacts else "orang di dekatmu",
+                 "your_trust": round(self.trust(agent_id, c), 2), "spoke_to_you": c in talked}
+                for c in self.shown[agent_id]
             ],
             "known_arguments": [
                 {"argument_id": a, "summary": self.arguments[a]["summary"]}
                 for a in state["known_information"] if a in self.arguments
             ],
-            "memories": self.recall(agent_id, state),
+            "memories": memories,
         }
 
     def decide_all(self, contexts: dict) -> dict:
@@ -130,26 +169,33 @@ class AgentRun(_Run):
         try:
             decision = Decision.model_validate(raw)
         except ValidationError as error:
-            self.record(round_no, "LLM_ERROR", actors=[agent_id], payload={"reason": f"Format keputusan salah: {error.error_count()} kesalahan"})
+            self.record(round_no, "LLM_ERROR", actors=[agent_id], payload={"reason": "Format keputusan salah: " + "; ".join(
+                f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())[:280]})
             return
 
         problem = self.check(agent_id, decision, snap)
         if problem:
             self.record(round_no, "ACTION_REJECTED", actors=[agent_id],
-                        payload={"reason": problem, "decision": decision.model_dump()})
+                        payload={"reason": problem, "decision": decision.model_dump(), **self.choice_audit(agent_id, decision)})
             return
 
         target = decision.target_id
         common = {"emotion": decision.emotion, "reason_summary": decision.reason_summary,
-                  "expressed_stance": decision.expressed_stance}
+                  "expressed_stance": decision.expressed_stance, **self.choice_audit(agent_id, decision)}
         if decision.action == "speak":
-            trust = self.graph[target][agent_id]["trust"] if self.graph.has_edge(target, agent_id) else DEFAULT_TRUST
+            zone = snap[target]["zone_id"]
+            nearby = sorted(a for a, state in snap.items() if state["zone_id"] == zone and a not in (agent_id, target))
+            overheard = sorted(self.rng.sample(nearby, min(OVERHEAR_MAX, len(nearby))))
+            trust = self.trust(target, agent_id)
             event_id = self.record(
-                round_no, "DISCUSSION", actors=[agent_id], targets=[target], zone=snap[target]["zone_id"],
+                round_no, "DISCUSSION", actors=[agent_id], targets=[target], zone=zone,
                 payload={"argument_id": decision.argument_id, "dialogue": decision.speech.strip(),
-                         "dialogue_source": "llm", "edge": {"trust": trust}, **common},
+                         "dialogue_source": "llm", "edge": {"trust": trust}, "overheard_by": overheard,
+                         "internal_stance": stance_label(snap[agent_id]["stance_score"]), **common},
             )
-            heard.setdefault(target, []).append((agent_id, trust, event_id))
+            heard.setdefault(target, []).append((agent_id, trust, event_id, "direct"))
+            for other in overheard:
+                heard.setdefault(other, []).append((agent_id, self.trust(other, agent_id) * OVERHEAR_WEIGHT, event_id, "overheard"))
             return
         if decision.action == "approach":
             zone = snap[target]["zone_id"]
@@ -160,11 +206,17 @@ class AgentRun(_Run):
         self.record(round_no, "AGENT_ACTION", actors=[agent_id], targets=[target] if decision.action == "approach" else [],
                     zone=zone, payload={"action": decision.action, **common})
 
+    def choice_audit(self, agent_id: str, decision: Decision) -> dict:
+        """Posisi target di daftar yang diperlihatkan, untuk mendeteksi bias urutan LLM."""
+        shown = self.shown.get(agent_id, [])
+        rank = shown.index(decision.target_id) if decision.target_id in shown else None
+        return {"target_rank": rank, "options_shown": len(shown)}
+
     def check(self, agent_id: str, decision: Decision, snap: dict) -> str | None:
         """Alasan penolakan, atau None jika tindakan sah."""
         if decision.action in ("speak", "approach"):
-            if decision.target_id not in self.contacts(agent_id):
-                return f"Target {decision.target_id} bukan kenalan agen ini."
+            if decision.target_id not in self.shown.get(agent_id, ()):
+                return f"Target {decision.target_id} bukan kenalan atau orang di dekat agen ini."
         if decision.action == "speak":
             if not decision.speech.strip():
                 return "Tindakan speak tanpa ucapan."
@@ -176,25 +228,25 @@ class AgentRun(_Run):
     def update_opinions(self, round_no: int, snap: dict, heard: dict):
         for listener in sorted(heard):
             state = snap[listener]
-            influences = [(snap[s]["stance_score"] / 100, trust) for s, trust, _ in heard[listener]]
+            influences = [(snap[s]["stance_score"] / 100, trust) for s, trust, _, _ in heard[listener]]
             before = self.states[listener]["stance_score"]
             after = round(100 * friedkin_johnsen(state["stance_score"] / 100, self.initial[listener] / 100,
                                                  influences, state["confidence"]), 2)
             if after == before:
                 continue
             self.record(
-                round_no, "STANCE_CHANGE", actors=[s for s, _, _ in heard[listener]], targets=[listener],
-                zone=self.states[listener]["zone_id"], causes=[e for _, _, e in heard[listener]],
+                round_no, "STANCE_CHANGE", actors=[s for s, _, _, _ in heard[listener]], targets=[listener],
+                zone=self.states[listener]["zone_id"], causes=[e for _, _, e, _ in heard[listener]],
                 payload={"reason_code": "FRIEDKIN_JOHNSEN", "influence_factors": {
                     "stubbornness": state["confidence"], "self_weight": SELF_WEIGHT,
                     "initial_opinion": self.initial[listener] / 100, "current_opinion": state["stance_score"] / 100,
-                    "influences": [{"agent_id": s, "opinion": snap[s]["stance_score"] / 100, "trust": t}
-                                   for s, t, _ in heard[listener]],
+                    "influences": [{"agent_id": s, "opinion": snap[s]["stance_score"] / 100, "trust": round(t, 4), "channel": c}
+                                   for s, t, _, c in heard[listener]],
                 }},
                 patch={listener: {"stance_before": before, "stance_after": after,
                                   "label_before": stance_label(before), "label_after": stance_label(after)}},
             )
-        self.spoken_to = set(heard)
+        self.spoken_to = {listener for listener, items in heard.items() if any(c == "direct" for *_, c in items)}
 
     def run_round(self, round_no: int):
         release_arguments(self.profile, self.states, round_no)
@@ -222,12 +274,85 @@ def iter_agents(profile: dict, seed: int, llm):
             yield status
         yield from run.drain()
     recording = run.recording(corrections)
-    recording["model_config"] = {"engine": "agents", "llm": type(llm).__name__.lower()}
+    recording["model_config"] = {"engine": "agents", "llm": llm.name}
     recording["llm_error_count"] = sum(e["type"] in ("LLM_ERROR", "ACTION_REJECTED") for e in run.events)
+    report = recording["report"]
     scores = [state["stance_score"] / 100 for state in run.states.values()]
     mean = sum(scores) / len(scores)
-    recording["report"]["final_variance"] = round(sum((s - mean) ** 2 for s in scores) / len(scores), 4)
+    report["final_variance"] = round(sum((s - mean) ** 2 for s in scores) / len(scores), 4)
+    report["average_by_round"] = [round(m["average_stance"] / 100, 3) for m in recording["metrics"]]
+    report["opinion_changes"] = sorted((
+        {"agent_id": a, "name": run.agents[a]["display_name"], "role": run.agents[a]["role_label"],
+         "before": round(run.initial[a] / 100, 3), "after": round(run.states[a]["stance_score"] / 100, 3),
+         "label_before": stance_label(run.initial[a]), "label_after": stance_label(run.states[a]["stance_score"])}
+        for a in run.states if run.states[a]["stance_score"] != run.initial[a]
+    ), key=lambda c: (c["label_before"] == c["label_after"], -abs(c["after"] - c["before"])))
+    report["group_switches"] = sum(c["label_before"] != c["label_after"] for c in report["opinion_changes"])
+    for point in report["turning_points"]:
+        # Pendengar langsung atau hanya ikut mendengar ucapan yang ditujukan ke orang lain.
+        cause = run.by_id[point["cause_event_ids"][0]]
+        point["addressed_id"] = cause["target_ids"][0]
+        point["channel"] = "direct" if point["agent_id"] == point["addressed_id"] else "overheard"
+    report["action_counts"] = action_counts(run.events)
+    report["audit"] = audit(run.events, len(run.states))
     return recording
+
+
+def audit(events: list[dict], population: int) -> dict:
+    """Pemeriksaan kewajaran run dari event log; `warnings` kosong berarti tidak ada pola janggal."""
+    decided = [e for e in events if e["type"] in ("DISCUSSION", "AGENT_ACTION", "ACTION_REJECTED", "LLM_ERROR")]
+    targeted = [e["payload"] for e in decided if e["payload"].get("target_rank") is not None]
+    talks = [e for e in events if e["type"] == "DISCUSSION"]
+    reached = {a for e in talks for a in e["target_ids"] + e["payload"].get("overheard_by", [])}
+    pairs = Counter(tuple(sorted((e["actor_ids"][0], e["target_ids"][0]))) for e in talks)
+    idle = sum(e["type"] == "AGENT_ACTION" and e["payload"]["action"] == "idle" for e in decided)
+    invalid = sum(e["type"] in ("ACTION_REJECTED", "LLM_ERROR") for e in decided)
+    stated = [e["payload"] for e in talks if "internal_stance" in e["payload"]]
+    result = {
+        "decisions": len(decided),
+        "reach": round(len(reached) / population, 3),
+        "direct_listeners": len({e["target_ids"][0] for e in talks}),
+        "first_option_rate": round(sum(p["target_rank"] == 0 for p in targeted) / len(targeted), 3) if targeted else None,
+        "first_option_expected": round(sum(1 / p["options_shown"] for p in targeted) / len(targeted), 3) if targeted else None,
+        "top_pair_share": round(max(pairs.values()) / len(talks), 3) if talks else 0,
+        "idle_rate": round(idle / len(decided), 3) if decided else 0,
+        "invalid_rate": round(invalid / len(decided), 3) if decided else 0,
+        # Bukan kesalahan: spec memisahkan opini internal dari sikap yang diucapkan. Dicatat agar bisa dibaca.
+        "stance_mismatch_rate": round(sum(p["expressed_stance"] != p["internal_stance"] for p in stated) / len(stated), 3) if stated else 0,
+    }
+    warnings = []
+    if result["first_option_rate"] is not None and len(targeted) >= 5 and result["first_option_rate"] > max(0.4, 3 * result["first_option_expected"]):
+        warnings.append("AI cenderung memilih orang teratas di daftar, bukan berdasarkan alasan.")
+    if result["reach"] < 0.5:
+        warnings.append("Kurang dari separuh agen pernah menerima pesan; perubahan opini terbatas pada sedikit orang.")
+    if len(talks) >= 5 and result["top_pair_share"] > 0.25:
+        warnings.append("Percakapan menumpuk pada satu pasangan agen.")
+    if result["idle_rate"] > 0.6:
+        warnings.append("Lebih dari 60% keputusan adalah diam.")
+    if result["invalid_rate"] > 0.1:
+        warnings.append("Lebih dari 10% keputusan AI gagal atau ditolak engine.")
+    result["warnings"] = warnings
+    return result
+
+
+def action_counts(events: list[dict]) -> dict:
+    """Ringkasan tindakan dari event log; `replies` = ucapan kepada orang yang sebelumnya berbicara kepadanya."""
+    counts = dict.fromkeys(("speak", "replies", "approach", "leave", "idle", "rejected", "errors"), 0)
+    spoke_to = set()
+    for event in events:
+        kind = event["type"]
+        if kind == "DISCUSSION":
+            speaker, listener = event["actor_ids"][0], event["target_ids"][0]
+            counts["speak"] += 1
+            counts["replies"] += (listener, speaker) in spoke_to
+            spoke_to.add((speaker, listener))
+        elif kind == "AGENT_ACTION":
+            counts[event["payload"]["action"]] += 1
+        elif kind == "ACTION_REJECTED":
+            counts["rejected"] += 1
+        elif kind == "LLM_ERROR":
+            counts["errors"] += 1
+    return counts
 
 
 def simulate_agents(profile: dict, seed: int, llm) -> dict:
