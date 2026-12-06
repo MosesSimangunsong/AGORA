@@ -1,6 +1,12 @@
 """Membangun semua karakter siap pakai: rig + animasi (Blender), lalu optimasi (gltf-transform).
 
   python assets/blender/character-rig/build_characters.py [--from 1] [--to 50] [--blender PATH] [--texture-size 512]
+                                                          [--walk-mocap FILE.json | --walk-src FILE.glb | --formula-walk]
+
+Sumber klip Walk dan Stroll (hanya satu yang dipakai):
+  bawaan / --walk-mocap: rekaman manusia CMU Mocap (assets/animation/cmu/walk-set.json), retarget mode natural.
+  --walk-src: animasi kartun Quaternius (retarget, lihat retarget_walk.py).
+  --formula-walk: jalan dari rumus (cara lama).
 
 Untuk tiap nomor N:
   assets/person/personN/person.glb  ->  person_rigged.glb  ->  frontend/public/models/personN.glb
@@ -20,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 RIG_SCRIPT = ROOT / "assets" / "blender" / "character-rig" / "rig_character.py"
+DEFAULT_WALK_SET = ROOT / "assets" / "animation" / "cmu" / "walk-set.json"
 
 
 def find_blender(explicit):
@@ -47,6 +54,9 @@ def main():
     ap.add_argument("--to", dest="last", type=int, default=50)
     ap.add_argument("--blender")
     ap.add_argument("--texture-size", type=int, default=512)
+    ap.add_argument("--walk-src", help="file .glb/.gltf berklip Walk untuk di-retarget ke semua karakter")
+    ap.add_argument("--walk-mocap", help="walk-set.json berisi siklus jalan dari rekaman CMU (bawaan bila tidak ada pilihan lain)")
+    ap.add_argument("--formula-walk", action="store_true", help="pakai jalan dari rumus, bukan mocap")
     args = ap.parse_args()
     blender = find_blender(args.blender)
     npx = "npx.cmd" if platform.system() == "Windows" else "npx"
@@ -60,7 +70,14 @@ def main():
             failed.append(n)
             continue
         try:
-            run([blender, "-b", "--factory-startup", "-noaudio", "--python", str(RIG_SCRIPT), "--", str(src), str(rigged)],
+            if args.walk_src:
+                extra = ["--walk-src", str(Path(args.walk_src).resolve())]
+            elif args.formula_walk:
+                extra = []
+            else:
+                mocap = Path(args.walk_mocap).resolve() if args.walk_mocap else DEFAULT_WALK_SET
+                extra = ["--walk-mocap", str(mocap)]
+            run([blender, "-b", "--factory-startup", "-noaudio", "--python", str(RIG_SCRIPT), "--", str(src), str(rigged), *extra],
                 stdout=subprocess.DEVNULL, cwd=ROOT)
             run([npx, "--yes", "gltf-transform", "optimize", str(rigged), str(out_dir / f"person{n}.glb"),
                  "--texture-compress", "webp", "--texture-size", str(args.texture_size), "--compress", "meshopt"],

@@ -6,7 +6,7 @@ Letakkan file di folder ini. Jika file tidak ada, aplikasi memakai bentuk cadang
 | File | Fungsi |
 |---|---|
 | `character.glb` | Satu model karakter, dipakai ulang untuk ke-50 orang (belum ada) |
-| `person1.glb` sampai `person50.glb` | 50 karakter berbeda, **berangka dengan klip Walk, Stroll, TurnStep, Idle, IdleShift, LookAround, Talk, Talk2, Listen, Think**, tekstur 512 px, ~0,6 MB per file (total ~29 MB). Dibuat `assets/blender/character-rig/` (`build_characters.py`), jangan diedit manual. Persona `p1`..`p50` memakai `personN` lewat `characterUrlFor` di `models.ts` |
+| `person1.glb` sampai `person50.glb` | 50 karakter berbeda, **berangka dengan klip Walk, Stroll, TurnStep, Idle, IdleShift, LookAround, Talk, Talk2, Listen, Think** (Walk dan Stroll adalah rekaman manusia CMU Mocap yang di-retarget, lihat `assets/animation/cmu/README.md`), tekstur 512 px, ~0,6 MB per file (total ~29 MB). Dibuat `assets/blender/character-rig/` (`build_characters.py`), jangan diedit manual. Persona `p1`..`p50` memakai `personN` lewat `characterUrlFor` di `models.ts` |
 | `map.glb` | Map desa di pulau melayang (alun-alun berbatu, 5 zona, rumah berangka kayu, kincir, sungai, pohon) |
 | `map.json` | Koordinat map: batas area jalan, titik tengah + radius 5 zona, alun-alun, dan daftar rintangan (rumah, pagar, sungai, pohon) |
 

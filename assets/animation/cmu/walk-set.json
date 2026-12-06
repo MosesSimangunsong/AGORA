@@ -1,0 +1,91 @@
+{
+ "note": "Siklus langkah terpilih dari CMU Mocap (BVH konversi cgspeed). Dibuat dari hasil analyze_cmu_walk.py. t0 dan length dalam frame BVH (120 fps; frame 0 = T-pose tambahan).",
+ "walk": [
+  {
+   "name": "07_08",
+   "file": "07_08.bvh",
+   "t0": 166,
+   "length": 154,
+   "fps": 120.0,
+   "duration_s": 1.283,
+   "speed_mps": 1.36,
+   "arm_swing_deg": 53.2,
+   "loop_err_mean_deg": 3.0,
+   "heading_change_deg": 0.19
+  },
+  {
+   "name": "07_07",
+   "file": "07_07.bvh",
+   "t0": 54,
+   "length": 140,
+   "fps": 120.0,
+   "duration_s": 1.167,
+   "speed_mps": 1.29,
+   "arm_swing_deg": 43.9,
+   "loop_err_mean_deg": 3.2,
+   "heading_change_deg": 0.1
+  },
+  {
+   "name": "07_06",
+   "file": "07_06.bvh",
+   "t0": 171,
+   "length": 139,
+   "fps": 120.0,
+   "duration_s": 1.158,
+   "speed_mps": 1.23,
+   "arm_swing_deg": 46.7,
+   "loop_err_mean_deg": 2.8,
+   "heading_change_deg": 0.09
+  },
+  {
+   "name": "07_01",
+   "file": "07_01.bvh",
+   "t0": 88,
+   "length": 130,
+   "fps": 120.0,
+   "duration_s": 1.083,
+   "speed_mps": 1.38,
+   "arm_swing_deg": 41.1,
+   "loop_err_mean_deg": 3.7,
+   "heading_change_deg": 0.06
+  },
+  {
+   "name": "07_02",
+   "file": "07_02.bvh",
+   "t0": 144,
+   "length": 131,
+   "fps": 120.0,
+   "duration_s": 1.092,
+   "speed_mps": 1.32,
+   "arm_swing_deg": 38.4,
+   "loop_err_mean_deg": 6.7,
+   "heading_change_deg": 0.38
+  }
+ ],
+ "stroll": [
+  {
+   "name": "08_04",
+   "file": "08_04.bvh",
+   "t0": 246,
+   "length": 158,
+   "fps": 120.0,
+   "duration_s": 1.317,
+   "speed_mps": 1.04,
+   "arm_swing_deg": 53.4,
+   "loop_err_mean_deg": 1.9,
+   "heading_change_deg": 0.01
+  },
+  {
+   "name": "07_03",
+   "file": "07_03.bvh",
+   "t0": 189,
+   "length": 144,
+   "fps": 120.0,
+   "duration_s": 1.2,
+   "speed_mps": 1.04,
+   "arm_swing_deg": 33.8,
+   "loop_err_mean_deg": 2.7,
+   "heading_change_deg": 0.02
+  }
+ ]
+}
