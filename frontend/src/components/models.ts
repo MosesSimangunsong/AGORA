@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 export const MODEL_URLS = {
   character: '/models/character.glb',
   map: '/models/map.glb',
+  // Kebun sayur berpagar di barat laut map, sudah di koordinat map (assets/blender/farm-diorama, mode garden).
+  garden: '/models/garden.glb',
 }
 
 // 50 karakter berbeda: /models/person1.glb sampai person50.glb (dibuat assets/blender/character-rig/).

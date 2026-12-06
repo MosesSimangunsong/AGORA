@@ -29,44 +29,29 @@ for zid, cloth in (("north", "cloth_n"), ("east", "cloth_e"), ("south", "cloth_s
 
 # ---- pagar ----
 def fence(g, pts, closed=False, hh=0.0):
+    """g=None: hanya rintangan (geometrinya dibuat di tempat lain, mis. kebun dari farm-diorama)."""
     segs = list(zip(pts, pts[1:] + ([pts[0]] if closed else [])))
     for (x0, z0), (x1, z1) in segs:
         L = math.hypot(x1 - x0, z1 - z0)
-        n = max(1, round(L / 1.9))
-        for i in range(n + 1):
-            t = i / n
-            x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
-            g.box("plank", (x, -z, 0.52), (0.14, 0.14, 1.04))
-        for hz in (0.5, 0.85):
-            g.beam("plank", (x0, -z0, hz), (x1, -z1, hz), 0.07, 0.1)
+        if g is not None:
+            n = max(1, round(L / 1.9))
+            for i in range(n + 1):
+                t = i / n
+                x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+                g.box("plank", (x, -z, 0.52), (0.14, 0.14, 1.04))
+            for hz in (0.5, 0.85):
+                g.beam("plank", (x0, -z0, hz), (x1, -z1, hz), 0.07, 0.1)
         nx, nz = -(z1 - z0) / L, (x1 - x0) / L
         OBST.append({"type": "poly", "pts": [[round(x0 + nx * 0.3, 2), round(z0 + nz * 0.3, 2)], [round(x1 + nx * 0.3, 2), round(z1 + nz * 0.3, 2)],
                                               [round(x1 - nx * 0.3, 2), round(z1 - nz * 0.3, 2)], [round(x0 - nx * 0.3, 2), round(z0 - nz * 0.3, 2)]]})
 
 
-# kebun sayur (barat laut) dengan pagar dan pintu di sisi timur
+# kebun sayur (barat laut), pintu di sisi timur. Geometrinya (pagar, 12 bedeng, sayur) dibuat
+# assets/blender/farm-diorama/build_farm.py mode "garden" -> frontend/public/models/garden.glb.
+# Di sini hanya rintangan pagar; bentuknya sengaja sama dengan pagar lama supaya acakan scatter.py
+# (pohon, semak) di bagian peta lain tidak bergeser. Rintangan bedeng ditambahkan setelah scatter.
 GX0, GX1, GZ0, GZ1 = -36.0, -25.0, -9.0, 5.0
-fence(gv, [(GX1, -1.2), (GX1, GZ0), (GX0, GZ0), (GX0, GZ1), (GX1, GZ1), (GX1, 2.0)])
-rng_g = random.Random(11)
-for i, x in enumerate((-34.0, -31.8, -29.6, -27.4)):
-    gv.box("soil", (x, -(GZ0 + GZ1) / 2, 0.16), (1.1, GZ1 - GZ0 - 1.6, 0.32))
-    z = GZ0 + 1.2
-    while z < GZ1 - 1.0:
-        kind = ["cabbage", "cabbage2", "cabbage", "carrot"][(i + int(z)) % 4]
-        if kind == "carrot":
-            for k in (-0.25, 0.0, 0.25):
-                gv.cyl("leaf", (x + k, -(z), 0.3), 0.06, 0.0, 0.45, seg=5, cap_top=False)
-        else:
-            gv.sphere(kind, (x, -z, 0.42), 0.3, seg=7, rings=4, sz=0.22)
-        z += 0.95
-# orang-orangan sawah
-gv.push(T(-30.8, -(-1.0), 0.0))
-gv.cyl("timber", (0, 0, 0), 0.06, 0.05, 2.2, seg=5)
-gv.box("timber", (0, 0, 1.7), (1.5, 0.08, 0.08))
-gv.box("cloth_n", (0, 0, 1.35), (0.5, 0.3, 0.8))
-gv.sphere("hay", (0, 0, 2.05), 0.22, seg=7, rings=4)
-gv.cyl("timber", (0, 0, 2.2), 0.4, 0.2, 0.28, seg=8)
-gv.pop()
+fence(None, [(GX1, -1.2), (GX1, GZ0), (GX0, GZ0), (GX0, GZ1), (GX1, GZ1), (GX1, 2.0)])
 
 # kandang kecil di dekat gudang timur
 fence(gv, [(28.0, 15.5), (28.0, 21.0), (37.0, 21.0), (37.0, 15.8)])
