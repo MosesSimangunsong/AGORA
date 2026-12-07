@@ -13,12 +13,13 @@ export interface Interaction {
   stand: [number, number] | null // tempat berdiri saat bercakap
   duration: number // detik gestur bicara/dengar setelah tiba
   text?: string // kalimat yang diucapkan (hanya untuk role 'speak')
+  emotion?: string // engine agen: ditampilkan di gelembung
 }
 
 // Catatan perilaku per orang yang ditampilkan di panel profil. Semuanya berasal dari event engine.
 export interface HistoryEntry {
   round: number
-  kind: 'ucap' | 'sikap'
+  kind: 'ucap' | 'sikap' | 'aksi'
   text: string
 }
 
@@ -49,11 +50,16 @@ interface SimulationState {
   maxRounds: number
   announcement: Announcement | null
   report: EngineReport | null
+  llm: string | null // engine agen: 'gemini', 'openai', atau 'mock'
+  issues: number // keputusan LLM yang gagal atau ditolak engine
+  setStatus: (status: string) => void
+  note: (agentId: string, text: string) => void
+  addIssue: () => void
   speed: number // kecepatan tontonan (1, 2, 5, 10); tetap dipakai saat simulasi baru dimulai
   setSpeed: (speed: number) => void
   loadRun: (run: EngineRun) => void
   setStance: (agentId: string, stance: Stance, score: number) => void
-  showLine: (agentId: string, text: string) => void
+  showLine: (agentId: string, text: string, emotion?: string) => void
   select: (agentId: string | null) => void
   setFollowing: (following: boolean) => void
   setInteractions: (patch: Record<string, Interaction>) => void
@@ -85,6 +91,8 @@ const initial = {
   maxRounds: 5,
   announcement: null as Announcement | null,
   report: null as EngineReport | null,
+  llm: null as string | null,
+  issues: 0,
 }
 
 const HISTORY_LIMIT = 30
@@ -117,6 +125,7 @@ export const useSimulation = create<SimulationState>((set) => ({
     set({
       scenario: run.profile.main_question,
       seed: run.seed,
+      llm: run.llm ?? null,
       status: '',
       personas: toPersonas(run.agents),
       stances: Object.fromEntries(run.agents.map((a) => [a.agent_id, STANCE_FROM_ENGINE[a.stance_label] ?? 'netral'])),
@@ -129,10 +138,11 @@ export const useSimulation = create<SimulationState>((set) => ({
       thinkTick: { ...s.thinkTick, [agentId]: (s.thinkTick[agentId] ?? 0) + 1 },
       history: addHistory(s.history, agentId, { round: s.round, kind: 'sikap', text: `Sikap berubah menjadi ${stance} (skor ${score.toFixed(2)})` }),
     })),
-  showLine: (agentId, text) =>
+  showLine: (agentId, text, emotion) =>
     set((s) => ({
-      lastLine: { ...s.lastLine, [agentId]: { speakerId: agentId, text, at: Date.now() } },
-      history: addHistory(s.history, agentId, { round: s.round, kind: 'ucap', text }),
+      lastLine: { ...s.lastLine, [agentId]: { speakerId: agentId, text, emotion, at: Date.now() } },
+      // Gelembung emosi saja (tanpa ucapan) sudah tercatat sebagai 'aksi' oleh sutradara.
+      history: text ? addHistory(s.history, agentId, { round: s.round, kind: 'ucap', text }) : s.history,
     })),
   select: (selectedId) => set((s) => ({ selectedId, following: selectedId === s.selectedId ? s.following : false })),
   setFollowing: (following) => set({ following }),
@@ -145,6 +155,9 @@ export const useSimulation = create<SimulationState>((set) => ({
       return { interaction: next }
     }),
   setRound: (round) => set({ round }),
+  setStatus: (status) => set({ status }),
+  note: (agentId, text) => set((s) => ({ history: addHistory(s.history, agentId, { round: s.round, kind: 'aksi', text }) })),
+  addIssue: () => set((s) => ({ issues: s.issues + 1 })),
   setAnnouncement: (announcement) => set({ announcement }),
   finish: (report) => set({ report, phase: 'report' }),
   setError: (error) => set({ error }),

@@ -1,7 +1,7 @@
 """Penulis dialog berbasis Gemini untuk hook `write_dialogue` milik engine.
 
 Engine tetap deterministik: penulis hanya mengganti teks kalimat, tidak memengaruhi skor atau
-jadwal. Setiap run dibatasi `MAX_CALLS_PER_RUN` panggilan dan semua run dibatasi `GEMINI_RPM` per menit. Setelah batas habis, atau bila Gemini
+jadwal. Setiap run dibatasi `MAX_CALLS_PER_RUN` panggilan dan semua run dibatasi `LLM_RPM` per menit. Setelah batas habis, atau bila Gemini
 gagal berulang kali, penulis mengembalikan None sehingga engine memakai kalimat cadangan.
 """
 
@@ -32,7 +32,7 @@ _recent_calls: deque[float] = deque()
 def _rate_slot_free(now: float) -> bool:
     while _recent_calls and now - _recent_calls[0] >= 60:
         _recent_calls.popleft()
-    return len(_recent_calls) < config.GEMINI_RPM
+    return len(_recent_calls) < config.LLM_RPM
 
 SYSTEM_PROMPT = (
     "Kamu menulis satu kalimat dialog untuk simulasi masyarakat. "
@@ -64,7 +64,7 @@ class GeminiWriter:
     def _get_client(self) -> OpenAI:
         if self._client is None:
             self._client = OpenAI(
-                api_key=config.GEMINI_API_KEY, base_url=config.LLM_BASE_URL,
+                api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL,
                 timeout=REQUEST_TIMEOUT_SECONDS, max_retries=0,
             )
         return self._client
@@ -86,7 +86,7 @@ class GeminiWriter:
         self.calls += 1
         try:
             response = self._get_client().chat.completions.create(
-                model=config.GEMINI_MODEL,
+                model=config.LLM_MODEL,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": _prompt(context)},
@@ -108,7 +108,7 @@ class GeminiWriter:
 
 def make_writer(profile: dict, seed: int) -> GeminiWriter | None:
     """Penulis untuk satu run, atau None bila key belum diisi (run memakai kalimat cadangan)."""
-    if not config.GEMINI_API_KEY:
+    if not config.LLM_API_KEY:
         return None
     digest = hashlib.sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest()[:16]
     return GeminiWriter(f"{digest}|{seed}")

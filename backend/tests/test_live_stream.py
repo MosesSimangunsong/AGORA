@@ -19,7 +19,7 @@ def parse(chunks):
     return messages
 
 
-@mock.patch("app.config.GEMINI_API_KEY", "")  # tes harus offline, jangan memanggil Gemini
+@mock.patch("app.config.LLM_API_KEY", "")  # tes harus offline, jangan memanggil Gemini
 class LiveStreamEndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
