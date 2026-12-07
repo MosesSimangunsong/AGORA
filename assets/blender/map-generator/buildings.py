@@ -2,6 +2,7 @@
 RotY90 = Matrix.Rotation(math.pi / 2, 4, "Y")
 OBST = []  # rintangan untuk agent, sumbu Three.js
 HOUSES = []  # (cx, cz, lebar, dalam, yaw) rumah yang sudah dibangun
+SHELL_OBST = []  # (indeks di OBST, cx, cz, lebar, dalam) rintangan rumah "shell" (lihat house)
 
 
 def RotX(a):
@@ -116,10 +117,19 @@ def chimney(g, x, y, z0, z1):
 
 
 def house(g, cx, cz, tx, tz, W, D, floors=2, roof="roof_red", plaster="plaster", shut="shutter_blue",
-          seed=0, h0=0.0, chim=-1, dormers=True, door_front=True):
+          seed=0, h0=0.0, chim=-1, dormers=True, door_front=True, shell=False):
+    """shell=True: rumah ini diganti model dari assets/blender/houses (dimuat frontend dari houses.json).
+    Geometrinya tidak dibuat, tetapi rintangan dan catatan HOUSES tetap sama persis dengan rumah lama,
+    sehingga navigasi agen dan sebaran pohon/semak/tong di scatter.py tidak bergeser."""
     rng = random.Random(seed)
     fx, fy = tx - cx, -(tz - cz)
     a = math.atan2(fx, -fy)
+    if shell:
+        Wt, Dt = (W + 0.3, D + 0.5) if floors == 2 else (W, D)
+        SHELL_OBST.append((len(OBST), cx, cz, Wt, Dt))
+        obst_poly(cx, cz, Wt + 1.0, Dt + 1.2, a)
+        HOUSES.append((cx, cz, Wt, Dt, a))
+        return a
     g.push(T(cx, -cz, h0) @ Rz(a))
     base, fh = 0.55, 2.6
     g.box("stone", (0, 0, base / 2), (W + 0.3, D + 0.3, base))

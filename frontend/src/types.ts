@@ -114,8 +114,3 @@ export interface OpinionChange {
   label_before: string
   label_after: string
 }
-
-export interface DemoProfile {
-  id: string
-  main_question: string
-}

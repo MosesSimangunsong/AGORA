@@ -19,7 +19,7 @@ OUT = os.environ.get("AGORA_EXPORT_DIR") or os.path.join(REPO, "frontend", "publ
 os.makedirs(WORK, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 
-ns = {"WORKDIR": WORK, "EXPORT_OUT": os.path.join(OUT, "map.glb")}
+ns = {"WORKDIR": WORK, "EXPORT_OUT": os.path.join(OUT, "map.glb"), "MAPGEN_DIR": HERE}
 ORDER = ["core.py", "library_import.py", "island.py", "buildings.py", "village.py", "library_prep.py", "scatter.py", "export_map.py"]
 for name in ORDER:
     path = os.path.join(HERE, name)
