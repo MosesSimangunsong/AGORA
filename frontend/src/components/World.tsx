@@ -73,7 +73,7 @@ function SpeedControl() {
 }
 
 function Hud() {
-  const { scenario, round, maxRounds, status, error, stances, seed, announcement } = useSimulation()
+  const { scenario, round, maxRounds, status, error, stances, seed, announcement, llm, issues } = useSimulation()
   const counts = useMemo(() => {
     const c = { setuju: 0, netral: 0, menolak: 0 }
     for (const s of Object.values(stances)) c[s]++
@@ -85,6 +85,9 @@ function Hud() {
     <div className="hud">
       <div className="scenario">{scenario}</div>
       <div>{round > 0 ? `Ronde ${round} dari ${maxRounds}` : status}</div>
+      {round > 0 && status && <div className="note">{status}</div>}
+      {llm === 'mock' && <div className="error">Mode tiruan: keputusan agen bukan dari AI sungguhan</div>}
+      {issues > 0 && <div className="error">{issues} keputusan AI gagal atau ditolak</div>}
       {total > 0 && (
         <>
           <div className="dist-bar" role="img" aria-label={DISTRIBUTION.map((d) => `${d.label} ${counts[d.key]}`).join(', ')}>

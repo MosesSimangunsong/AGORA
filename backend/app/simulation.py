@@ -36,7 +36,7 @@ LINE_DELAY_SECONDS = 1.5
 
 async def generate_lines(scenario: str) -> list[dict]:
     """Minta LLM membuat dialog singkat. Jika gagal, pakai dialog dummy."""
-    if not config.GEMINI_API_KEY:
+    if not config.LLM_API_KEY:
         return DUMMY_LINES
 
     roster = "\n".join(
@@ -50,9 +50,9 @@ async def generate_lines(scenario: str) -> list[dict]:
         f"Persona:\n{roster}"
     )
     try:
-        client = AsyncOpenAI(api_key=config.GEMINI_API_KEY, base_url=config.LLM_BASE_URL)
+        client = AsyncOpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL)
         response = await client.chat.completions.create(
-            model=config.GEMINI_MODEL,
+            model=config.LLM_MODEL,
             messages=[
                 {"role": "system", "content": instructions},
                 {"role": "user", "content": f"Skenario: {scenario}"},

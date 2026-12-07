@@ -946,15 +946,60 @@ def main():
         ("Listen", plant_feet(ik, make_listen(poser, lm, 4 * FPS), shift_amp=0.012, shift_cycles=1.0, shift_phase=1.5)),
         ("Think", plant_feet(ik, make_think(poser, lm, 4 * FPS), shift_amp=0.008, shift_cycles=1.0)),
     ]
+    walk_speed, walk_cycle = float(g_walk["v"]), float(g_walk["T"])
+    stroll_speed, stroll_cycle = float(g_stroll["v"]), float(g_stroll["T"])
+    walk_src = arg_value("--walk-src")
+    walk_mocap = arg_value("--walk-mocap")
+    if walk_mocap:
+        # Jalan dari rekaman manusia (CMU mocap, BVH), mode natural: gerak disalin apa adanya, foot locking + IK tetap.
+        # Tiap karakter memakai siklus berbeda dari walk-set.json (berdasarkan nomor karakter) agar kerumunan tidak seragam.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from retarget_walk import retarget
+
+        ws = json.load(open(walk_mocap, encoding="utf8"))
+        base = os.path.dirname(os.path.abspath(walk_mocap))
+
+        def pick(items, k):
+            e = items[k % len(items)]
+            return dict(path=os.path.join(base, e["file"]), t0=e["t0"], length=e["length"]), e["name"]
+
+        wm, wname = pick(ws["walk"], seed)
+        sm, sname = pick(ws["stroll"], seed // 2)
+        walk_frames, info = retarget(None, None, arm, poser, lm, arm_raise, ik, FPS, mocap=wm, contact_tol=0.015)
+        print("RETARGET Walk", wname, info)
+        stroll_frames, sinfo = retarget(None, None, arm, poser, lm, arm_raise, ik, FPS, mocap=sm, contact_tol=0.015)
+        print("RETARGET Stroll", sname, sinfo)
+        clips = [c for c in clips if c[0] not in ("Walk", "Stroll")] + [("Walk", walk_frames), ("Stroll", stroll_frames)]
+        walk_speed, walk_cycle = float(info["speed"]), float(info["duration"])
+        stroll_speed, stroll_cycle = float(sinfo["speed"]), float(sinfo["duration"])
+        arm["agora_walk_clip"], arm["agora_stroll_clip"] = wname, sname
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="POSE")
+    elif walk_src:
+        # Jalan dari animasi Quaternius (retarget), bukan rumus. Stroll dibuang: frontend memutar Walk lebih pelan.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from retarget_walk import retarget
+
+        # Walk: langkah sedikit lebih pendek dari sumber kartun. Stroll: langkah lebih pendek, irama lebih lambat, ayun
+        # lengan lebih kecil (orang yang berjalan santai memperpendek langkah, bukan hanya melambat).
+        walk_frames, info = retarget(walk_src, "Walk", arm, poser, lm, arm_raise, ik, FPS, stride=0.85, stretch=0.93)
+        print("RETARGET Walk", info)
+        stroll_frames, sinfo = retarget(walk_src, "Walk", arm, poser, lm, arm_raise, ik, FPS, stride=0.7, arm_gain=0.65, stretch=1.12)
+        print("RETARGET Stroll", sinfo)
+        clips = [c for c in clips if c[0] not in ("Walk", "Stroll")] + [("Walk", walk_frames), ("Stroll", stroll_frames)]
+        walk_speed, walk_cycle = float(info["speed"]), float(info["duration"])  # duration sudah memuat stretch
+        stroll_speed, stroll_cycle = float(sinfo["speed"]), float(sinfo["duration"])
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="POSE")
     for name, frames in clips:
         bake_clip(arm, poser, name, frames)
     poser.apply({})
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    arm["agora_walk_speed"] = float(g_walk["v"])
-    arm["agora_walk_cycle"] = float(g_walk["T"])
-    arm["agora_stroll_speed"] = float(g_stroll["v"])
-    arm["agora_stroll_cycle"] = float(g_stroll["T"])
+    arm["agora_walk_speed"] = walk_speed
+    arm["agora_walk_cycle"] = walk_cycle
+    arm["agora_stroll_speed"] = stroll_speed
+    arm["agora_stroll_cycle"] = stroll_cycle
     arm["agora_height"] = float(lm["H"])
 
     if "--check" in sys.argv:

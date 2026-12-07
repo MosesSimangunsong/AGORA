@@ -97,11 +97,18 @@ def bush(g, x, z, s=1.0, seed=0, flowers=True):
 
 
 # ---- pustaka Poly Haven ----
+def in_garden(x, z, pad=0.3):
+    """Di dalam pagar kebun sayur (GX0..GZ1 dari village.py)?"""
+    return GX0 - pad < x < GX1 + pad and GZ0 - pad < z < GZ1 + pad
+
+
 def lib_place(name, x, z, h=None, s=1.0, rot=None, part=None, zoff=0.0, y=None):
     inf = LIBPARTS[name][part if part is not None else R.randrange(len(LIBPARTS[name]))]
     if h:
         s = h / inf["height"]
     rot = R.uniform(0, 2 * math.pi) if rot is None else rot
+    if in_garden(x, z):
+        return inf  # di dalam kebun (garden.glb); undian acak di atas tetap terpakai agar urutan acak tidak bergeser
     gz = ground_z(x, z) if y is None else y
     base = T(x, -z, gz + zoff) @ Rz(rot) @ Matrix.Diagonal((s, s, s, 1.0)) @ T(-inf["cx"], -inf["cy"], -inf["zmin"])
     for o in inf["parts"]:
@@ -148,7 +155,8 @@ while len(TREES) < n_edge + 14 and tries < 4000:
         continue
     TREES.append((x, z, R.uniform(0.85, 1.25)))
 for i, (x, z, s) in enumerate(TREES):
-    tree(gt, x, z, s, seed=i + 3)
+    if not in_garden(x, z):  # rintangannya tetap dicatat di bawah supaya acakan sesudahnya tidak bergeser
+        tree(gt, x, z, s, seed=i + 3)
     if abs(x) < WALK_HW and abs(z) < WALK_HD:
         add_circle(x, z, 0.5 * s + 0.3)
 
@@ -272,6 +280,10 @@ for (sx, sz) in ((-20.5, -3.0), (24.0, 13.0), (-18.0, 21.0)):
 
 # ---- bangun mesh pohon/semak ----
 gt.build(coll, prefix="veg_", smooth_keys=("canopy_a", "canopy_b", "canopy_c"))
+
+# ---- rintangan blok bedeng kebun (garden.glb). Ditambahkan setelah semua penaburan acak supaya
+# posisi pohon/semak di bagian lain peta tidak berubah. Harus cocok dengan GARDEN di build_farm.py.
+OBST.append({"type": "poly", "pts": [[-35.5, -8.56], [-25.5, -8.56], [-25.5, 4.56], [-35.5, 4.56]]})
 
 # ---- metadata untuk frontend ----
 meta = {

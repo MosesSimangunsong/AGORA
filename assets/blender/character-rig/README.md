@@ -19,6 +19,32 @@ blender -b --factory-startup -noaudio --python assets/blender/character-rig/rig_
 Lalu salin hasilnya ke `frontend/public/models/person1.glb`. Butuh Blender 4.2+ (diuji di 5.3).
 Di Windows jalankan `blender.exe` dengan path lengkap; skrip sama untuk Mac.
 
+## Jalan dari mocap manusia CMU (bawaan)
+
+Klip `Walk` dan `Stroll` diambil dari rekaman manusia sungguhan (CMU Motion Capture Database, BVH) lewat
+`retarget_walk.py` mode natural. Penjelasan lengkap, lisensi, atribusi, dan cara menambah klip ada di
+`assets/animation/cmu/README.md`.
+
+```
+python assets/blender/character-rig/build_characters.py                       # mocap CMU (bawaan)
+python assets/blender/character-rig/build_characters.py --walk-src FILE.glb   # animasi kartun Quaternius (retarget)
+python assets/blender/character-rig/build_characters.py --formula-walk        # jalan dari rumus (cara lama)
+```
+
+Skrip mencetak `RETARGET ...` per klip: kecepatan, luncuran telapak (`slip_mps`), tekuk lutut penumpu, naik-turun pinggul,
+korelasi lengan-kaki (negatif = berlawanan), korelasi dada-pinggul (negatif = counter-rotation), dan `loop_seam_ratio`
+(sekitar 1 = sambungan loop tidak terlihat).
+
+Mode natural tidak memakai koreksi kartun di bawah ini. Koreksi itu hanya berlaku untuk `--walk-src` (Quaternius):
+
+| Masalah pada sumber kartun | Perbaikan |
+|---|---|
+| Telapak yang menapak mundur dengan kecepatan berbentuk sinus, jadi pasti terseret di game | **Foot locking** (juga dipakai mode natural): pergelangan bergerak lurus dengan kecepatan tetap selama menapak, paha dan lutut dihitung ulang dengan IK |
+| Kaki bengkok sepanjang langkah | Tinggi pinggul dari jangkauan kaki penumpu (`STANCE_REACH`), naik-turun diredam (`BOB_GAIN`) |
+| Lengan menggantung jauh dari badan, siku hampir tetap | Hanya sudut ayun diambil; siku, pergelangan, dan lengkung ayunan dibentuk ulang |
+| Pinggul hampir tidak berputar | Pinggul +-5 derajat mengikuti paha, dada 60% dan berlawanan |
+| Langkah mengangkang | Posisi samping telapak dipersempit (`STEP_WIDTH_GAIN`) |
+
 ## Isi hasilnya
 
 | Klip | Panjang | Dipakai untuk |

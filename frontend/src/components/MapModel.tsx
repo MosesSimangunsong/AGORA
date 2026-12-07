@@ -1,10 +1,10 @@
-import { Suspense, useLayoutEffect, useState } from 'react'
+import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import { Mesh } from 'three'
+import { Mesh, type Object3D } from 'three'
 import { MODEL_URLS, useModelAvailable } from './models'
 import { useNav } from '../lib/navigation'
-import { buildGroundMask, type GroundMask } from '../lib/groundMask'
+import { buildGroundMask } from '../lib/groundMask'
 import { mapTime, patchMapMaterial } from '../lib/mapShading'
 import { GrassField } from './GrassField'
 import { CloudSea } from './CloudSea'
@@ -19,10 +19,27 @@ function FlatGround() {
   )
 }
 
+// Kebun sayur (garden.glb) sudah berada di koordinat map; cukup ditambahkan apa adanya.
+function GardenGlb({ onReady }: { onReady: (scene: Object3D) => void }) {
+  const { scene } = useGLTF(MODEL_URLS.garden)
+  useLayoutEffect(() => {
+    scene.traverse((obj) => {
+      const mesh = obj as Mesh
+      if (!mesh.isMesh) return
+      mesh.receiveShadow = true
+      mesh.castShadow = true
+    })
+    scene.updateMatrixWorld(true)
+    onReady(scene)
+  }, [scene, onReady])
+  return <primitive object={scene} />
+}
+
 function MapGlb() {
   const { scene } = useGLTF(MODEL_URLS.map)
   const nav = useNav()
-  const [mask, setMask] = useState<GroundMask | null>(null)
+  const hasGarden = useModelAvailable(MODEL_URLS.garden)
+  const [garden, setGarden] = useState<Object3D | null>(null)
 
   useLayoutEffect(() => {
     scene.updateMatrixWorld(true)
@@ -33,8 +50,13 @@ function MapGlb() {
       mesh.castShadow = true // rumah, pohon, dan kios melempar bayangan ke tanah
       for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) patchMapMaterial(material)
     })
-    setMask(buildGroundMask(scene))
   }, [scene])
+
+  // Mask rumput dihitung ulang setelah kebun dimuat, supaya rumput tidak menembus bedeng.
+  const mask = useMemo(() => {
+    scene.updateMatrixWorld(true)
+    return buildGroundMask(scene, garden)
+  }, [scene, garden])
 
   useFrame((state) => {
     mapTime.value = state.clock.elapsedTime
@@ -43,6 +65,11 @@ function MapGlb() {
   return (
     <>
       <primitive object={scene} />
+      {hasGarden && (
+        <Suspense fallback={null}>
+          <GardenGlb onReady={setGarden} />
+        </Suspense>
+      )}
       {mask && nav && <GrassField mask={mask} nav={nav} />}
     </>
   )

@@ -8,6 +8,7 @@ dist/
 # Python
 .venv/
 __pycache__/
+backend/data/
 *.pyc
 
 # Blender backup
@@ -23,7 +24,10 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
-tests/.results/
+frontend/tests/.results/
 
 # Hasil antara pembangun karakter (dibuat ulang oleh build_characters.py); versi akhir ada di frontend/public/models
 assets/person/*/person_rigged.glb
+
+# log dan tangkapan layar dari MCP Playwright
+.playwright-mcp/

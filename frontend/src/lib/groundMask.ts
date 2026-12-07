@@ -50,7 +50,8 @@ function rasterize(mesh: Mesh, mask: GroundMask, onCell: (index: number, y: numb
   }
 }
 
-export function buildGroundMask(scene: Object3D): GroundMask | null {
+/** `extra`: model lain di atas map (mis. kebun); mesh bernama `Beds` di dalamnya ikut dikosongkan dari rumput. */
+export function buildGroundMask(scene: Object3D, extra?: Object3D | null): GroundMask | null {
   let ground: Mesh | null = null
   const excluders: Mesh[] = []
   scene.traverse((obj) => {
@@ -59,6 +60,10 @@ export function buildGroundMask(scene: Object3D): GroundMask | null {
     const name = mesh.name.toLowerCase()
     if (name.startsWith('ground')) ground = mesh
     else if (EXCLUDE.test(name)) excluders.push(mesh)
+  })
+  extra?.traverse((obj) => {
+    const mesh = obj as Mesh
+    if (mesh.isMesh && mesh.name.toLowerCase().startsWith('beds')) excluders.push(mesh)
   })
   if (!ground) return null
   const box = new Box3().setFromObject(ground)

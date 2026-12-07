@@ -12,6 +12,7 @@ export interface Persona {
 export interface ChatLine {
   speakerId: string
   text: string
+  emotion?: string // engine agen: emosi yang dinyatakan agen saat bertindak
   at: number
 }
 
@@ -49,6 +50,7 @@ export interface EngineEvent {
 
 export interface EngineRun {
   mode: string
+  llm?: string // engine agen: 'gemini', 'openai', atau 'mock' (jawaban tiruan)
   seed: number
   profile: { main_question: string; announcement?: string }
   agents: EngineAgent[]
@@ -66,7 +68,51 @@ export interface EngineReport {
   initial_distribution: Distribution
   final_distribution: Distribution
   final_percentages: Distribution
-  turning_points: { dialogue?: string; round: number }[]
+  turning_points: {
+    dialogue?: string
+    round: number
+    speaker_id: string
+    agent_id: string
+    stance_before: number
+    stance_after: number
+    addressed_id?: string // engine agen: orang yang diajak bicara
+    channel?: 'direct' | 'overheard'
+  }[]
+  final_variance?: number // engine agen
+  llm_error_count?: number
+  narrative?: string // penjelasan LLM dari angka engine
+  narrative_error?: string
+  average_by_round?: number[] // engine agen: rata-rata opini (-1..1) ronde 0..N
+  opinion_changes?: OpinionChange[]
+  group_switches?: number
+  action_counts?: Record<'speak' | 'replies' | 'approach' | 'leave' | 'idle' | 'rejected' | 'errors', number>
+  history_id?: number // id run di SQLite (/api/agents/runs/{id})
+  audit?: RunAudit
+  narrative_unsupported_numbers?: string[] // angka di penjelasan AI yang tidak ada di data engine
+}
+
+/** Pemeriksaan kewajaran run engine agen, dihitung dari event log. */
+export interface RunAudit {
+  decisions: number
+  reach: number // bagian agen yang pernah menerima pesan (0..1)
+  direct_listeners: number
+  first_option_rate: number | null // seberapa sering AI memilih orang teratas di daftar
+  first_option_expected: number | null // nilai wajar bila memilih acak
+  top_pair_share: number
+  idle_rate: number
+  invalid_rate: number
+  stance_mismatch_rate: number // ucapan berbeda dengan sikap internal (bukan kesalahan)
+  warnings: string[]
+}
+
+export interface OpinionChange {
+  agent_id: string
+  name: string
+  role: string
+  before: number
+  after: number
+  label_before: string
+  label_after: string
 }
 
 export interface DemoProfile {

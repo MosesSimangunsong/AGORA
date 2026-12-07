@@ -1,0 +1,5 @@
+label: after-mocap
+query: (none)
+fps_overview_50: 15.6
+closeup_agent: p16
+errors: []

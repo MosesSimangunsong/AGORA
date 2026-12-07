@@ -42,7 +42,7 @@ adalah satu-satunya sumber kebenaran suasana. Cahaya tidak diekspor ke `.glb`.
 | `core.py` | Material PBR, pembuat geometri (UV dalam meter), bentuk pulau, tebing, alun-alun, jalan setapak |
 | `island.py` | Menyusun pulau, tebing, alun-alun berbatu, lima zona, jalan setapak |
 | `buildings.py` | Rumah berangka kayu, kincir angin, sumur, kios, lentera, spanduk zona |
-| `village.py` | Penataan: rumah, kebun sayur, pagar, sungai, jembatan batu, air terjun |
+| `village.py` | Penataan: rumah, pagar, sungai, jembatan batu, air terjun. Kebun sayur hanya rintangannya; geometrinya ada di `frontend/public/models/garden.glb` (lihat `assets/blender/farm-diorama/`) |
 | `library_import.py`, `library_prep.py` | Impor model Poly Haven lalu pangkas segitiganya |
 | `scatter.py` | Pohon procedural, semak, bunga, batu, tong, peti, bangku; juga menulis `map.json` |
 | `export_map.py` | Perkecil tekstur dan ekspor `.glb` (tekstur WebP) |
