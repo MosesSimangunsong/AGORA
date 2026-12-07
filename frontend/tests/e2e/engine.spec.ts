@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-// Alur sungguhan: pilih skenario -> engine Python mengalirkan event lewat SSE -> 50 agen berjalan,
+// Alur sungguhan: prompt -> engine agen (AI) mengalirkan event lewat SSE -> 50 agen berjalan,
 // bercakap (Talk/Listen), dan berubah sikap hanya dari event engine.
-// Memerlukan backend dengan engine (npm run dev dari folder root).
+// Memerlukan backend (npm run dev dari folder root). Dengan Gemini gratis satu run sekitar 4 menit;
+// isi LLM_MOCK=1 di .env backend agar tes cepat dan tidak memakai kuota.
 test('engine menggerakkan 50 agen: berjalan, bercakap, dan sikap berubah dari event', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'cukup satu ukuran layar')
-  test.setTimeout(150_000)
+  test.setTimeout(420_000)
 
   await page.goto('/')
-  await expect(page.getByRole('combobox', { name: 'Skenario' })).toBeVisible()
-  await page.getByRole('button', { name: 'Jalankan' }).click()
+  await page.getByRole('button', { name: 'Buat skenario' }).click()
   await page.locator('canvas').first().waitFor()
 
   // Zoom kamera agar karakter terlihat pada tangkapan layar.
@@ -26,7 +26,7 @@ test('engine menggerakkan 50 agen: berjalan, bercakap, dan sikap berubah dari ev
   let bubbles = 0
   let thinkers = 0
   let sample = { stances: {} as Record<string, string> }
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 360; i++) {
     await page.waitForTimeout(1000)
     const s = await page.evaluate(() => {
       const a = window.__agora!

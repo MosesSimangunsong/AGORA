@@ -25,7 +25,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .report .scenario { font-weight: 600; }
 .report .note { color: #a7adb8; font-size: 14px; }
 
-.chat-form select { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 8px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 15px; }
 .note { color: #a7adb8; font-size: 12px; margin-top: 6px; }
 .hud .dist-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 4px; background: #2c313a; }
 .hud .dist-bar span { transition: width 0.6s ease; }

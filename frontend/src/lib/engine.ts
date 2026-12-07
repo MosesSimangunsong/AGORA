@@ -1,18 +1,12 @@
 import { Director } from './director'
 import { useSimulation } from '../store'
-import type { DemoProfile, EngineEvent, EngineReport, EngineRun } from '../types'
+import type { EngineEvent, EngineReport, EngineRun } from '../types'
 
 // Menyambung ke stream SSE engine (/api/demo/stream): satu event `run` (profil + 50 agen),
 // lalu satu `sim` per event, lalu `done` (laporan). Sambung ulang otomatis oleh EventSource memakai
 // Last-Event-ID, dan sutradara melewati event yang sudah pernah diterima (sequence_no).
 
 let current: { source: EventSource; director: Director } | null = null
-
-export async function fetchProfiles(): Promise<DemoProfile[]> {
-  const res = await fetch('/api/demo/profiles')
-  if (!res.ok) throw new Error(`Gagal memuat profil (${res.status})`)
-  return (await res.json()) as DemoProfile[]
-}
 
 export function stopEngine() {
   current?.source.close()
