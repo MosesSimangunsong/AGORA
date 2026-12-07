@@ -2,13 +2,76 @@
 gv = Geo()
 CENTER = (0.0, 0.0)
 
+# Rumah yang sudah diganti model baru (assets/blender/houses, dimuat frontend dari houses.json) dibuat sebagai
+# "shell": hanya rintangan + catatan HOUSES, tanpa geometri. Daftar dibaca dari houses.json supaya map dan
+# frontend selalu sepakat rumah mana yang diganti.
+_MAPGEN = globals().get("MAPGEN_DIR") or os.environ.get("AGORA_MAPGEN_DIR")
+_HOUSES_JSON = os.path.join(_MAPGEN, "..", "..", "..", "frontend", "src", "components", "houses", "houses.json") if _MAPGEN else None
+NEW_HOUSES = []
+if _HOUSES_JSON and os.path.exists(_HOUSES_JSON):
+    with open(_HOUSES_JSON, encoding="utf-8") as _fh:
+        NEW_HOUSES = json.load(_fh)["houses"]
+# Slot lama -> rumah baru. Rumah baru bisa dipindah dari slot lamanya ("replaces" di houses.json), mis. karena slot
+# lama terlalu dekat sungai. Selama penaburan acak rintangan tetap di slot lama (supaya sebaran lain tidak bergeser);
+# scatter.py memindahkannya ke posisi baru sesudahnya.
+SLOT_TO_NEW = {}
+for _h in NEW_HOUSES:
+    _old = tuple(float(v) for v in (_h.get("replaces") or (_h["position"][0], _h["position"][2])))
+    SLOT_TO_NEW[_old] = (_h["position"][0], _h["position"][2], _h["rotationY"])
+REPLACED = set(SLOT_TO_NEW)
+print("rumah diganti model baru:", sorted(REPLACED) or "tidak ada")
+for _old, _new in sorted(SLOT_TO_NEW.items()):
+    if _old != _new[:2]:
+        print(f"  slot {_old} dipindah ke {_new[:2]}")
+
+
+def slot(cx, cz):
+    return (float(cx), float(cz)) in REPLACED
+
+
+def new_slot(cx, cz):
+    """(cx, cz, yaw) rumah baru untuk slot lama (cx, cz), atau None."""
+    return SLOT_TO_NEW.get((float(cx), float(cz)))
+
+
+def _house_local(h, x, z):
+    cx, _, cz = h["position"]
+    c, s = math.cos(h["rotationY"]), math.sin(h["rotationY"])
+    dx, dy = x - cx, -(z - cz)  # sumbu Blender
+    return c * dx + s * dy, -s * dx + c * dy  # putar balik sebesar rotationY
+
+
+def new_house_gap(x, z):
+    """Jarak datar (m) dari (x, z) Three.js ke tepi terluar rumah baru terdekat (semua volume, termasuk atap)."""
+    best = 1e9
+    for h in NEW_HOUSES:
+        lx, ly = _house_local(h, x, z)
+        for v in h["volumes"]:
+            dx = max(v[1] - lx, 0.0, lx - v[2])
+            dy = max(v[3] - ly, 0.0, ly - v[4])
+            best = min(best, math.hypot(dx, dy))
+    return best
+
+
+def under_new_house(x, z, margin=0.5):
+    """Apakah titik (x, z) Three.js ada di bawah rumah baru (badan, tangga/paving, teras) ditambah margin?
+    Dipakai scatter.py untuk tidak menaruh rumput/tanaman di dalam rumah baru. Rumah lama berupa kotak padat
+    sehingga tanaman yang tersebar di dalam rintangannya tidak pernah terlihat."""
+    for h in NEW_HOUSES:
+        lx, ly = _house_local(h, x, z)
+        for v in h["volumes"]:
+            if v[0] in ("badan", "tangga+paving", "teras", "perabot"):
+                if v[1] - margin < lx < v[2] + margin and v[3] - margin < ly < v[4] + margin:
+                    return True
+    return False
+
 # ---- rumah ----
-house(gv, -27, -19, 0, 0, 11, 8, floors=2, roof="roof_red", shut="shutter_blue", seed=1, chim=-1)
-house(gv, -4, -27, 0, 0, 8, 6.5, floors=1, roof="roof_thatch", shut="shutter_green", seed=2, chim=1)
-house(gv, 19, -22, 0, 0, 11, 8, floors=2, roof="roof_slate", shut="shutter_red", seed=3, chim=1)
-house(gv, -27, 18, 0, 0, 9.5, 7, floors=1, roof="roof_thatch", shut="shutter_blue", seed=4, chim=-1)
-house(gv, 34, 12, 0, 0, 8, 6, floors=1, roof="roof_thatch", plaster="plank", shut="shutter_green", seed=5, chim=1)
-house(gv, -14, 25.5, 0, 0, 7.5, 5.5, floors=1, roof="roof_red", shut="shutter_red", seed=6, chim=1)
+house(gv, -27, -19, 0, 0, 11, 8, floors=2, roof="roof_red", shut="shutter_blue", seed=1, chim=-1, shell=slot(-27, -19))
+house(gv, -4, -27, 0, 0, 8, 6.5, floors=1, roof="roof_thatch", shut="shutter_green", seed=2, chim=1, shell=slot(-4, -27))
+house(gv, 19, -22, 0, 0, 11, 8, floors=2, roof="roof_slate", shut="shutter_red", seed=3, chim=1, shell=slot(19, -22))
+house(gv, -27, 18, 0, 0, 9.5, 7, floors=1, roof="roof_thatch", shut="shutter_blue", seed=4, chim=-1, shell=slot(-27, 18))
+house(gv, 34, 12, 0, 0, 8, 6, floors=1, roof="roof_thatch", plaster="plank", shut="shutter_green", seed=5, chim=1, shell=slot(34, 12))
+house(gv, -14, 25.5, 0, 0, 7.5, 5.5, floors=1, roof="roof_red", shut="shutter_red", seed=6, chim=1, shell=slot(-14, 25.5))
 
 # ---- kincir angin di bukit ----
 windmill(gv, HILL[0], HILL[1], height(HILL[0], HILL[1]), HILL[0] + 10, HILL[1] + 10)  # menghadap arah kamera

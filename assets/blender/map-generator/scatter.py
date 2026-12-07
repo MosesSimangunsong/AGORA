@@ -102,13 +102,15 @@ def in_garden(x, z, pad=0.3):
     return GX0 - pad < x < GX1 + pad and GZ0 - pad < z < GZ1 + pad
 
 
-def lib_place(name, x, z, h=None, s=1.0, rot=None, part=None, zoff=0.0, y=None):
+def lib_place(name, x, z, h=None, s=1.0, rot=None, part=None, zoff=0.0, y=None, plant=False):
     inf = LIBPARTS[name][part if part is not None else R.randrange(len(LIBPARTS[name]))]
     if h:
         s = h / inf["height"]
     rot = R.uniform(0, 2 * math.pi) if rot is None else rot
-    if in_garden(x, z):
-        return inf  # di dalam kebun (garden.glb); undian acak di atas tetap terpakai agar urutan acak tidak bergeser
+    if in_garden(x, z) or (plant and under_new_house(x, z)):
+        # di dalam kebun (garden.glb), atau tanaman di bawah rumah baru (houses.json);
+        # undian acak di atas tetap terpakai agar urutan acak tidak bergeser
+        return inf
     gz = ground_z(x, z) if y is None else y
     base = T(x, -z, gz + zoff) @ Rz(rot) @ Matrix.Diagonal((s, s, s, 1.0)) @ T(-inf["cx"], -inf["cy"], -inf["zmin"])
     for o in inf["parts"]:
@@ -154,10 +156,35 @@ while len(TREES) < n_edge + 14 and tries < 4000:
     if any(math.hypot(x - a, z - b) < 7.5 for a, b, _ in TREES):
         continue
     TREES.append((x, z, R.uniform(0.85, 1.25)))
+
+
+def tree_spot(x, z, s):
+    """Posisi gambar pohon tepi (tanpa rintangan) yang tajuknya menyentuh rumah baru (houses.json): tempat bebas
+    terdekat, dicari berurutan tanpa angka acak. TREES tidak diubah, jadi sebaran tanaman sesudahnya tetap sama.
+    Tajuk menjangkau sekitar 3.6 x skala dari batang (lihat tree())."""
+    need = 3.6 * s + 0.4
+    if new_house_gap(x, z) >= need:
+        return x, z
+    for ring in range(1, 17):
+        r = ring * 0.5
+        for k in range(32):
+            a = k * math.tau / 32
+            nx, nz = x + r * math.cos(a), z + r * math.sin(a)
+            if (new_house_gap(nx, nz) >= need and inside(nx, nz, 3.0) and free(nx, nz, pad=1.2)
+                    and not (abs(nx) < WALK_HW and abs(nz) < WALK_HD)
+                    and all(math.hypot(nx - a2, nz - b2) >= 4.5 for a2, b2, _ in TREES if (a2, b2) != (x, z))):
+                print(f"pohon tepi ({x:.1f}, {z:.1f}) digeser {r:.1f} m ke ({nx:.1f}, {nz:.1f}) agar tidak menyentuh rumah baru")
+                return nx, nz
+    print(f"pohon tepi ({x:.1f}, {z:.1f}) tidak digambar: tajuknya menyentuh rumah baru dan tidak ada tempat bebas di dekatnya")
+    return None
+
+
 for i, (x, z, s) in enumerate(TREES):
-    if not in_garden(x, z):  # rintangannya tetap dicatat di bawah supaya acakan sesudahnya tidak bergeser
-        tree(gt, x, z, s, seed=i + 3)
-    if abs(x) < WALK_HW and abs(z) < WALK_HD:
+    walk = abs(x) < WALK_HW and abs(z) < WALK_HD
+    spot = (x, z) if walk else tree_spot(x, z, s)  # pohon berintangan tidak pernah digeser
+    if spot and not in_garden(*spot):  # rintangannya tetap dicatat di bawah supaya acakan sesudahnya tidak bergeser
+        tree(gt, spot[0], spot[1], s, seed=i + 3)
+    if walk:
         add_circle(x, z, 0.5 * s + 0.3)
 
 # ---- C. semak di sekeliling rumah ----
@@ -166,13 +193,29 @@ for hi, (cx, cz, W, D, a) in enumerate(HOUSES):
     for lx in (-W / 2 - 0.9, -W / 4, W / 4, W / 2 + 0.9):
         spots.append((lx, D / 2 + 1.0))
     spots += [(-W / 2 - 1.0, -D / 4), (W / 2 + 1.0, -D / 4), (-W / 2 - 1.0, D / 4), (W / 2 + 1.0, D / 4)]
+    def bush_ok(x, z):
+        return (inside(x, z, 2.0) and abs(z - stream_z(x)) > 3.6
+                and not any(_dist_seg(x, z, p[i], p[i + 1]) < w / 2 + 0.2 for p, w in PATH_POLY for i in range(len(p) - 1)))
+
+    def to_world(lx, ly, frame=None):
+        ox, oz, oa = frame or (cx, cz, a)
+        return ox + lx * math.cos(oa) - ly * math.sin(oa), oz - (lx * math.sin(oa) + ly * math.cos(oa))
+
     for k, (lx, ly) in enumerate(spots):
-        wx = lx * math.cos(a) - ly * math.sin(a)
-        wy = lx * math.sin(a) + ly * math.cos(a)
-        x, z = cx + wx, cz - wy
-        if inside(x, z, 2.0) and not any(_dist_seg(x, z, p[i], p[i + 1]) < w / 2 + 0.2 for p, w in PATH_POLY for i in range(len(p) - 1)):
-            if abs(z - stream_z(x)) > 3.6:
-                bush(gt, x, z, s=R.uniform(0.8, 1.2), seed=hi * 10 + k)
+        x, z = to_world(lx, ly)
+        if bush_ok(x, z):  # syarat dan undian acak tetap di posisi lama supaya urutan acak tidak bergeser
+            bs = R.uniform(0.8, 1.2)
+            if slot(cx, cz):
+                # rumah baru (houses.json) berdinding tegak penuh: semak digeser 0.6 m keluar agar tidak menempel,
+                # dan mengikuti posisi rumah baru jika rumah itu dipindah dari slot lamanya
+                if abs(ly) > D / 2:
+                    ly += 0.6 * math.copysign(1, ly)
+                else:
+                    lx += 0.6 * math.copysign(1, lx)
+                x, z = to_world(lx, ly, new_slot(cx, cz))
+                if not bush_ok(x, z):
+                    continue
+            bush(gt, x, z, s=bs, seed=hi * 10 + k)
 
 # ---- D. tanaman pustaka ----
 def scatter(name, count, h_rng, near_trees=0.0, tries_max=3000, ground=True, part=None, pad=0.0):
@@ -188,7 +231,7 @@ def scatter(name, count, h_rng, near_trees=0.0, tries_max=3000, ground=True, par
             x, z = R.uniform(-46, 46), R.uniform(-36, 36)
         if not free(x, z, pad=pad, ground_only=ground):
             continue
-        lib_place(name, x, z, h=R.uniform(*h_rng), part=part)
+        lib_place(name, x, z, h=R.uniform(*h_rng), part=part, plant=True)
         placed += 1
 
 
@@ -276,7 +319,7 @@ for ang in (-84, 108, 185):
     add_circle(bx, bz, 0.9)
 for (sx, sz) in ((-20.5, -3.0), (24.0, 13.0), (-18.0, 21.0)):
     if free(sx, sz, pad=0.5):
-        lib_place("tree_stump_01", sx, sz, h=0.5)
+        lib_place("tree_stump_01", sx, sz, h=0.5, plant=True)  # tidak digambar di bawah rumah baru
 
 # ---- bangun mesh pohon/semak ----
 gt.build(coll, prefix="veg_", smooth_keys=("canopy_a", "canopy_b", "canopy_c"))
@@ -284,6 +327,15 @@ gt.build(coll, prefix="veg_", smooth_keys=("canopy_a", "canopy_b", "canopy_c"))
 # ---- rintangan blok bedeng kebun (garden.glb). Ditambahkan setelah semua penaburan acak supaya
 # posisi pohon/semak di bagian lain peta tidak berubah. Harus cocok dengan GARDEN di build_farm.py.
 OBST.append({"type": "poly", "pts": [[-35.5, -8.56], [-25.5, -8.56], [-25.5, 4.56], [-35.5, 4.56]]})
+
+# ---- rintangan rumah baru yang dipindah dari slot lamanya (houses.json "replaces"). Diganti di indeks yang sama
+# setelah semua penaburan acak, jadi sebaran lain tidak bergeser dan urutan rintangan di map.json tetap.
+for idx, cx, cz, Wt, Dt in SHELL_OBST:
+    ncx, ncz, na = new_slot(cx, cz)
+    if (ncx, ncz) != (float(cx), float(cz)):
+        obst_poly(ncx, ncz, Wt + 1.0, Dt + 1.2, na)
+        OBST[idx] = OBST.pop()
+        print(f"rintangan rumah slot ({cx}, {cz}) dipindah ke ({ncx}, {ncz})")
 
 # ---- metadata untuk frontend ----
 meta = {

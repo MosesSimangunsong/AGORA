@@ -50,8 +50,11 @@ function rasterize(mesh: Mesh, mask: GroundMask, onCell: (index: number, y: numb
   }
 }
 
-/** `extra`: model lain di atas map (mis. kebun); mesh bernama `Beds` di dalamnya ikut dikosongkan dari rumput. */
-export function buildGroundMask(scene: Object3D, extra?: Object3D | null): GroundMask | null {
+// Model tambahan di atas map: bedeng kebun (garden.glb) dan alas rumah (houses/*.glb) tidak ditumbuhi rumput.
+const EXTRA_EXCLUDE = /^(beds|foundation)/
+
+/** `extra`: model lain di atas map (kebun, rumah); mesh `Beds*` dan `Foundation*` di dalamnya dikosongkan dari rumput. */
+export function buildGroundMask(scene: Object3D, extra: (Object3D | null)[] = []): GroundMask | null {
   let ground: Mesh | null = null
   const excluders: Mesh[] = []
   scene.traverse((obj) => {
@@ -61,10 +64,15 @@ export function buildGroundMask(scene: Object3D, extra?: Object3D | null): Groun
     if (name.startsWith('ground')) ground = mesh
     else if (EXCLUDE.test(name)) excluders.push(mesh)
   })
-  extra?.traverse((obj) => {
-    const mesh = obj as Mesh
-    if (mesh.isMesh && mesh.name.toLowerCase().startsWith('beds')) excluders.push(mesh)
-  })
+  // Mesh dengan banyak material dipecah GLTFLoader jadi grup bernama node + mesh anak, jadi nama induk ikut dicek.
+  for (const model of extra) {
+    model?.traverse((obj) => {
+      const mesh = obj as Mesh
+      if (!mesh.isMesh) return
+      const names = [mesh.name, mesh.parent?.name ?? ''].map((n) => n.toLowerCase())
+      if (names.some((n) => EXTRA_EXCLUDE.test(n))) excluders.push(mesh)
+    })
+  }
   if (!ground) return null
   const box = new Box3().setFromObject(ground)
   const x0 = box.min.x - 1

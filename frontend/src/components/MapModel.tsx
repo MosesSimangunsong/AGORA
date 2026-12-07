@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Mesh, type Object3D } from 'three'
@@ -8,6 +8,7 @@ import { buildGroundMask } from '../lib/groundMask'
 import { mapTime, patchMapMaterial } from '../lib/mapShading'
 import { GrassField } from './GrassField'
 import { CloudSea } from './CloudSea'
+import { Houses } from './houses/Houses'
 
 // Cadangan jika map.glb belum ada: bidang hijau datar.
 function FlatGround() {
@@ -40,6 +41,8 @@ function MapGlb() {
   const nav = useNav()
   const hasGarden = useModelAvailable(MODEL_URLS.garden)
   const [garden, setGarden] = useState<Object3D | null>(null)
+  const [houses, setHouses] = useState<Record<string, Object3D>>({})
+  const onHouse = useCallback((id: string, house: Object3D) => setHouses((prev) => ({ ...prev, [id]: house })), [])
 
   useLayoutEffect(() => {
     scene.updateMatrixWorld(true)
@@ -52,11 +55,11 @@ function MapGlb() {
     })
   }, [scene])
 
-  // Mask rumput dihitung ulang setelah kebun dimuat, supaya rumput tidak menembus bedeng.
+  // Mask rumput dihitung ulang setiap kebun atau rumah selesai dimuat, supaya rumput tidak menembus bedeng dan lantai rumah.
   const mask = useMemo(() => {
     scene.updateMatrixWorld(true)
-    return buildGroundMask(scene, garden)
-  }, [scene, garden])
+    return buildGroundMask(scene, [garden, ...Object.values(houses)])
+  }, [scene, garden, houses])
 
   useFrame((state) => {
     mapTime.value = state.clock.elapsedTime
@@ -70,6 +73,7 @@ function MapGlb() {
           <GardenGlb onReady={setGarden} />
         </Suspense>
       )}
+      <Houses onReady={onHouse} />
       {mask && nav && <GrassField mask={mask} nav={nav} />}
     </>
   )
