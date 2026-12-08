@@ -1,0 +1,85 @@
+{
+  "files": {
+    "raw/glass-partition.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/office-column.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/atrium-tree.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/atrium-tribune.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/boardroom-table.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/video-wall.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/reception-desk.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/logo-wall.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/workstation-pod.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/huddle-whiteboard.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pantry-island.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pantry-counter.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/bar-stool.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/cafe-set.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/lounge-sofa.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/meeting-chair.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/wayfinding-totem.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/floor-planter.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/coffee-table.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/printer-station.glb": {
+      "status": "present",
+      "required": false
+    }
+  },
+  "extra": []
+}

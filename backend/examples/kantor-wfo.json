@@ -1,0 +1,42 @@
+{
+  "main_question": "Apakah kewajiban kerja dari kantor lima hari seminggu sebaiknya diterapkan?",
+  "announcement": "Mulai bulan depan, semua karyawan wajib bekerja dari kantor lima hari seminggu.",
+  "interests": [
+    {"id": "collab", "label": "Kolaborasi dan mentoring"},
+    {"id": "commute", "label": "Waktu dan biaya perjalanan"},
+    {"id": "wellbeing", "label": "Keseimbangan kerja dan hidup"},
+    {"id": "productivity", "label": "Produktivitas kerja"}
+  ],
+  "roles": [
+    {"role_id": "employee", "label": "Karyawan", "count": 24, "appearance": "casual", "speech_style": "informal", "impact": -0.5,
+     "interest_weights": {"collab": 0.4, "commute": 0.9, "wellbeing": 0.8, "productivity": 0.6}},
+    {"role_id": "manager", "label": "Manajer tim", "count": 8, "appearance": "formal", "speech_style": "formal", "impact": 0.4,
+     "interest_weights": {"collab": 0.9, "commute": 0.4, "wellbeing": 0.4, "productivity": 0.8}},
+    {"role_id": "hr", "label": "Tim HR", "count": 4, "appearance": "formal", "speech_style": "formal", "impact": 0.2,
+     "interest_weights": {"collab": 0.7, "commute": 0.5, "wellbeing": 0.8, "productivity": 0.5}},
+    {"role_id": "it", "label": "Tim IT", "count": 5, "appearance": "casual", "speech_style": "informal", "impact": -0.3,
+     "interest_weights": {"collab": 0.4, "commute": 0.7, "wellbeing": 0.6, "productivity": 0.9}},
+    {"role_id": "support", "label": "Staf umum dan resepsionis", "count": 5, "appearance": "uniform", "speech_style": "informal", "impact": 0.1,
+     "interest_weights": {"collab": 0.5, "commute": 0.8, "wellbeing": 0.6, "productivity": 0.4}},
+    {"role_id": "intern", "label": "Karyawan magang", "count": 4, "appearance": "student", "speech_style": "informal", "impact": 0.3,
+     "interest_weights": {"collab": 0.9, "commute": 0.6, "wellbeing": 0.5, "productivity": 0.5}}
+  ],
+  "arguments": [
+    {"argument_id": "arg_collab", "summary": "Diskusi tatap muka membuat koordinasi tim lebih cepat dan karyawan baru lebih mudah belajar.",
+     "direction": 1, "strength": 0.65, "interests": ["collab"], "initial_holders": ["manager", "intern"], "release_round": 1},
+    {"argument_id": "arg_commute", "summary": "Perjalanan pulang-pergi setiap hari menyita waktu dan ongkos, terutama bagi yang tinggal jauh.",
+     "direction": -1, "strength": 0.7, "interests": ["commute", "wellbeing"], "initial_holders": ["employee", "it"], "release_round": 1},
+    {"argument_id": "arg_focus", "summary": "Kantor terbuka sering bising sehingga pekerjaan yang butuh fokus justru lebih lambat.",
+     "direction": -1, "strength": 0.55, "interests": ["productivity"], "initial_holders": ["it", "employee"], "release_round": 2},
+    {"argument_id": "arg_culture", "summary": "Bertemu langsung menjaga budaya kerja dan rasa saling percaya antar tim.",
+     "direction": 1, "strength": 0.5, "interests": ["collab", "wellbeing"], "initial_holders": ["hr", "manager"], "release_round": 2},
+    {"argument_id": "arg_allowance", "summary": "Tunjangan transport dan jam masuk fleksibel bisa mengurangi beban perjalanan tanpa membatalkan kebijakan.",
+     "direction": 1, "strength": 0.55, "interests": ["commute", "wellbeing"], "initial_holders": ["hr", "support"], "release_round": 3},
+    {"argument_id": "arg_space", "summary": "Ruang rapat dan meja kerja belum cukup bila semua karyawan datang di hari yang sama.",
+     "direction": -1, "strength": 0.5, "interests": ["productivity", "collab"], "initial_holders": ["support", "employee"], "release_round": 3}
+  ],
+  "assumptions": [
+    "Kebijakan berlaku untuk semua divisi di kantor pusat. Cuti dan dinas luar tetap mengikuti aturan lama.",
+    "Jumlah peran, dampak, dan kekuatan argumen adalah asumsi profil demo."
+  ]
+}

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { MAP_THEME } from '../lib/mapTheme'
 
 // Lokasi file model 3D (folder frontend/public/models). Panduan membuatnya ada di
 // frontend/public/models/README.md.
 export const MODEL_URLS = {
   character: '/models/character.glb',
-  map: '/models/map.glb',
+  // Map aktif sesuai ?map=<tema> (lib/mapTheme.ts); bawaan /models/map.glb.
+  map: MAP_THEME.glb,
   // Kebun sayur berpagar di barat laut map, sudah di koordinat map (assets/blender/farm-diorama, mode garden).
   garden: '/models/garden.glb',
 }

@@ -1,9 +1,10 @@
-import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Mesh, type Object3D } from 'three'
 import { MODEL_URLS, useModelAvailable } from './models'
-import { useNav } from '../lib/navigation'
+import { MAP_THEME } from '../lib/mapTheme'
+import { reportMapError, useNav } from '../lib/navigation'
 import { buildGroundMask } from '../lib/groundMask'
 import { mapTime, patchMapMaterial } from '../lib/mapShading'
 import { GrassField } from './GrassField'
@@ -32,6 +33,21 @@ function GardenGlb({ onReady }: { onReady: (scene: Object3D) => void }) {
     scene.updateMatrixWorld(true)
     onReady(scene)
   }, [scene, onReady])
+  return <primitive object={scene} />
+}
+
+// Map tema selain desa: tampil apa adanya dengan bayangan, tanpa kebun, rumput, dan shader alam.
+function ThemeMapGlb() {
+  const { scene } = useGLTF(MODEL_URLS.map)
+  useLayoutEffect(() => {
+    scene.updateMatrixWorld(true)
+    scene.traverse((obj) => {
+      const mesh = obj as Mesh
+      if (!mesh.isMesh) return
+      mesh.receiveShadow = true
+      mesh.castShadow = mesh.name !== 'Floor' // lantai hanya menerima bayangan
+    })
+  }, [scene])
   return <primitive object={scene} />
 }
 
@@ -78,12 +94,15 @@ function MapGlb() {
 /** Map dari file .glb jika ada, kalau tidak bidang hijau datar. Awan di bawah pulau selalu ada. */
 export function MapModel() {
   const hasMap = useModelAvailable(MODEL_URLS.map)
+  useEffect(() => {
+    if (hasMap === false && !MAP_THEME.village) reportMapError(`Model map "${MAP_THEME.id}" tidak ditemukan (${MODEL_URLS.map}).`)
+  }, [hasMap])
   return (
     <>
       <CloudSea />
       {hasMap ? (
         <Suspense fallback={<FlatGround />}>
-          <MapGlb />
+          {MAP_THEME.village ? <MapGlb /> : <ThemeMapGlb />}
         </Suspense>
       ) : (
         <FlatGround />

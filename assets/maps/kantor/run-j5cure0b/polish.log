@@ -1,0 +1,107 @@
+00:01.797  blend            | Read blend: "E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\scene.blend"
+E:\tmp\agora-work-kantor\assets\maps\kantor\polish.py:108: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+E:\tmp\agora-work-kantor\assets\maps\kantor\polish.py:244: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  charcoal.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+11:27:44 | INFO: Starting glTF 2.0 export
+11:27:44 | INFO: Extracting primitive: atrium-tree_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: atrium-tribune_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: bar-stool_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: boardroom-table_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: cafe-set_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: coffee-table_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: Floor
+11:27:44 | INFO: Primitives created: 5
+11:27:44 | INFO: Extracting primitive: floor-planter_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: glass-partition_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 2
+11:27:44 | INFO: Extracting primitive: huddle-whiteboard_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: logo-wall_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: lounge-sofa_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: meeting-chair_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: office-column_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: pantry-counter_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: pantry-island_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: OfficeMultifunctionPrinterMesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: reception-desk_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.011
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.010
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.001
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.003
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.002
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.005
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.004
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.007
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.006
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.009
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: SignText.008
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: video-wall_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: wayfinding-totem_Mesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Extracting primitive: OfficeBenchDeskPodMesh.001
+11:27:44 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:44 | INFO: Primitives created: 1
+11:27:44 | INFO: Finished glTF 2.0 export in 0.6536815166473389 s
+00:05.031  render           | Saved: 'E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\top.png'
+00:05.578  render           | Saved: 'E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\entry.png'
+00:06.156  render           | Saved: 'E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\reverse.png'
+
+Info: No new files have been packed
+Info: Saved as "scene.blend"
+POLISH OK 68320 4031072
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

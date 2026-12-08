@@ -166,7 +166,8 @@ export function Persona({ persona }: { persona: PersonaType }) {
     const ds = designSpeed.current
 
     if (!b.placed) {
-      const [x, z] = nav.zonePoint(persona.zone)
+      // Slot spawn unik dari map.json (map tema); map lama tanpa slot memakai titik acak di zona.
+      const [x, z] = nav.spawnPoint(persona.id, persona.zone, store.personas)
       g.position.set(x, 0, z)
       b.yaw = Math.atan2(-x, -z) + (unitFor(persona.id, 'arah') - 0.5) * 2 // awalnya menghadap ke tengah map
       b.restUntil = time + 0.3 + unitFor(persona.id, 'mulai') * 3

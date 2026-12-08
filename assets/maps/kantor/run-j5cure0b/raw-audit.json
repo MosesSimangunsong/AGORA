@@ -1,0 +1,1003 @@
+[
+ {
+  "file": "atrium-tree.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 6342,
+  "dimXdepthH": [
+   3.0,
+   3.0,
+   3.8
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "Normal",
+    [
+     2048,
+     2048
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "7de1eaedc433",
+  "target": [
+   3.0,
+   3.0,
+   3.8
+  ],
+  "triBudget": 12000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "atrium-tribune.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 396,
+  "dimXdepthH": [
+   4.0,
+   2.4,
+   1.2
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "a7320619340d",
+  "target": [
+   4.0,
+   2.4,
+   1.2
+  ],
+  "triBudget": 6000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "bar-stool.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 482,
+  "dimXdepthH": [
+   0.45,
+   0.45,
+   0.75
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "48de3f22f0e6",
+  "target": [
+   0.45,
+   0.45,
+   0.75
+  ],
+  "triBudget": 1000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "boardroom-table.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 432,
+  "dimXdepthH": [
+   4.8,
+   1.4,
+   0.75
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "c1f57fd5247b",
+  "target": [
+   4.8,
+   1.4,
+   0.75
+  ],
+  "triBudget": 4000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "cafe-set.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 782,
+  "dimXdepthH": [
+   1.6,
+   1.6,
+   0.8
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "73b59ab6780f",
+  "target": [
+   1.6,
+   1.6,
+   0.8
+  ],
+  "triBudget": 3500,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "coffee-table.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 336,
+  "dimXdepthH": [
+   1.0,
+   0.6,
+   0.4
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "b27c2b0a572e",
+  "target": [
+   1.0,
+   0.6,
+   0.4
+  ],
+  "triBudget": 800,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "floor-planter.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 772,
+  "dimXdepthH": [
+   0.7,
+   0.7,
+   1.4
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "b6dccfc096f7",
+  "target": [
+   0.7,
+   0.7,
+   1.4
+  ],
+  "triBudget": 1500,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "glass-partition.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 84,
+  "dimXdepthH": [
+   2.0,
+   0.12,
+   2.2
+  ],
+  "minZ": 0.0,
+  "mats": 2,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "312f9b818177",
+  "target": [
+   2.0,
+   0.12,
+   2.2
+  ],
+  "triBudget": 600,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "huddle-whiteboard.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 672,
+  "dimXdepthH": [
+   2.0,
+   0.6,
+   1.9
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "8846045bd2a8",
+  "target": [
+   2.0,
+   0.6,
+   1.9
+  ],
+  "triBudget": 1500,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "logo-wall.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 216,
+  "dimXdepthH": [
+   5.0,
+   0.3,
+   2.6
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "Normal",
+    [
+     2048,
+     2048
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "37a7cf218ab4",
+  "target": [
+   5.0,
+   0.3,
+   2.6
+  ],
+  "triBudget": 1500,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "lounge-sofa.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 572,
+  "dimXdepthH": [
+   2.2,
+   0.9,
+   0.85
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "01bf9fe3d8e1",
+  "target": [
+   2.2,
+   0.9,
+   0.85
+  ],
+  "triBudget": 4000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "low_lobby_coffee_table.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 464,
+  "dimXdepthH": [
+   1.0,
+   0.6,
+   0.4
+  ],
+  "minZ": 0.0,
+  "mats": 3,
+  "images": [
+   [
+    "CharcoalFrame_baseColor",
+    [
+     256,
+     256
+    ]
+   ],
+   [
+    "CharcoalFrame_metallicRoughness",
+    [
+     256,
+     256
+    ]
+   ],
+   [
+    "CharcoalFrame_normal",
+    [
+     256,
+     256
+    ]
+   ],
+   [
+    "TeakTop_baseColor",
+    [
+     512,
+     512
+    ]
+   ],
+   [
+    "TeakTop_metallicRoughness",
+    [
+     512,
+     512
+    ]
+   ],
+   [
+    "TeakTop_normal",
+    [
+     512,
+     512
+    ]
+   ],
+   [
+    "TerrazzoShelf_baseColor",
+    [
+     512,
+     512
+    ]
+   ],
+   [
+    "TerrazzoShelf_metallicRoughness",
+    [
+     512,
+     512
+    ]
+   ],
+   [
+    "TerrazzoShelf_normal",
+    [
+     512,
+     512
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "1ceac31ba6f8"
+ },
+ {
+  "file": "meeting-chair.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 712,
+  "dimXdepthH": [
+   0.6,
+   0.6,
+   1.0
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "a496f6a193fa",
+  "target": [
+   0.6,
+   0.6,
+   1.0
+  ],
+  "triBudget": 1800,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "office-column.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 100,
+  "dimXdepthH": [
+   0.6,
+   0.6,
+   3.2
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "e03855ae592c",
+  "target": [
+   0.6,
+   0.6,
+   3.2
+  ],
+  "triBudget": 300,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "pantry-counter.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 1142,
+  "dimXdepthH": [
+   4.0,
+   0.65,
+   2.2
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "Normal",
+    [
+     2048,
+     2048
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "50a09d0d9220",
+  "target": [
+   4.0,
+   0.65,
+   2.2
+  ],
+  "triBudget": 6000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "pantry-island.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 974,
+  "dimXdepthH": [
+   3.2,
+   1.2,
+   1.05
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "Normal",
+    [
+     2048,
+     2048
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "7b3bae0356d3",
+  "target": [
+   3.2,
+   1.2,
+   1.05
+  ],
+  "triBudget": 5000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "printer-station.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 1378,
+  "dimXdepthH": [
+   0.7,
+   0.6,
+   1.1
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "96f25976fd55",
+  "target": [
+   0.7,
+   0.6,
+   1.1
+  ],
+  "triBudget": 1500,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "reception-desk.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 670,
+  "dimXdepthH": [
+   4.2,
+   1.2,
+   1.1
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "Normal",
+    [
+     2048,
+     2048
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "96cc280eee4f",
+  "target": [
+   4.2,
+   1.2,
+   1.1
+  ],
+  "triBudget": 6000,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "video-wall.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 462,
+  "dimXdepthH": [
+   3.2,
+   0.4,
+   2.0
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "0b554fb08647",
+  "target": [
+   3.2,
+   0.4,
+   2.0
+  ],
+  "triBudget": 2500,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "wayfinding-totem.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 176,
+  "dimXdepthH": [
+   0.6,
+   0.4,
+   1.9
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     1024,
+     1024
+    ]
+   ],
+   [
+    "Normal",
+    [
+     1024,
+     1024
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "bd993b5e7cc0",
+  "target": [
+   0.6,
+   0.4,
+   1.9
+  ],
+  "triBudget": 800,
+  "ratioSpread": 1.0
+ },
+ {
+  "file": "workstation-pod.glb",
+  "objs": 1,
+  "meshes": 1,
+  "tris": 3724,
+  "dimXdepthH": [
+   3.2,
+   2.4,
+   1.25
+  ],
+  "minZ": 0.0,
+  "mats": 1,
+  "images": [
+   [
+    "BaseColor",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "MetallicRoughness",
+    [
+     2048,
+     2048
+    ]
+   ],
+   [
+    "Normal",
+    [
+     2048,
+     2048
+    ]
+   ]
+  ],
+  "anim": 0,
+  "arm": 0,
+  "sha": "d383934159b9",
+  "target": [
+   3.2,
+   2.4,
+   1.25
+  ],
+  "triBudget": 7000,
+  "ratioSpread": 1.0
+ }
+]

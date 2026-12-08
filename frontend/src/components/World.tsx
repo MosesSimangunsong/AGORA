@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { Mesh } from 'three'
 import { useSimulation } from '../store'
-import { useNav } from '../lib/navigation'
+import { useMapError, useNav } from '../lib/navigation'
 import { SPEEDS, advanceSimClock } from '../lib/simClock'
 import { Persona } from './Persona'
 import { MapModel } from './MapModel'
@@ -80,6 +80,7 @@ function Hud() {
     return c
   }, [stances])
   const total = Object.keys(stances).length
+  const mapError = useMapError()
 
   return (
     <div className="hud">
@@ -109,6 +110,7 @@ function Hud() {
       {announcement && <div className="announcement">{announcement.text}</div>}
       <div className="note">Simulasi sintetis{seed !== null ? ` · seed ${seed}` : ''}</div>
       {error && <div className="error">{error}</div>}
+      {mapError && <div className="error" role="alert">{mapError}</div>}
     </div>
   )
 }

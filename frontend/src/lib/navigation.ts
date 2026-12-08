@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MAP_THEME } from './mapTheme'
 
 // Navigasi di map: grid dari map.json (rintangan rumah, pagar, sungai, pohon), pencarian jalur A*,
 // lalu jalur diluruskan supaya karakter berjalan wajar, bukan zig-zag mengikuti kotak grid.
@@ -11,6 +12,11 @@ interface MapData {
   zones: Record<string, { center: Point; radius: number }>
   plaza?: { center: Point; radius: number }
   obstacles: Obstacle[]
+  // Opsional, ditulis build.py (map tema). Map desa lama tidak punya, jadi semua jalur punya cadangan.
+  spawns?: { zone: string; position: [number, number, number] }[]
+  waypoints?: { zone: string; points: Point[]; width: number }[]
+  bounds?: Record<string, { min: [number, number, number]; max: [number, number, number] }>
+  clearance?: { spawnSpacing?: number }
 }
 
 const CELL = 0.5 // ukuran sel grid (satuan dunia)
@@ -40,6 +46,12 @@ export class NavGrid {
   readonly obstacles: Obstacle[]
   readonly halfWidth: number
   readonly halfDepth: number
+  readonly waypoints: NonNullable<MapData['waypoints']>
+  readonly bounds: NonNullable<MapData['bounds']>
+  /** Titik spawn bawaan map per zona (kosong untuk map lama). */
+  readonly spawnSlots: Record<string, Point[]>
+  readonly spawnSpacing: number
+  private assignment: { key: string; slots: Map<string, Point> } | null = null
   private readonly x0: number
   private readonly z0: number
   private readonly nx: number
@@ -52,6 +64,11 @@ export class NavGrid {
     this.obstacles = data.obstacles
     this.halfWidth = data.walk.halfWidth
     this.halfDepth = data.walk.halfDepth
+    this.waypoints = data.waypoints ?? []
+    this.bounds = data.bounds ?? {}
+    this.spawnSpacing = data.clearance?.spawnSpacing ?? 1.5
+    this.spawnSlots = {}
+    for (const s of data.spawns ?? []) (this.spawnSlots[s.zone] ??= []).push([s.position[0], s.position[2]])
     this.x0 = -data.walk.halfWidth
     this.z0 = -data.walk.halfDepth
     this.nx = Math.ceil((data.walk.halfWidth * 2) / CELL)
@@ -150,6 +167,76 @@ export class NavGrid {
     const zone = this.zones[zoneId]
     if (!zone) return this.randomFreePoint(rng)
     return this.randomPointNear(zone.center[0], zone.center[1], zone.radius, rng)
+  }
+
+  /**
+   * Membagi titik spawn untuk satu run: tiap agen dapat slot unik di zonanya, ditentukan dari urutan ID
+   * (bukan urutan render), jadi hasilnya sama setiap kali run yang sama dimuat. Daftar agen baru (reset/run
+   * baru) membuang pembagian lama. Jika zona kehabisan slot, dicari titik bebas tambahan di sekitar zona yang
+   * berjarak >= spawnSpacing dari semua slot terpakai dan punya jalan ke pusat zona. Zona agen tidak diubah.
+   */
+  assignSpawns(agents: { id: string; zone: string }[]): Map<string, Point> {
+    const key = agents.map((a) => `${a.id}@${a.zone}`).join('|')
+    if (this.assignment?.key === key) return this.assignment.slots
+    const slots = new Map<string, Point>()
+    const used: Point[] = []
+    const byZone = new Map<string, string[]>()
+    for (const a of agents) {
+      const list = byZone.get(a.zone) ?? []
+      list.push(a.id)
+      byZone.set(a.zone, list)
+    }
+    const naturalOrder = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
+    const overflow: [string, string][] = []
+    for (const zone of [...byZone.keys()].sort()) {
+      const free = [...(this.spawnSlots[zone] ?? [])]
+      for (const id of byZone.get(zone)!.sort(naturalOrder)) {
+        const p = free.shift()
+        if (p) {
+          slots.set(id, p)
+          used.push(p)
+        } else overflow.push([id, zone])
+      }
+    }
+    let shortfall = 0
+    for (const [id, zone] of overflow) {
+      const p = this.extraSlot(zone, used)
+      if (p) {
+        slots.set(id, p)
+        used.push(p)
+      } else shortfall++
+    }
+    if (shortfall > 0) console.warn(`Kapasitas spawn kurang: ${shortfall} agen memakai titik acak zona. Perluas area zona di map.`)
+    this.assignment = { key, slots }
+    return slots
+  }
+
+  private extraSlot(zoneId: string, used: Point[]): Point | null {
+    const zone = this.zones[zoneId]
+    if (!zone) return null
+    const [cx, cz] = zone.center
+    const gap = this.spawnSpacing
+    for (let r = gap; r <= zone.radius + 6; r += gap * 0.5) {
+      const steps = Math.max(8, Math.floor((2 * Math.PI * r) / gap))
+      for (let i = 0; i < steps; i++) {
+        const ang = (i / steps) * Math.PI * 2
+        const p: Point = [cx + Math.cos(ang) * r, cz + Math.sin(ang) * r]
+        if (this.isBlocked(p[0], p[1])) continue
+        if (used.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < gap)) continue
+        if (!this.segmentClear(p[0], p[1], cx, cz) && this.findPath(p[0], p[1], cx, cz).length === 0) continue
+        return p
+      }
+    }
+    return null
+  }
+
+  /** Titik awal agen: slot spawn map bila ada, kalau tidak titik acak di zonanya (map lama). */
+  spawnPoint(agentId: string, zoneId: string, agents: { id: string; zone: string }[]): Point {
+    if (Object.keys(this.spawnSlots).length > 0) {
+      const p = this.assignSpawns(agents).get(agentId)
+      if (p) return p
+    }
+    return this.zonePoint(zoneId)
   }
 
   /**
@@ -294,12 +381,38 @@ export function getNavSync(): NavGrid | null {
 
 function loadNav(): Promise<NavGrid | null> {
   if (!loading) {
-    loading = fetch('/models/map.json')
+    loading = fetch(MAP_THEME.json)
       .then((res) => (res.ok ? (res.json() as Promise<MapData>) : Promise.reject(new Error(String(res.status)))))
       .then((data) => (cached = new NavGrid(data)))
-      .catch(() => null) // tanpa map.json, karakter tetap berdiri di tempat
+      .catch((err) => {
+        // Map bawaan boleh tanpa map.json (karakter berdiri di tempat). Map tema yang gagal dimuat harus terlihat.
+        if (!MAP_THEME.village) reportMapError(`Navigasi map "${MAP_THEME.id}" gagal dimuat (${MAP_THEME.json}: ${err instanceof Error ? err.message : err}).`)
+        return null
+      })
   }
   return loading
+}
+
+let mapError: string | null = null
+const errorListeners = new Set<(msg: string | null) => void>()
+
+/** Laporkan kegagalan memuat map tema (ditampilkan di HUD dan konsol). */
+export function reportMapError(message: string) {
+  if (mapError === message) return
+  mapError = message
+  console.error(message)
+  for (const fn of errorListeners) fn(message)
+}
+
+export function useMapError(): string | null {
+  const [msg, setMsg] = useState(mapError)
+  useEffect(() => {
+    errorListeners.add(setMsg)
+    return () => {
+      errorListeners.delete(setMsg)
+    }
+  }, [])
+  return msg
 }
 
 /** Grid navigasi map (null selagi dimuat atau jika map.json tidak ada). */

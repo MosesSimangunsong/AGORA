@@ -1,0 +1,813 @@
+{
+  "version": 1,
+  "theme": "kantor",
+  "units": "m",
+  "style": "Realistic contemporary Indonesian office interior prop at true real-world scale, matching realistic human characters. Palette: warm white matte laminate #F2EEE6, light teak wood #B98A5A with visible straight grain, grey terrazzo #C9C4BB with small white and charcoal chips, sage green woven fabric #8A9A7B, charcoal powder-coated aluminium #3A3D40, terracotta accent #C2683F used sparingly, deep plant green #3F6B3A. Physically based materials with believable roughness (matte laminate 0.6, oiled wood 0.45, brushed metal 0.35, fabric 0.85), crisp small bevels on hard edges, no cartoon exaggeration, no toy proportions",
+  "design": {
+    "identity": "Lantai kantor terbuka modern Indonesia (gaya kantor Jakarta Selatan): terang, hangat, banyak kayu jati muda, terrazzo abu, kain hijau sage, aksen terakota dan motif kawung halus hanya di dinding logo. Realistis agar satu bahasa visual dengan karakter MPFB; bukan diorama kartun.",
+    "silhouette": "Dari atas terbaca lima pulau: kotak kaca memanjang di utara (ruang rapat), lingkaran pohon besar + tribun kayu di atrium tengah, deret pod meja di timur, pulau dapur memanjang di barat, meja resepsionis + dinding logo di selatan. Semua perabot di bawah 2,6 m kecuali pohon atrium 3,8 m sebagai landmark tunggal.",
+    "palette": {
+      "warmWhite": "#F2EEE6",
+      "teak": "#B98A5A",
+      "terrazzo": "#C9C4BB",
+      "sage": "#8A9A7B",
+      "charcoal": "#3A3D40",
+      "terracotta": "#C2683F",
+      "plantGreen": "#3F6B3A",
+      "frostedGlass": "#DDE7E6 alpha 0.35"
+    },
+    "floor": "Satu lantai prosedural Blender pada y=0: dasar beton poles hangat #D8D2C7; jalur rute selebar 4 m memakai inlay terrazzo #C9C4BB dengan list kuningan tipis; karpet tile sage #8A9A7B di bawah zona timur dan utara; lantai kayu jati di zona barat; batas walk diberi strip charcoal 0,2 m.",
+    "variation": "Variasi terkendali hanya lewat yaw dan pemilihan instans (sofa dipakai di lobi dan lounge, planter dipakai di tiga zona). Tidak ada recolor per instans agar draw call rendah.",
+    "detailHierarchy": [
+      "L1 landmark per zona (terbaca dari ketinggian kamera 52 m)",
+      "L2 perabot fungsi (meja, sofa, pod, pulau dapur)",
+      "L3 detail dekat titik aktivitas (kursi, stool, monitor tergabung di pod)",
+      "L4 signage: totem kosong dari Meshy, teks ditambahkan presisi di Blender"
+    ],
+    "camera": {
+      "default": "Three position [60,52,60] menatap asal: dari tenggara (+X,+Z) dengan elevasi sekitar 37 derajat. Muka depan hero dihadapkan ke +Z atau +X bila fungsi mengizinkan.",
+      "sightlines": [
+        "Dari kamera default: pohon atrium (SE pusat) menjadi titik fokus pertama, lalu mata mengikuti jalur terrazzo ke layar video di utara.",
+        "Bukaan pintu ruang rapat selebar 6 m tepat di sumbu X=0 agar agen di dalam kotak kaca tetap terlihat dari atrium.",
+        "Dinding logo dua sisi supaya dari tenggara tetap terlihat muka berlogo, bukan punggung polos."
+      ]
+    },
+    "routes": "Rute radial selebar 4 m dari pusat ke tiap zona (sumbu X dan Z) dibiarkan kosong total; semua perabot berada di kuadran diagonal atau di belakang disk zona.",
+    "zoneFunctions": {
+      "center": "Atrium Kolaborasi: town hall informal, titik temu semua rute. Landmark pohon dalam pot terrazzo dengan bangku melingkar; tribun kayu tiga anak tangga menghadap pusat.",
+      "north": "Ruang Rapat Kaca: rapat berdiri di disk zona di dalam kotak partisi kaca buram; meja direksi dan layar video di belakang disk.",
+      "south": "Lobi & Resepsionis: titik masuk orang dari selatan; meja resepsionis, dinding logo dua sisi, sofa tunggu di dua sisi.",
+      "east": "Area Kerja Terbuka: enam pod meja empat orang mengapit lingkar huddle; papan tulis mobile sebagai landmark huddle.",
+      "west": "Pantri & Lounge Kopi: pulau dapur terrazzo dengan stool, lemari dapur di belakang, meja kafe dan sofa lounge."
+    }
+  },
+  "walk": {
+    "halfWidth": 32,
+    "halfDepth": 26
+  },
+  "clearance": {
+    "agentRadius": 0.55,
+    "aisle": 4,
+    "gap": 0.25,
+    "spawnSpacing": 1.5
+  },
+  "zones": {
+    "center": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 5.0,
+      "label": "Atrium Kolaborasi"
+    },
+    "north": {
+      "center": [
+        0,
+        -16
+      ],
+      "radius": 4.6,
+      "label": "Ruang Rapat Kaca"
+    },
+    "south": {
+      "center": [
+        0,
+        16
+      ],
+      "radius": 4.6,
+      "label": "Lobi & Resepsionis"
+    },
+    "east": {
+      "center": [
+        20,
+        0
+      ],
+      "radius": 4.6,
+      "label": "Area Kerja Terbuka"
+    },
+    "west": {
+      "center": [
+        -20,
+        0
+      ],
+      "radius": 4.6,
+      "label": "Pantri & Lounge Kopi"
+    }
+  },
+  "budgets": {
+    "triangles": 200000,
+    "texture": 2048,
+    "bytes": 16000000
+  },
+  "assets": [
+    {
+      "id": "glass-partition",
+      "category": "structure",
+      "brief": "office glass partition panel module: one straight freestanding panel 2.0 m long, slim charcoal aluminium frame 40 mm wide on all four sides, single frosted semi-transparent glass sheet with a 0.3 m clear strip at eye height, flat rectangular steel foot plates at both ends so it stands on its own, no door, no handle, perfectly flat ends so modules can line up",
+      "size": [
+        2.0,
+        0.12,
+        2.2
+      ],
+      "triangles": 600,
+      "required": true,
+      "file": "raw/glass-partition.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "north",
+          "x": -4.0,
+          "z": -10.4,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": -6.3,
+          "z": -10.4,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 4.0,
+          "z": -10.4,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 6.3,
+          "z": -10.4,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": -7.7,
+          "z": -11.6,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": -7.7,
+          "z": -13.9,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": -7.7,
+          "z": -16.2,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": -7.7,
+          "z": -18.5,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": -7.7,
+          "z": -20.8,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 7.7,
+          "z": -11.6,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 7.7,
+          "z": -13.9,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 7.7,
+          "z": -16.2,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 7.7,
+          "z": -18.5,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 7.7,
+          "z": -20.8,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "office-column",
+      "category": "structure",
+      "brief": "square structural office column 0.6 m per side, lower 1.2 m clad in vertical light teak slats, upper part smooth warm white plaster, thin charcoal shadow-gap ring between the two finishes, flat top cut cleanly at 3.2 m (ceiling is not modelled)",
+      "size": [
+        0.6,
+        0.6,
+        3.2
+      ],
+      "triangles": 300,
+      "required": true,
+      "file": "raw/office-column.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "east",
+          "x": 12,
+          "z": -10,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 12,
+          "z": 10,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -12,
+          "z": -10,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -12,
+          "z": 10,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "atrium-tree",
+      "category": "hero",
+      "brief": "indoor atrium landmark: a single living fiddle-leaf fig tree about 3.8 m tall with a broad rounded canopy of large glossy dark green leaves and a slender grey trunk, planted in a wide round grey terrazzo planter 3.0 m diameter and 0.45 m high whose rim is a continuous seat ring topped with light teak slats, soil surface covered with dark pebbles, canopy kept compact inside the planter footprint",
+      "size": [
+        3.0,
+        3.0,
+        3.8
+      ],
+      "triangles": 12000,
+      "required": true,
+      "file": "raw/atrium-tree.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "center",
+          "x": 6.8,
+          "z": 6.8,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "atrium-tribune",
+      "category": "hero",
+      "brief": "built-in office town-hall tribune: three broad straight seating steps made of light teak boards over a warm white base, each step 0.4 m high and 0.8 m deep rising toward the back, two sage green fabric seat cushions on the middle step, low teak backrest on the top step, open front facing forward, closed sides, solid block with no hollow underside",
+      "size": [
+        4.0,
+        2.4,
+        1.2
+      ],
+      "triangles": 6000,
+      "required": true,
+      "file": "raw/atrium-tribune.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "center",
+          "x": -6.8,
+          "z": -6.0,
+          "yaw": 45
+        }
+      ]
+    },
+    {
+      "id": "boardroom-table",
+      "category": "hero",
+      "brief": "executive boardroom table: long rounded-rectangle tabletop in light teak veneer 40 mm thick with a slim charcoal edge, two solid charcoal steel panel legs set inward, a flush central cable tray with a brushed metal lid, nothing on top",
+      "size": [
+        4.8,
+        1.4,
+        0.75
+      ],
+      "triangles": 4000,
+      "required": true,
+      "file": "raw/boardroom-table.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "north",
+          "x": 0,
+          "z": -22.6,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "video-wall",
+      "category": "hero",
+      "brief": "meeting room video conference wall unit: low light teak credenza 3.2 m long and 0.4 m deep with handle-less doors, carrying a large thin black 86 inch display on a slim charcoal pedestal mount, small soundbar under the screen and a compact camera bar on top, screen surface plain dark glossy with no image",
+      "size": [
+        3.2,
+        0.4,
+        2.0
+      ],
+      "triangles": 2500,
+      "required": true,
+      "file": "raw/video-wall.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "north",
+          "x": 0,
+          "z": -25.5,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "reception-desk",
+      "category": "hero",
+      "brief": "corporate reception desk: straight counter with a raised front transaction ledge at 1.1 m in grey terrazzo, front face clad in vertical light teak slats with a thin terracotta inlay line, lower working surface behind at 0.75 m in warm white laminate with one slim monitor, finished back side visible to visitors, solid plinth recessed in charcoal",
+      "size": [
+        4.2,
+        1.2,
+        1.1
+      ],
+      "triangles": 6000,
+      "required": true,
+      "file": "raw/reception-desk.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "south",
+          "x": 0,
+          "z": 22.4,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "logo-wall",
+      "category": "sign",
+      "brief": "double-sided freestanding feature wall for a lobby: thick slab 5.0 m wide clad with vertical light teak slats on both faces, a centred blank rectangular warm white plate on each face for a logo to be added later, subtle terracotta kawung batik motif strip along the bottom of both faces, heavy charcoal plinth so it stands on its own, identical finish front and back",
+      "size": [
+        5.0,
+        0.3,
+        2.6
+      ],
+      "triangles": 1500,
+      "required": true,
+      "file": "raw/logo-wall.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "south",
+          "x": 0,
+          "z": 25.3,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "workstation-pod",
+      "category": "furniture",
+      "brief": "four-person open office bench desk pod as one connected unit: two pairs of facing warm white desks on a shared charcoal steel frame, sage green fabric acoustic screen 0.35 m tall along the centre spine, one slim black monitor on an arm per seat, four black mesh task chairs on five-star bases tucked half under the desks and touching the floor, small cable tray, no loose items",
+      "size": [
+        3.2,
+        2.4,
+        1.25
+      ],
+      "triangles": 7000,
+      "required": true,
+      "file": "raw/workstation-pod.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "east",
+          "x": 17.0,
+          "z": -7.5,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 21.8,
+          "z": -7.5,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 17.0,
+          "z": 7.5,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 21.8,
+          "z": 7.5,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 27.6,
+          "z": -3.0,
+          "yaw": 90
+        },
+        {
+          "zone": "east",
+          "x": 27.6,
+          "z": 3.0,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "huddle-whiteboard",
+      "category": "furniture",
+      "brief": "mobile double-sided office whiteboard for stand-up huddles: large white glossy writing surface 2.0 m wide in a slim charcoal aluminium frame, mounted on two splayed charcoal legs with four small locked caster wheels touching the floor, a narrow pen tray at the bottom, plain surface with no writing",
+      "size": [
+        2.0,
+        0.6,
+        1.9
+      ],
+      "triangles": 1500,
+      "required": true,
+      "file": "raw/huddle-whiteboard.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "east",
+          "x": 25.8,
+          "z": 0,
+          "yaw": 270
+        }
+      ]
+    },
+    {
+      "id": "pantry-island",
+      "category": "hero",
+      "brief": "office pantry kitchen island: rectangular block with a thick grey terrazzo countertop; the front face (+Z) is the seating side where the countertop overhangs 0.25 m over a plain sage green matte panel; the back face is the work side with sage green lacquer cabinet doors and slim brass pulls; an integrated small round sink with one chrome tap at the left end and a brushed steel espresso machine at the right end of the countertop; charcoal toe kick",
+      "size": [
+        3.2,
+        1.2,
+        1.05
+      ],
+      "triangles": 5000,
+      "required": true,
+      "file": "raw/pantry-island.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "west",
+          "x": -26.8,
+          "z": 0,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "pantry-counter",
+      "category": "furniture",
+      "brief": "office pantry back wall unit as one block: 4.0 m run of tall cabinets, from left: full-height stainless steel fridge, warm white upper and lower cabinets with a grey terrazzo worktop at 0.9 m, a built-in microwave niche, open teak shelf with a row of plain white mugs, a water dispenser niche on the right, flat back for placing against a wall",
+      "size": [
+        4.0,
+        0.65,
+        2.2
+      ],
+      "triangles": 6000,
+      "required": true,
+      "file": "raw/pantry-counter.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "west",
+          "x": -30.9,
+          "z": 0,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "bar-stool",
+      "category": "detail",
+      "brief": "counter-height bar stool: round teak seat 0.4 m diameter at 0.65 m height with a short low backrest, four slim charcoal steel legs with a footrest ring, all legs touching the floor",
+      "size": [
+        0.45,
+        0.45,
+        0.75
+      ],
+      "triangles": 1000,
+      "required": true,
+      "file": "raw/bar-stool.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "west",
+          "x": -25.7,
+          "z": -1.05,
+          "yaw": 270
+        },
+        {
+          "zone": "west",
+          "x": -25.7,
+          "z": 0,
+          "yaw": 270
+        },
+        {
+          "zone": "west",
+          "x": -25.7,
+          "z": 1.05,
+          "yaw": 270
+        }
+      ]
+    },
+    {
+      "id": "cafe-set",
+      "category": "furniture",
+      "brief": "small round cafe table set as one connected unit: round grey terrazzo tabletop 0.7 m diameter on a single charcoal pedestal base, two light teak cafe chairs with sage green seat pads placed on opposite sides of the table, all legs touching the floor, nothing on the table",
+      "size": [
+        1.6,
+        1.6,
+        0.8
+      ],
+      "triangles": 3500,
+      "required": true,
+      "file": "raw/cafe-set.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "west",
+          "x": -16.8,
+          "z": -7.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -23.2,
+          "z": -7.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -16.8,
+          "z": 7.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -23.2,
+          "z": 7.6,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "lounge-sofa",
+      "category": "furniture",
+      "brief": "three-seat modern lounge sofa: boxy low frame upholstered in sage green woven fabric, three seat cushions and three back cushions, slim light teak plinth base visible 6 cm above the floor, two terracotta throw cushions, fully finished back",
+      "size": [
+        2.2,
+        0.9,
+        0.85
+      ],
+      "triangles": 4000,
+      "required": true,
+      "file": "raw/lounge-sofa.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "south",
+          "x": -7.2,
+          "z": 16,
+          "yaw": 90
+        },
+        {
+          "zone": "south",
+          "x": 7.2,
+          "z": 16,
+          "yaw": 270
+        },
+        {
+          "zone": "west",
+          "x": -20,
+          "z": -7.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -20,
+          "z": 7.6,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "meeting-chair",
+      "category": "detail",
+      "brief": "boardroom chair: mid-back seat with a charcoal fabric shell and a thin sage green seat pad, slim polished aluminium armrests, five-star polished aluminium base with casters touching the floor",
+      "size": [
+        0.6,
+        0.6,
+        1.0
+      ],
+      "triangles": 1800,
+      "required": true,
+      "file": "raw/meeting-chair.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "north",
+          "x": -2,
+          "z": -24.1,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": -1,
+          "z": -24.1,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 0,
+          "z": -24.1,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 1,
+          "z": -24.1,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 2,
+          "z": -24.1,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": -3.0,
+          "z": -22.6,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 3.0,
+          "z": -22.6,
+          "yaw": 270
+        }
+      ]
+    },
+    {
+      "id": "wayfinding-totem",
+      "category": "sign",
+      "brief": "freestanding office wayfinding totem: slim upright rectangular slab with rounded vertical edges, warm white face panel left completely blank for text to be added later, light teak side bands, a thin terracotta stripe near the top, heavy charcoal base plate, identical front and back",
+      "size": [
+        0.6,
+        0.4,
+        1.9
+      ],
+      "triangles": 800,
+      "required": true,
+      "file": "raw/wayfinding-totem.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "center",
+          "x": -3.6,
+          "z": 6.4,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": 3.6,
+          "z": 9.6,
+          "yaw": 180
+        },
+        {
+          "zone": "north",
+          "x": 3.6,
+          "z": -9.0,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 10.5,
+          "z": -3.4,
+          "yaw": 270
+        },
+        {
+          "zone": "west",
+          "x": -10.5,
+          "z": 3.4,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "floor-planter",
+      "category": "detail",
+      "brief": "medium indoor floor planter: cylindrical matte grey terrazzo pot 0.6 m diameter and 0.55 m tall with a thin teak rim, holding a dense snake plant and a few broad leaf plants rising to 1.4 m total, foliage kept inside the pot footprint, dark soil top",
+      "size": [
+        0.7,
+        0.7,
+        1.4
+      ],
+      "triangles": 1500,
+      "required": false,
+      "file": "raw/floor-planter.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "center",
+          "x": 6.4,
+          "z": -6.4,
+          "yaw": 0
+        },
+        {
+          "zone": "center",
+          "x": -6.4,
+          "z": 6.4,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": -6.6,
+          "z": -24.6,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 6.6,
+          "z": -24.6,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": -3.4,
+          "z": 25.2,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": 3.4,
+          "z": 25.2,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "coffee-table",
+      "category": "detail",
+      "brief": "low lobby coffee table: rectangular light teak top with softly rounded corners, a lower shelf in grey terrazzo, four slim charcoal legs touching the floor, nothing on top",
+      "size": [
+        1.0,
+        0.6,
+        0.4
+      ],
+      "triangles": 800,
+      "required": false,
+      "file": "raw/coffee-table.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "south",
+          "x": -6.0,
+          "z": 16,
+          "yaw": 90
+        },
+        {
+          "zone": "south",
+          "x": 6.0,
+          "z": 16,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "printer-station",
+      "category": "detail",
+      "brief": "office multifunction laser printer on its own matching cabinet base as one unit: light grey and charcoal plastic body, flatbed scanner lid on top, small control touch panel, paper drawers in front, cabinet base with small feet touching the floor",
+      "size": [
+        0.7,
+        0.6,
+        1.1
+      ],
+      "triangles": 1500,
+      "required": false,
+      "file": "raw/printer-station.glb",
+      "frontCorrection": 0,
+      "placements": [
+        {
+          "zone": "east",
+          "x": 13.5,
+          "z": 6.0,
+          "yaw": 270
+        }
+      ]
+    }
+  ]
+}

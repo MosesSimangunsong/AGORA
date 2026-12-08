@@ -1,0 +1,1140 @@
+{
+  "status": "STATIC_CHECKS_PASSED_REVIEW_REQUIRED",
+  "placeholders": [],
+  "assets": {
+    "glass-partition": {
+      "meshes": [
+        {
+          "triangles": 84,
+          "textures": [
+            [
+              "BaseColor",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "BaseColor.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        1.0000000223517422,
+        0.9999999783255843
+      ],
+      "instances": 14,
+      "sha256": "4f91370693f1105d1d697b97c0657a36cdee750dadf24b6ab35b6e012144c824"
+    },
+    "office-column": {
+      "meshes": [
+        {
+          "triangles": 100,
+          "textures": [
+            [
+              "BaseColor.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999602635717,
+        0.9999999602635717,
+        0.999999985098839
+      ],
+      "instances": 4,
+      "sha256": "159dbf610dd8e9908a54f9f173ab4557eff2fd275cbbebe26f2c1895669acabb"
+    },
+    "atrium-tree": {
+      "meshes": [
+        {
+          "triangles": 6342,
+          "textures": [
+            [
+              "BaseColor.003",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.002",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.002",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0000000125483464
+      ],
+      "instances": 1,
+      "sha256": "db6b193421eb51d4d3bfcaefcfceffd93229abbfffc7efa6e894483bea78944f"
+    },
+    "atrium-tribune": {
+      "meshes": [
+        {
+          "triangles": 396,
+          "textures": [
+            [
+              "BaseColor.004",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.003",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.003",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        0.9999999602635717,
+        0.9999999602635717
+      ],
+      "instances": 1,
+      "sha256": "b01f1ad91e62d0eec3ef36a0554e30c18852a80ebe5e413485d451ea20989166"
+    },
+    "boardroom-table": {
+      "meshes": [
+        {
+          "triangles": 432,
+          "textures": [
+            [
+              "BaseColor.005",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.004",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.004",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999602635717,
+        1.0000000170298988,
+        1.0
+      ],
+      "instances": 1,
+      "sha256": "eb16469db2a404e5bc15f03e5dd02d7b5ff7c059b5b99ec4f9c10d058f6582fd"
+    },
+    "video-wall": {
+      "meshes": [
+        {
+          "triangles": 462,
+          "textures": [
+            [
+              "BaseColor.006",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.999999985098839,
+        0.999999985098839,
+        1.0
+      ],
+      "instances": 1,
+      "sha256": "6443c1929f46e0ef0271b1f2ee7b1cca7ca6dde8dfdd10bfbc88ae80e8a734ad"
+    },
+    "reception-desk": {
+      "meshes": [
+        {
+          "triangles": 670,
+          "textures": [
+            [
+              "BaseColor.007",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.006",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.006",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000454130649,
+        0.9999999602635717,
+        0.9999999783255843
+      ],
+      "instances": 1,
+      "sha256": "5f3f3e0fd346ed11ba0f11f21fbe18118492c364c0a1588eff39a5dbae0bb9e2"
+    },
+    "logo-wall": {
+      "meshes": [
+        {
+          "triangles": 216,
+          "textures": [
+            [
+              "BaseColor.008",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.007",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.007",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        0.9999999602635717,
+        1.0000000366797828
+      ],
+      "instances": 1,
+      "sha256": "133efca9f27d5fda409bb05598051777e0961936c3432d54683542077f1f658f"
+    },
+    "workstation-pod": {
+      "meshes": [
+        {
+          "triangles": 3724,
+          "textures": [
+            [
+              "BaseColor.009",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.008",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.008",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.999999985098839,
+        0.9999999602635717,
+        1.0
+      ],
+      "instances": 6,
+      "sha256": "ca3ced19e412b23802caa3898ea9be92a6df9c61ee5947869dd3f3eb24a728a9"
+    },
+    "huddle-whiteboard": {
+      "meshes": [
+        {
+          "triangles": 672,
+          "textures": [
+            [
+              "BaseColor.010",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.009",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.009",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        0.9999999602635717,
+        1.0000000125483464
+      ],
+      "instances": 1,
+      "sha256": "b2f7683806dbc3634824891fa2e693b9ca62cc360f7075ae5eff88cfbe3a8b8a"
+    },
+    "pantry-island": {
+      "meshes": [
+        {
+          "triangles": 974,
+          "textures": [
+            [
+              "BaseColor.011",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.010",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.010",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.999999985098839,
+        0.9999999602635717,
+        1.0000000454130649
+      ],
+      "instances": 1,
+      "sha256": "656c457fd00c104fca2490a7e3809cc419ed89903d8dd463a9743c76db7bc3b3"
+    },
+    "pantry-counter": {
+      "meshes": [
+        {
+          "triangles": 1142,
+          "textures": [
+            [
+              "BaseColor.012",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.011",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.011",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        1.0000000366797828,
+        0.9999999783255843
+      ],
+      "instances": 1,
+      "sha256": "c4810eb86a6a13b6c401d279e5e3c8b57ecd7a92a5ee37be4488d0620c6df932"
+    },
+    "bar-stool": {
+      "meshes": [
+        {
+          "triangles": 482,
+          "textures": [
+            [
+              "BaseColor.013",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.012",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.012",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000264909539,
+        1.0000000264909539,
+        1.0
+      ],
+      "instances": 3,
+      "sha256": "d4ce66c6bc1fb65f839595bc988d0f5bae3000ba5e1bb5db21b0c81bbd709ec9"
+    },
+    "cafe-set": {
+      "meshes": [
+        {
+          "triangles": 782,
+          "textures": [
+            [
+              "BaseColor.014",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.013",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.013",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.999999985098839,
+        0.999999985098839,
+        0.999999985098839
+      ],
+      "instances": 4,
+      "sha256": "51b2c0dc457de6c0ab2a024de1264f926850d21e29d299d29b882d00ed44d4bb"
+    },
+    "lounge-sofa": {
+      "meshes": [
+        {
+          "triangles": 572,
+          "textures": [
+            [
+              "BaseColor.015",
+              [
+                1024,
+                1024
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.014",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.014",
+              [
+                1024,
+                1024
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999783255843,
+        1.0000000264909539,
+        0.9999999719507562
+      ],
+      "instances": 4,
+      "sha256": "8a2485c8816db842ccb43be941fd48bc788ceb3d2e3dd9e67f5430dedef5bb3d"
+    },
+    "meeting-chair": {
+      "meshes": [
+        {
+          "triangles": 712,
+          "textures": [
+            [
+              "BaseColor.016",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.015",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.015",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999602635717,
+        0.9999999602635717,
+        1.0
+      ],
+      "instances": 7,
+      "sha256": "b25e2b5eac5f5ea0673509e21a1b90cb7d63b1bb1f5e394b1908fd2dcdcc3627"
+    },
+    "wayfinding-totem": {
+      "meshes": [
+        {
+          "triangles": 176,
+          "textures": [
+            [
+              "BaseColor.017",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.016",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.016",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999602635717,
+        0.999999985098839,
+        1.0000000125483464
+      ],
+      "instances": 5,
+      "sha256": "eeb6a51b74357d5a65a692669768a6aaf19643cfc365df835e3916b900229db8"
+    },
+    "floor-planter": {
+      "meshes": [
+        {
+          "triangles": 772,
+          "textures": [
+            [
+              "BaseColor.018",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.017",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.017",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000170298988,
+        1.0000000170298988,
+        1.0000000170298988
+      ],
+      "instances": 6,
+      "sha256": "c7c858b17b17080303bbde3b5f3638373bf68c6ae2135e2f3b33db733bb85308"
+    },
+    "coffee-table": {
+      "meshes": [
+        {
+          "triangles": 336,
+          "textures": [
+            [
+              "BaseColor.019",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.018",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.018",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        0.9999999602635717,
+        0.999999985098839
+      ],
+      "instances": 2,
+      "sha256": "12027fb843a75ed3f09289d65adab46322702403ec993d33ab6736ac77fffe96"
+    },
+    "printer-station": {
+      "meshes": [
+        {
+          "triangles": 1378,
+          "textures": [
+            [
+              "BaseColor.020",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "MetallicRoughness.019",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "Normal.019",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000170298988,
+        0.9999999602635717,
+        0.9999999783255843
+      ],
+      "instances": 1,
+      "sha256": "ef6577a279794ef63a09c2b6a0146b7ed3e3f568c008d534daf72129872c4993"
+    }
+  },
+  "triangles": 68320,
+  "bytes": 4031072,
+  "materials": {
+    "0": {
+      "name": "atrium-tree_PBR",
+      "base": {
+        "index": 1
+      },
+      "metalRough": {
+        "index": 2
+      },
+      "normal": {
+        "index": 0
+      }
+    },
+    "1": {
+      "name": "atrium-tribune_PBR",
+      "base": {
+        "index": 4
+      },
+      "metalRough": {
+        "index": 5
+      },
+      "normal": {
+        "index": 3
+      }
+    },
+    "2": {
+      "name": "bar-stool_PBR",
+      "base": {
+        "index": 7
+      },
+      "metalRough": {
+        "index": 8
+      },
+      "normal": {
+        "index": 6
+      }
+    },
+    "3": {
+      "name": "boardroom-table_PBR",
+      "base": {
+        "index": 10
+      },
+      "metalRough": {
+        "index": 11
+      },
+      "normal": {
+        "index": 9
+      }
+    },
+    "4": {
+      "name": "cafe-set_PBR",
+      "base": {
+        "index": 13
+      },
+      "metalRough": {
+        "index": 14
+      },
+      "normal": {
+        "index": 12
+      }
+    },
+    "5": {
+      "name": "coffee-table_PBR",
+      "base": {
+        "index": 16
+      },
+      "metalRough": {
+        "index": 17
+      },
+      "normal": {
+        "index": 15
+      }
+    },
+    "6": {
+      "name": "Floor",
+      "base": [
+        0.5400000214576721,
+        0.550000011920929,
+        0.49000000953674316,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "7": {
+      "name": "floor-planter_PBR",
+      "base": {
+        "index": 19
+      },
+      "metalRough": {
+        "index": 20
+      },
+      "normal": {
+        "index": 18
+      }
+    },
+    "8": {
+      "name": "glass-partition_PBR",
+      "base": {
+        "index": 22
+      },
+      "metalRough": {
+        "index": 23
+      },
+      "normal": {
+        "index": 21
+      }
+    },
+    "9": {
+      "name": "glass-partition_GlassPBR",
+      "base": {
+        "index": 25
+      },
+      "metalRough": {
+        "index": 26
+      },
+      "normal": {
+        "index": 24
+      }
+    },
+    "10": {
+      "name": "huddle-whiteboard_PBR",
+      "base": {
+        "index": 28
+      },
+      "metalRough": {
+        "index": 29
+      },
+      "normal": {
+        "index": 27
+      }
+    },
+    "11": {
+      "name": "logo-wall_PBR",
+      "base": {
+        "index": 31
+      },
+      "metalRough": {
+        "index": 32
+      },
+      "normal": {
+        "index": 30
+      }
+    },
+    "12": {
+      "name": "lounge-sofa_PBR",
+      "base": {
+        "index": 34
+      },
+      "metalRough": {
+        "index": 35
+      },
+      "normal": {
+        "index": 33
+      }
+    },
+    "13": {
+      "name": "meeting-chair_PBR",
+      "base": {
+        "index": 37
+      },
+      "metalRough": {
+        "index": 38
+      },
+      "normal": {
+        "index": 36
+      }
+    },
+    "14": {
+      "name": "office-column_PBR",
+      "base": {
+        "index": 40
+      },
+      "metalRough": {
+        "index": 41
+      },
+      "normal": {
+        "index": 39
+      }
+    },
+    "15": {
+      "name": "pantry-counter_PBR",
+      "base": {
+        "index": 43
+      },
+      "metalRough": {
+        "index": 44
+      },
+      "normal": {
+        "index": 42
+      }
+    },
+    "16": {
+      "name": "pantry-island_PBR",
+      "base": {
+        "index": 46
+      },
+      "metalRough": {
+        "index": 47
+      },
+      "normal": {
+        "index": 45
+      }
+    },
+    "17": {
+      "name": "OfficePrinterPBR",
+      "base": {
+        "index": 49
+      },
+      "metalRough": {
+        "index": 50
+      },
+      "normal": {
+        "index": 48
+      }
+    },
+    "18": {
+      "name": "reception-desk_PBR",
+      "base": {
+        "index": 52
+      },
+      "metalRough": {
+        "index": 53
+      },
+      "normal": {
+        "index": 51
+      }
+    },
+    "19": {
+      "name": "video-wall_PBR",
+      "base": {
+        "index": 55
+      },
+      "metalRough": {
+        "index": 56
+      },
+      "normal": {
+        "index": 54
+      }
+    },
+    "20": {
+      "name": "wayfinding-totem_PBR",
+      "base": {
+        "index": 58
+      },
+      "metalRough": {
+        "index": 59
+      },
+      "normal": {
+        "index": 57
+      }
+    },
+    "21": {
+      "name": "OfficeDeskPodPBR",
+      "base": {
+        "index": 61
+      },
+      "metalRough": {
+        "index": 62
+      },
+      "normal": {
+        "index": 60
+      }
+    }
+  },
+  "warnings": [
+    "Lantai dan teks memakai normal datar (permukaan rata), tanpa normal map: disengaja."
+  ],
+  "staticAABBcollisions": 0,
+  "checkedInstances": 65,
+  "spawnCount": 50,
+  "runtime": "UNTESTED",
+  "visual": "REVIEW_REQUIRED",
+  "prePolish": {
+    "triangles": 54646,
+    "bytes": 3211248
+  },
+  "polish": {
+    "script": "assets/maps/kantor/polish.py",
+    "floorFaces": 147,
+    "floorMaterials": [
+      "FloorConcrete",
+      "FloorTerrazzo",
+      "FloorCarpet",
+      "FloorWood",
+      "FloorBorder"
+    ],
+    "signObjects": [
+      "sign-text_wayfinding-totem_0_0_front",
+      "sign-text_wayfinding-totem_0_0_back",
+      "sign-text_wayfinding-totem_1_0_front",
+      "sign-text_wayfinding-totem_1_0_back",
+      "sign-text_wayfinding-totem_2_0_front",
+      "sign-text_wayfinding-totem_2_0_back",
+      "sign-text_wayfinding-totem_3_0_front",
+      "sign-text_wayfinding-totem_3_0_back",
+      "sign-text_wayfinding-totem_4_0_front",
+      "sign-text_wayfinding-totem_4_0_back",
+      "sign-text_logo-wall_0_0_front",
+      "sign-text_logo-wall_0_0_back"
+    ],
+    "signTriangles": 13392,
+    "glbSha256": "22abe1c475d741c9f9f371d67d954fe1071eac4574a1c52f9c0d48ae35993b7a",
+    "note": "Lantai dan teks tidak menambah penghalang; map.json tidak berubah."
+  }
+}

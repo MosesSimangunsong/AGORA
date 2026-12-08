@@ -1,0 +1,467 @@
+{
+ "atrium-tree": {
+  "source_sha256": "7de1eaedc43342751d5577235b334ecd24ace21782e4869199783359b0d0beb9",
+  "out_sha256": "db6b193421eb51d4d3bfcaefcfceffd93229abbfffc7efa6e894483bea78944f",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 7291724,
+  "bytes_out": 635896
+ },
+ "atrium-tribune": {
+  "source_sha256": "a7320619340d61e9aec4dc97cac6e40db3849c909752471698780bbbed68ebcd",
+  "out_sha256": "b01f1ad91e62d0eec3ef36a0554e30c18852a80ebe5e413485d451ea20989166",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 1329480,
+  "bytes_out": 155884
+ },
+ "bar-stool": {
+  "source_sha256": "48de3f22f0e6f8132f11529086509a28d09ebe9709c50f291e0a553633e3ca37",
+  "out_sha256": "d4ce66c6bc1fb65f839595bc988d0f5bae3000ba5e1bb5db21b0c81bbd709ec9",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 1231436,
+  "bytes_out": 64140
+ },
+ "boardroom-table": {
+  "source_sha256": "c1f57fd5247b479777679940dbbaf52fa8a604a2e472156e398d3141489a3994",
+  "out_sha256": "eb16469db2a404e5bc15f03e5dd02d7b5ff7c059b5b99ec4f9c10d058f6582fd",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 697916,
+  "bytes_out": 128388
+ },
+ "cafe-set": {
+  "source_sha256": "73b59ab6780fe8bed492eb09540a6dfaa9f4ff22a882a6bb7fb6e9212428785a",
+  "out_sha256": "51b2c0dc457de6c0ab2a024de1264f926850d21e29d299d29b882d00ed44d4bb",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 1876548,
+  "bytes_out": 268912
+ },
+ "coffee-table": {
+  "source_sha256": "b27c2b0a572e413eabe71ca14566a88bcd7acaffeae7978cda855baa4e2de79c",
+  "out_sha256": "12027fb843a75ed3f09289d65adab46322702403ec993d33ab6736ac77fffe96",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 803036,
+  "bytes_out": 54700
+ },
+ "floor-planter": {
+  "source_sha256": "b6dccfc096f7da8049afa322313b73070330bebbc152dbc1751c604faa313857",
+  "out_sha256": "c7c858b17b17080303bbde3b5f3638373bf68c6ae2135e2f3b33db733bb85308",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 1586668,
+  "bytes_out": 107448
+ },
+ "glass-partition": {
+  "source_sha256": "312f9b81817745ec5a25294e518fa7f336345ffda7aee287b85e41da3ab72c14",
+  "out_sha256": "4f91370693f1105d1d697b97c0657a36cdee750dadf24b6ab35b6e012144c824",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 611288,
+  "bytes_out": 49180
+ },
+ "huddle-whiteboard": {
+  "source_sha256": "8846045bd2a8f2c825ece6e519c4d7f2cfadff1b98317271b325a762326df0e8",
+  "out_sha256": "b2f7683806dbc3634824891fa2e693b9ca62cc360f7075ae5eff88cfbe3a8b8a",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 386064,
+  "bytes_out": 74484
+ },
+ "logo-wall": {
+  "source_sha256": "37a7cf218ab4cee740adf9169f9d8768b8d990847ac660077b455d7f6bd97880",
+  "out_sha256": "133efca9f27d5fda409bb05598051777e0961936c3432d54683542077f1f658f",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 3991048,
+  "bytes_out": 192328
+ },
+ "lounge-sofa": {
+  "source_sha256": "01bf9fe3d8e1d5ed67f7e5357818033ee572e07bf50b26701186eb5ce658fc21",
+  "out_sha256": "8a2485c8816db842ccb43be941fd48bc788ceb3d2e3dd9e67f5430dedef5bb3d",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 1417400,
+  "bytes_out": 256592
+ },
+ "low_lobby_coffee_table": {
+  "source_sha256": "1ceac31ba6f83ce9756de2c97ceaa384d810e619b7aa99ae46ae17ba248ba88d",
+  "out_sha256": "7fb068762e6164242170f18ec56a7a298250bc755dd05217fff580ab08cf003e",
+  "cap": 1024,
+  "images": [
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    256,
+    256
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 841712,
+  "bytes_out": 191004
+ },
+ "meeting-chair": {
+  "source_sha256": "a496f6a193fae12aaf3482ff19c3ee8ce146071c15308f994f5d194c275478de",
+  "out_sha256": "b25e2b5eac5f5ea0673509e21a1b90cb7d63b1bb1f5e394b1908fd2dcdcc3627",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 1590720,
+  "bytes_out": 86720
+ },
+ "office-column": {
+  "source_sha256": "e03855ae592c3c0eb72594186483d20d26515bba4bf95bb0748e340e98fe58f2",
+  "out_sha256": "159dbf610dd8e9908a54f9f173ab4557eff2fd275cbbebe26f2c1895669acabb",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 1805080,
+  "bytes_out": 49160
+ },
+ "pantry-counter": {
+  "source_sha256": "50a09d0d9220301140305b9a0c6a199340b42bf1adfcc56f1319e08afc0f90f2",
+  "out_sha256": "c4810eb86a6a13b6c401d279e5e3c8b57ecd7a92a5ee37be4488d0620c6df932",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 4249332,
+  "bytes_out": 178496
+ },
+ "pantry-island": {
+  "source_sha256": "7b3bae0356d3b94fcc2f36a46483b3425baa180d250671aa4217107596886714",
+  "out_sha256": "656c457fd00c104fca2490a7e3809cc419ed89903d8dd463a9743c76db7bc3b3",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 2301064,
+  "bytes_out": 158024
+ },
+ "printer-station": {
+  "source_sha256": "96f25976fd55cdd0dd107720e6fe638b8b1ff10659f64f468934ea5d01e0e323",
+  "out_sha256": "ef6577a279794ef63a09c2b6a0146b7ed3e3f568c008d534daf72129872c4993",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 2641236,
+  "bytes_out": 151096
+ },
+ "reception-desk": {
+  "source_sha256": "96cc280eee4f4d0f9781f1056de66b305c10ba45f9a3557bdbeb9dfd133f2e3f",
+  "out_sha256": "5f3f3e0fd346ed11ba0f11f21fbe18118492c364c0a1588eff39a5dbae0bb9e2",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 2262800,
+  "bytes_out": 134264
+ },
+ "video-wall": {
+  "source_sha256": "0b554fb086472f3675aaaf5202c6a8a687d0423bb85439500a15ce2794764ea5",
+  "out_sha256": "6443c1929f46e0ef0271b1f2ee7b1cca7ca6dde8dfdd10bfbc88ae80e8a734ad",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 417732,
+  "bytes_out": 62340
+ },
+ "wayfinding-totem": {
+  "source_sha256": "bd993b5e7cc037b0fe7005823f63dfbe57cac824b0964ae236c035d3b3a238be",
+  "out_sha256": "eeb6a51b74357d5a65a692669768a6aaf19643cfc365df835e3916b900229db8",
+  "cap": 512,
+  "images": [
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    512,
+    512
+   ]
+  ],
+  "bytes_in": 1781820,
+  "bytes_out": 44004
+ },
+ "workstation-pod": {
+  "source_sha256": "d383934159b93769d3c6dc8376680e43f12ce960d1b72d5aefdbccd7d199e61c",
+  "out_sha256": "ca3ced19e412b23802caa3898ea9be92a6df9c61ee5947869dd3f3eb24a728a9",
+  "cap": 1024,
+  "images": [
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ],
+   [
+    1024,
+    1024
+   ]
+  ],
+  "bytes_in": 4903360,
+  "bytes_out": 356480
+ }
+}

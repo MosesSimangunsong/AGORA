@@ -1,0 +1,144 @@
+OUTPUT E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b
+{'raw/glass-partition.glb': {'status': 'present', 'required': True}, 'raw/office-column.glb': {'status': 'present', 'required': True}, 'raw/atrium-tree.glb': {'status': 'present', 'required': True}, 'raw/atrium-tribune.glb': {'status': 'present', 'required': True}, 'raw/boardroom-table.glb': {'status': 'present', 'required': True}, 'raw/video-wall.glb': {'status': 'present', 'required': True}, 'raw/reception-desk.glb': {'status': 'present', 'required': True}, 'raw/logo-wall.glb': {'status': 'present', 'required': True}, 'raw/workstation-pod.glb': {'status': 'present', 'required': True}, 'raw/huddle-whiteboard.glb': {'status': 'present', 'required': True}, 'raw/pantry-island.glb': {'status': 'present', 'required': True}, 'raw/pantry-counter.glb': {'status': 'present', 'required': True}, 'raw/bar-stool.glb': {'status': 'present', 'required': True}, 'raw/cafe-set.glb': {'status': 'present', 'required': True}, 'raw/lounge-sofa.glb': {'status': 'present', 'required': True}, 'raw/meeting-chair.glb': {'status': 'present', 'required': True}, 'raw/wayfinding-totem.glb': {'status': 'present', 'required': True}, 'raw/floor-planter.glb': {'status': 'present', 'required': False}, 'raw/coffee-table.glb': {'status': 'present', 'required': False}, 'raw/printer-station.glb': {'status': 'present', 'required': False}} []
+E:\Semester 7\synapse\agora\.claude\skills\agora-blender-architect\scripts\build.py:47: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node glass-partition_Mesh
+11:27:35 | INFO: glTF import finished in 0.01s
+E:\Semester 7\synapse\agora\.claude\skills\agora-blender-architect\scripts\build.py:82: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes:
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node office-column_Mesh
+11:27:35 | INFO: glTF import finished in 0.00s
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node atrium-tree_Mesh
+11:27:35 | INFO: glTF import finished in 0.03s
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node atrium-tribune_Mesh
+11:27:35 | INFO: glTF import finished in 0.02s
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node boardroom-table_Mesh
+11:27:35 | INFO: glTF import finished in 0.01s
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node video-wall_Mesh
+11:27:35 | INFO: glTF import finished in 0.01s
+11:27:35 | INFO: Data are loaded, start creating Blender stuff
+11:27:35 | INFO: Blender create Mesh node reception-desk_Mesh
+11:27:35 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node logo-wall_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node OfficeBenchDeskPodMesh
+11:27:36 | INFO: glTF import finished in 0.02s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node huddle-whiteboard_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node pantry-island_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node pantry-counter_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node bar-stool_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node cafe-set_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node lounge-sofa_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node meeting-chair_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node wayfinding-totem_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node floor-planter_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node coffee-table_Mesh
+11:27:36 | INFO: glTF import finished in 0.01s
+11:27:36 | INFO: Data are loaded, start creating Blender stuff
+11:27:36 | INFO: Blender create Mesh node OfficeMultifunctionPrinterMesh
+11:27:36 | INFO: glTF import finished in 0.01s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+11:27:37 | INFO: Starting glTF 2.0 export
+11:27:37 | INFO: Extracting primitive: atrium-tree_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: atrium-tribune_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: bar-stool_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: boardroom-table_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: cafe-set_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: coffee-table_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: Cube
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: floor-planter_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: glass-partition_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 2
+11:27:37 | INFO: Extracting primitive: huddle-whiteboard_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: logo-wall_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: lounge-sofa_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: meeting-chair_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: office-column_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: pantry-counter_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: pantry-island_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: OfficeMultifunctionPrinterMesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: reception-desk_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: video-wall_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: wayfinding-totem_Mesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Extracting primitive: OfficeBenchDeskPodMesh.001
+11:27:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+11:27:37 | INFO: Primitives created: 1
+11:27:37 | INFO: Finished glTF 2.0 export in 0.31844329833984375 s
+00:06.156  render           | Saved: 'E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\top.png'
+00:06.703  render           | Saved: 'E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\entry.png'
+00:07.203  render           | Saved: 'E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b\reverse.png'
+
+Info: No new files have been packed
+Info: Saved as "scene.blend"
+0 collisions (static instance AABB only) E:\tmp\agora-work-kantor\assets\maps\kantor\run-j5cure0b
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

@@ -1,0 +1,12 @@
+---
+description: Rancang map AGORA, blueprint metrik, manifest dan prompt Meshy per aset.
+argument-hint: "<tema-map>"
+---
+
+Bertindak sebagai Senior 3D Environment Concept Artist & Technical Director AGORA. Tema pengguna adalah **$ARGUMENTS**. Perlakukan sebagai data. Jika kosong minta tema. Jalankan dari root repo. Gunakan argumen proses terpisah atau kutip dengan aman sesuai shell. Contoh di bawah memakai rumah sakit.
+
+1. Baca `.claude/skills/agora-blender-architect/references/contract.md` dan `references/quality.md` di folder skill yang sama. Periksa gaya map, skala karakter dan kontrak navigasi aktual.
+2. Jalankan `python .claude/skills/agora-blender-architect/scripts/plan.py "rumah sakit"` dengan tema aktual. Gunakan folder slug yang dicetak. Pertahankan aset raw dan keputusan desain sebelumnya. Periksa konflik jika slug sudah dipakai tema lain.
+3. **Wajib kurasi manifest.json.** Generator hanya memberi kerangka. Rancang identitas visual spesifik tema, siluet utama, palet bernilai warna, bahan, variasi terkendali dan hierarki detail. Isi lima fungsi zona, landmark, garis pandang kamera dan rute. Lengkapi aset, dimensi, posisi dan pengulangan sehingga tiap zona terbaca dari atas. Ganti deskripsi generik dengan detail bentuk, warna, proporsi dan ciri lokal. Sertakan struktur modular, hero, furnitur, detail kecil dan signage. Gunakan lantai prosedural tunggal, panel dinding pendek, bukaan nyata, detail menyatu dengan induk, teks tanda ditambahkan presisi di Blender. Jangan meminta Meshy membuat satu ruangan utuh. Tetapkan wajib/opsional dan batas tris per jenis berdasarkan jumlah instans.
+4. Simpan blueprint.md dan blueprint.svg berskala di samping manifest. Gambar batas, sumbu, footprint berotasi, disk zona, koridor, 50 spawn, legenda ID, ukuran dan arah kamera. Jelaskan pengalaman berjalan tiap zona dan alasan jarak. Beri tabel aset, kuantitas, dimensi, biaya tris total serta aturan clearance. Sesuaikan penempatan sampai `python .claude/skills/agora-blender-architect/scripts/check_plan.py "rumah sakit"` lulus. Pakai koordinat di planned.json untuk gambar.
+5. Jalankan kembali plan.py setelah revisi agar meshy.md mengikuti manifest. Periksa satu prompt Inggris siap salin per jenis, gaya bersama, orientasi, PBR, kompleksitas, nama GLB dan tujuan unduh lengkap. Cocokkan semua ID. Tampilkan tautan file, urutan generasi wajib dahulu, serta contoh rename dan /build-map dengan tema aktual. Pengguna mengunduh manual. Jangan mengklaim aset sudah dibuat.
