@@ -70,6 +70,7 @@ def main():
             failed.append(n)
             continue
         try:
+            rigged.unlink(missing_ok=True)  # jangan pernah mengoptimasi hasil lama bila Blender gagal
             if args.walk_src:
                 extra = ["--walk-src", str(Path(args.walk_src).resolve())]
             elif args.formula_walk:
@@ -77,7 +78,7 @@ def main():
             else:
                 mocap = Path(args.walk_mocap).resolve() if args.walk_mocap else DEFAULT_WALK_SET
                 extra = ["--walk-mocap", str(mocap)]
-            run([blender, "-b", "--factory-startup", "-noaudio", "--python", str(RIG_SCRIPT), "--", str(src), str(rigged), *extra],
+            run([blender, "-b", "--factory-startup", "-noaudio", "--python-exit-code", "1", "--python", str(RIG_SCRIPT), "--", str(src), str(rigged), *extra],
                 stdout=subprocess.DEVNULL, cwd=ROOT)
             run([npx, "--yes", "gltf-transform", "optimize", str(rigged), str(out_dir / f"person{n}.glb"),
                  "--texture-compress", "webp", "--texture-size", str(args.texture_size), "--compress", "meshopt"],

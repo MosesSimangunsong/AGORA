@@ -31,3 +31,6 @@ assets/person/*/person_rigged.glb
 
 # log dan tangkapan layar dari MCP Playwright
 .playwright-mcp/
+
+# MS-1: video bukti tidak di-commit (dibuat ulang lewat tests/e2e/expressions-video.spec.ts)
+docs/tiket/ms-1-bukti/app/*.webm

@@ -22,6 +22,10 @@ import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import anatomy  # noqa: E402
+import expressive  # noqa: E402
+
 FPS = 30
 SMOOTH_PASSES = 1  # penghalusan bobot lewat tetangga mesh; 0 membuat kulit dan baju berbobot identik
 HEAD_MESHES = ("eyebrow", "eyelash", "low-poly", "teeth", "tongue", "short", "hair", "afro", "bob", "braid", "long0", "ponytail")
@@ -139,7 +143,7 @@ def find_landmarks(meshes):
 
 
 # ---------------------------------------------------------------- 2. rangka
-def build_armature(lm):
+def build_armature(lm, hands=None, face=None):
     arm_data = bpy.data.armatures.new("Armature")
     arm = bpy.data.objects.new("Rig", arm_data)
     bpy.context.scene.collection.objects.link(arm)
@@ -182,6 +186,9 @@ def build_armature(lm):
         add(f"UpperLeg.{side}", hip, knee, "Hips")
         add(f"LowerLeg.{side}", knee, ankle, f"UpperLeg.{side}", True)
         add(f"Foot.{side}", ankle, toe, f"LowerLeg.{side}", True)
+    if hands and face:
+        # MS-1: bahu (klavikula), jari, dan mata untuk gestur dan ekspresi
+        expressive.add_bones(arm, lm, hands, face)
     bpy.ops.object.mode_set(mode="OBJECT")
     for b in arm_data.bones:
         b.use_deform = True
@@ -190,19 +197,30 @@ def build_armature(lm):
 
 
 # ---------------------------------------------------------------- 3. bobot kulit
-def skin_meshes(meshes, arm, lm):
+def skin_meshes(meshes, arm, lm, face=None):
     bones = {b.name: (np.array(b.head_local), np.array(b.tail_local)) for b in arm.data.bones}
-    names = list(bones)
+    all_names = list(bones)
+    # Jari dan mata dibobot belakangan (expressive.skin_extras) dari bagian Hand/Head; bobot dasar tidak memakainya.
+    names = [nm for nm in all_names if not expressive.is_extra(nm)]
+    shoulder_z = float(lm["S"][2])
     hip_z = lm["hip_z"]
     head_z = lm["head_base_z"]
+    head_y = float(bones["Head"][0][1])
     for obj in meshes:
         pts = world_vertices(obj)
+        # Batas kepala-leher: bidang miring. Di belakang = pangkal tengkorak (head_z); di depan wajah = bawah dagu,
+        # supaya seluruh wajah (pipi, bibir, dagu) ikut Head bersama gigi, lidah, mata, dan alis yang kaku.
+        neck_cut = np.full(len(pts), head_z)
+        if face is not None:
+            chin = np.asarray(face["chin"], dtype=float)
+            front = np.vectorize(lambda v: smoothstep(head_y, float(chin[1]) + 0.02, v))(pts[:, 1])
+            neck_cut = head_z + (min(head_z, float(chin[2]) - 0.015) - head_z) * front
         n = len(pts)
         obj.parent = arm
         obj.matrix_parent_inverse = Matrix.Identity(4)
         mod = obj.modifiers.new("Armature", "ARMATURE")
         mod.object = arm
-        for nm in names:
+        for nm in all_names:
             obj.vertex_groups.new(name=nm)
 
         if is_head_mesh(obj):
@@ -232,8 +250,18 @@ def skin_meshes(meshes, arm, lm):
                 w = w * gate
             if shoe and not nm.startswith(("LowerLeg", "Foot")):
                 w = w * 0.0
+            rel = z - neck_cut
             if nm == "Head":
-                w = w * np.vectorize(lambda v: smoothstep(head_z - 0.05, head_z + 0.03, v))(z)
+                w = w * np.vectorize(lambda v: smoothstep(-0.05, 0.03, v))(rel)
+            else:
+                # Wajah dan tengkorak hanya ikut Head. Tanpa ini dahi, pipi, dan bibir ikut tertarik Neck/Chest (jarak ke
+                # tulang leher dekat), sehingga saat kepala menengadah kulit tertinggal: menutupi alis dan bola mata yang
+                # kaku pada kepala, dan bibir bergeser dari gigi.
+                w = w * np.vectorize(lambda v: 1.0 - smoothstep(-0.03, 0.04, v))(rel)
+            if nm.startswith("Shoulder"):
+                # klavikula: hanya bahu atas dan pangkal leher samping, bukan perut atau lengan
+                w = 0.75 * w * np.vectorize(lambda v: smoothstep(shoulder_z - 0.16, shoulder_z - 0.05, v))(z)
+                w = w * np.vectorize(lambda v: smoothstep(0.03, 0.07, abs(v)))(x)
             W[:, j] = w
         # Normalisasi, lalu haluskan lewat tetangga mesh agar tidak ada lonjakan bobot.
         W = W / np.maximum(W.sum(axis=1, keepdims=True), 1e-12)
@@ -911,6 +939,22 @@ def arg_value(flag, default=None):
     return default
 
 
+def prepare(src):
+    """Impor model statis, hitung landmark, pasang rangka lengkap (termasuk bahu, jari, mata), bobot kulit, dan
+    shape key wajah. Dipakai main() dan skrip pemeriksaan (gesture_lab.py)."""
+    meshes = import_model(src)
+    lm = find_landmarks(meshes)
+    body = next(m for m in meshes if m.name.split(".", 1)[-1].lower() == "body")
+    hands = {side: anatomy.hand_landmarks(body, lm, side) for side in ("L", "R")}
+    face = anatomy.face_landmarks(meshes)
+    arm = build_armature(lm, hands, face)
+    skin_meshes(meshes, arm, lm, face)
+    expressive.skin_extras(meshes, arm, lm, hands, face)
+    print("MOUTH_SLIT faces dihapus:", expressive.open_mouth_slit(meshes, face))
+    expressive.face_keys(meshes, face, lm)
+    return meshes, lm, arm, hands, face
+
+
 def main():
     src, dst = sys.argv[sys.argv.index("--") + 1 :][:2]
     # Seed gaya gerak: nomor karakter dari nama folder (.../personN/...), atau --seed.
@@ -918,10 +962,7 @@ def main():
 
     m = re.search(r"person(\d+)", src.replace("\\", "/"))
     seed = int(arg_value("--seed", m.group(1) if m else 1))
-    meshes = import_model(src)
-    lm = find_landmarks(meshes)
-    arm = build_armature(lm)
-    skin_meshes(meshes, arm, lm)
+    meshes, lm, arm, hands, face = prepare(src)
     st_walk = make_style(seed, "walk")
     st_stroll = make_style(seed, "stroll")
     g_walk = gait_params(lm, st_walk)
@@ -991,6 +1032,24 @@ def main():
         stroll_speed, stroll_cycle = float(sinfo["speed"]), float(sinfo["duration"])
         bpy.context.view_layer.objects.active = arm
         bpy.ops.object.mode_set(mode="POSE")
+    # MS-1: jari tidak lagi lurus kaku di klip lama (jalan: genggaman sedikit lebih rapat), lalu klip gestur
+    # ekspresif (lihat gestures.py) ditambahkan beserta metadata sinkronisasi wajah.
+    import expressive as ex
+    import gestures
+
+    body = ex.Body(arm, lm, hands, face, meshes)
+    for name, frames in clips:
+        pose = "walk" if name in ("Walk", "Stroll", "TurnStep") else "relaxed"
+        for rot, _loc in frames:
+            for side in ("L", "R"):
+                ex.pose_hand(body, rot, side, pose)
+    if "--no-gestures" not in sys.argv:
+        g_clips, g_meta = gestures.build_all(body, poser, sys.modules[__name__], ik, seed)
+        clips += g_clips
+        arm["agora_gestures"] = json.dumps(g_meta)
+        print("GESTURES", json.dumps(g_meta["_style"]), [n for n, _ in g_clips])
+    arm["agora_expressions"] = json.dumps(ex.EXPRESSIONS)
+    arm["agora_face_keys"] = json.dumps(list(ex.FACE_KEYS))
     for name, frames in clips:
         bake_clip(arm, poser, name, frames)
     poser.apply({})
@@ -1013,6 +1072,11 @@ def main():
     if preview_dir:
         preview_clips(arm, preview_dir, f"p{seed}")
 
+    blend_out = arg_value("--save-blend")
+    if blend_out:
+        # sumber .blend (rangka, bobot, shape key wajah, semua klip sebagai NLA track) untuk dibuka/diubah di Blender
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(blend_out), compress=True)
+        print("BLEND", blend_out)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(
         filepath=dst,
@@ -1025,9 +1089,14 @@ def main():
         export_extras=True,
         export_image_format="WEBP",
         export_apply=False,
-        export_morph=False,
+        # shape key wajah (ekspresi) ikut diekspor; normal morph dibuang dan akses sparse agar ukuran file kecil
+        export_morph=True,
+        export_morph_normal=False,
+        export_try_sparse_sk=True,
+        export_morph_animation=False,
     )
     print("OK", dst)
 
 
-main()
+if __name__ == "__main__" and "--no-main" not in sys.argv:
+    main()

@@ -1,7 +1,8 @@
 import { STANCE_FROM_ENGINE, useSimulation } from '../store'
 import type { EngineEvent } from '../types'
 import { crowd } from './crowd'
-import { getNavSync } from './navigation'
+import { expressionForEmotion, hashUnit, PRIORITY, react, stanceReaction, type Gesture } from './expressions'
+import { getNavSync, PASS_ROOM } from './navigation'
 import { simClock } from './simClock'
 
 // Sutradara: memutar event dari engine (ANNOUNCEMENT, DISCUSSION, AGENT_ACTION, STANCE_CHANGE) menjadi gerak di dunia 3D.
@@ -26,6 +27,48 @@ export function dialogueDuration(text: string): number {
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 let nextInteractionId = 1
+
+type Point = [number, number]
+const STAND_TRIES = 12
+const STAND_ROOM = 2.2 // titik berdiri yang dipilih sebaiknya sejauh ini dari orang lain dan titik berdiri lain
+
+// Titik berdiri percakapan yang sedang berjalan (per agen), supaya percakapan paralel di zona yang sama
+// tidak memilih tempat yang saling bertumpuk.
+const activeStands = new Map<string, Point>()
+
+/**
+ * Memilih titik berdiri di zona: semua titik harus bebas rintangan (persis titik yang dituju Persona, jadi
+ * kedatangan bisa terdeteksi) dan sejauh mungkin dari orang lain serta titik berdiri percakapan lain.
+ * Orang yang sudah berdiri di titik temu tidak bisa diterobos (batas jarak antar agen), jadi titik yang
+ * longgar membuat percakapan cepat dimulai.
+ */
+function pickStands(zone: string, ids: string[], layout: (x: number, z: number) => Point[]): Point[] {
+  const nav = getNavSync()!
+  let best: Point[] | null = null
+  let bestCost = Infinity
+  for (let i = 0; i < STAND_TRIES; i++) {
+    const [mx, mz] = nav.zonePoint(zone)
+    const pts = layout(mx, mz)
+    if (pts.some(([x, z]) => nav.isBlocked(x, z))) continue
+    // lorong sempit: orang yang bercakap di sana menutup jalan orang lain
+    let room = pts.some(([x, z]) => nav.room(x, z) < PASS_ROOM) ? 0 : Infinity
+    let walk = 0 // jarak lurus terjauh yang harus ditempuh salah satu peserta
+    for (const [x, z] of pts) {
+      for (const [id, e] of crowd) {
+        if (!ids.includes(id)) room = Math.min(room, Math.hypot(e.x - x, e.z - z))
+        else walk = Math.max(walk, Math.hypot(e.x - x, e.z - z))
+      }
+      for (const [id, s] of activeStands) if (!ids.includes(id)) room = Math.min(room, Math.hypot(s[0] - x, s[1] - z))
+    }
+    // Utamakan titik yang longgar; di antara yang longgar, yang lebih dekat ke peserta terjauh.
+    const cost = Math.max(0, STAND_ROOM - room) * 20 + walk * 0.1
+    if (cost < bestCost) [best, bestCost] = [pts, cost]
+  }
+  if (best) return best
+  // Zona sangat padat rintangan: geser tiap titik ke titik bebas terdekat.
+  const [mx, mz] = nav.zonePoint(zone)
+  return layout(mx, mz).map(([x, z]) => nav.nearestFree(x, z))
+}
 
 export class Director {
   private queue: EngineEvent[] = []
@@ -128,6 +171,7 @@ export class Director {
   private async runAnnouncement(event: EngineEvent) {
     const store = useSimulation.getState()
     store.setAnnouncement({ text: String(event.payload.text ?? ''), zone: event.zone_id, at: Date.now() })
+    this.reactToAnnouncement(event)
     await sleep((ANNOUNCE_SECONDS * 1000) / simClock.speed)
     if (!this.stopped) useSimulation.getState().setAnnouncement(null)
     this.active--
@@ -145,15 +189,19 @@ export class Director {
       const who = store.personas.find((x) => x.id === listener)?.name
       const what = { idle: 'Diam', leave: 'Pergi dari percakapan', approach: `Mendekati ${who}` }[p.action ?? ''] ?? p.action
       store.note(speaker, `${what} (${emotion ?? '-'})${p.reason_summary ? `: ${p.reason_summary}` : ''}`)
-      if (emotion) store.showLine(speaker, '', emotion)
+      // MS-1: emosi tindakan diperagakan di wajah (bukan teks di gelembung).
+      if (emotion) react(speaker, { expression: expressionForEmotion(emotion), hold: 3, priority: PRIORITY.conversation, source: `action:${p.action ?? '?'}` })
     }
     if (!listener) {
       const nav = getNavSync()
       if (event.payload.action === 'leave' && nav) {
         // Pergi: berjalan sendiri ke zona baru yang dipilih engine.
         const id = nextInteractionId++
-        store.setInteractions({ [speaker]: { id, role: 'listen', partnerId: null, stand: nav.zonePoint(event.zone_id ?? 'center'), duration: 1 } })
+        const [stand] = pickStands(event.zone_id ?? 'center', [speaker], (mx, mz) => [[mx, mz]])
+        activeStands.set(speaker, stand)
+        store.setInteractions({ [speaker]: { id, role: 'listen', partnerId: null, stand, duration: 1 } })
         await this.untilDone([speaker], id, 1)
+        activeStands.delete(speaker)
       }
       // Diam: tidak ada yang perlu diperagakan; jalan santai tetap berjalan.
       this.busy.delete(speaker)
@@ -173,34 +221,74 @@ export class Director {
     const a = crowd.get(speaker)
     const b = crowd.get(listener)
     if (nav && a && b) {
-      const [mx, mz] = nav.zonePoint(event.zone_id ?? 'center')
       let ux = a.x - b.x
       let uz = a.z - b.z
       const len = Math.hypot(ux, uz)
       if (len < 0.01) [ux, uz] = [1, 0]
       else [ux, uz] = [ux / len, uz / len]
       const half = MEET_DISTANCE / 2
-      speakerStand = [mx + ux * half, mz + uz * half]
-      listenerStand = [mx - ux * half, mz - uz * half]
+      const pair = pickStands(event.zone_id ?? 'center', [speaker, listener], (mx, mz) => [
+        [mx + ux * half, mz + uz * half],
+        [mx - ux * half, mz - uz * half],
+      ])
+      ;[speakerStand, listenerStand] = pair
+    }
+    if (speakerStand && listenerStand) {
+      activeStands.set(speaker, speakerStand)
+      activeStands.set(listener, listenerStand)
     }
     store.setInteractions({
-      [speaker]: { id, role: text ? 'speak' : 'listen', partnerId: listener, stand: speakerStand, duration, text, emotion },
+      [speaker]: {
+        id,
+        role: text ? 'speak' : 'listen',
+        partnerId: listener,
+        stand: speakerStand,
+        duration,
+        text,
+        emotion,
+        expressedStance: event.payload.expressed_stance ? String(event.payload.expressed_stance) : undefined,
+      },
       [listener]: { id, role: 'listen', partnerId: speaker, stand: listenerStand, duration },
     })
 
     await this.untilDone([speaker, listener], id, duration)
+    activeStands.delete(speaker)
+    activeStands.delete(listener)
 
     if (!this.stopped) {
       // Perubahan sikap akibat percakapan ini baru terlihat setelah percakapannya selesai.
       for (const change of this.stanceByCause.get(event.event_id) ?? []) {
         for (const [agentId, patch] of Object.entries(change.state_patch)) {
           useSimulation.getState().setStance(agentId, STANCE_FROM_ENGINE[patch.label_after] ?? 'netral', patch.stance_after)
+          // MS-1: tubuh dan wajah memperlihatkan perubahan sikap (jempol, ragu, berpikir, mengangguk).
+          const reaction = stanceReaction(patch)
+          if (reaction) react(agentId, reaction)
         }
       }
     }
     this.stanceByCause.delete(event.event_id)
     ;[speaker, listener].forEach((agentId) => this.busy.delete(agentId))
     this.active--
+  }
+
+  /**
+   * MS-1: orang yang sedang berdiri (tidak bercakap) bereaksi pada pengumuman: kaget, berpikir, atau mengangguk.
+   * Siapa melakukan apa ditentukan stabil per orang dan per pengumuman; mulainya berselang 0-0,9 detik supaya
+   * kerumunan tidak bergerak serempak.
+   */
+  private reactToAnnouncement(event: EngineEvent) {
+    const store = useSimulation.getState()
+    for (const [id, entry] of crowd) {
+      if (this.busy.has(id) || entry.speed > 0.3 || store.interaction[id]) continue
+      if (event.zone_id && store.personas.find((p) => p.id === id)?.zone !== event.zone_id && hashUnit(id + 'zona') < 0.5) continue
+      const u = hashUnit(id + event.event_id)
+      const gesture: Gesture = u < 0.3 ? 'surprised' : u < 0.65 ? 'think' : 'nod'
+      const expression = gesture === 'surprised' ? 'surprised' : gesture === 'think' ? 'thinking' : 'engaged'
+      setTimeout(
+        () => react(id, { gesture, expression, priority: PRIORITY.reaction, source: 'announcement' }),
+        (hashUnit(id + 'jeda' + event.event_id) * 900) / simClock.speed,
+      )
+    }
   }
 
   /** Menunggu sampai kedua orang selesai bercakap (Persona menghapus interaksinya), dengan batas waktu. */

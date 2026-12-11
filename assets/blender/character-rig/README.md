@@ -59,8 +59,11 @@ Mode natural tidak memakai koreksi kartun di bawah ini. Koreksi itu hanya berlak
 | `Listen` | 4 dtk, loop | Mendengarkan: mengangguk pelan |
 | `Think` | 4 dtk, loop | Berpikir saat sikap berubah |
 
-Rangka: `Hips, Spine, Chest, Neck, Head`, lengan `UpperArm/LowerArm/Hand`, kaki `UpperLeg/LowerLeg/Foot`
-(sisi `.L` dan `.R`). Tidak ada jari dan tidak ada morph target wajah (mulut tidak bergerak).
+Ditambah 12 klip gestur `G_*` (MS-1, lihat bagian di bawah).
+
+Rangka (51 tulang): `Hips, Spine, Chest, Neck, Head`, bahu `Shoulder`, lengan `UpperArm/LowerArm/Hand`, jari
+`Thumb1..3, Index1..3, Middle1..3, Ring1..3, Pinky1..3`, mata `Eye`, kaki `UpperLeg/LowerLeg/Foot` (sisi `.L` dan `.R`).
+Wajah punya 11 shape key (morph target), lihat bagian MS-1.
 
 ## Cara kerja gerak
 
@@ -94,4 +97,72 @@ blender -b --factory-startup -noaudio --python assets/blender/character-rig/rig_
 - Hanya untuk model berpose A, menghadap -Y di Blender (arah bawaan impor glTF).
 - Landmark badan dihitung dari bentuk mesh; model baru perlu dicek visual (render 3 sudut).
 - Bahan MPFB bermode BLEND; frontend (`CharacterModel.tsx`) membuatnya opak/cutout saat memuat.
-- Tidak ada tulang bahu dan jari, jadi bahu tidak bisa naik-turun dan tangan berbentuk tetap.
+- Baju bisa sedikit terlipat di bahu saat kedua lengan diangkat tinggi (gestur terkejut). MPFB menghapus kulit badan di
+  bawah baju, jadi bobot baju tidak bisa disalin dari badan. Dikurangi dengan mengangkat klavikula (ritme
+  skapulohumeral) dan bahan pakaian dua sisi di browser, tetapi tidak hilang sepenuhnya pada baju longgar.
+- Bagian dalam mulut (saat `JawOpen`) memakai bahan bawaan MPFB yang agak kemerahan. Saat mulut terbuka yang lebih
+  terlihat adalah gigi bawah; gigi atas sebagian besar tertutup bibir atas.
+
+## MS-1: ekspresi wajah dan gestur
+
+Semua dibuat di Blender lewat bpy, tanpa generator AI. Modul:
+
+| File | Isi |
+|---|---|
+| `anatomy.py` | Landmark tangan (pangkal dan ujung tiap jari dari bentuk mesh) dan wajah (mata, alis, mulut, rahang) |
+| `expressive.py` | Tulang bahu, jari, dan mata; bobot kulitnya; 11 shape key wajah; IK lengan; pose jari (`HAND_POSES`); preset ekspresi (`EXPRESSIONS`) |
+| `gestures.py` | 12 klip gestur dan metadata waktu wajah per klip; gaya per karakter (`Style`) |
+| `gesture_lab.py` | Render lembar kontak gestur dan close-up tangan untuk inspeksi visual |
+
+**Shape key wajah** (bisa digabung): `BrowUp_L`, `BrowUp_R`, `BrowInnerUp`, `BrowDown`, `EyeWide`, `Blink`, `Squint`,
+`Smile_L`, `Smile_R`, `Frown`, `JawOpen`. Dibuat dari medan perpindahan halus di sekitar landmark wajah dan diterapkan
+sama pada kulit, alis, bulu mata, gigi, dan lidah. Gigi bawah dan lidah ikut `JawOpen`.
+
+Detail wajah yang penting:
+
+- **Batas kepala-leher berupa bidang miring** (`skin_meshes`): di depan setinggi bawah dagu, di belakang di pangkal
+  tengkorak. Seluruh wajah ikut tulang `Head` saja. Tanpa ini kulit dahi dan pipi ikut tertarik `Neck`/`Chest`, jadi
+  saat kepala menengadah kulit tertinggal dan menutupi alis serta bola mata.
+- **Gigi bawah dikenali per komponen**: gigi MPFB terdiri dari 32 gigi dan 4 gusi terpisah; median pusat komponen
+  memisahkan rahang atas dan bawah (histogram per verteks gagal karena gigi bertumpuk saat mulut tertutup).
+- **Faces bibir dalam yang menjembatani bibir atas dan bawah dihapus** (`open_mouth_slit`). Saat mulut terbuka faces
+  itu meregang menjadi tirai di depan gigi seri sehingga hanya gigi di sudut terlihat (kesan taring).
+- Bobot awal semua shape key = 0 (wajah netral di GLB).
+
+**Preset ekspresi** (campuran shape key, diekspor ke extras `agora_expressions` agar browser memakai angka yang sama):
+`neutral`, `surprised`, `happy`, `sad`, `confused`, `approval`, plus `thinking`, `engaged`, `neutral_focus`.
+
+**Klip gestur**: `G_Surprised` (kedua tangan ke kepala), `G_ThumbsUp`, `G_Wave`, `G_Nod`, `G_Point`, `G_Think`
+(tangan ke dagu), `G_Confused`, `G_Scratch`, `G_Clap`, `G_FistPump`, `G_Sad`, `G_Explain`. Tiap klip berisi fase
+antisipasi, aksi, tahan, pemulihan, lalu kembali tepat ke pose diam. Cara pembuatannya:
+
+- Pergelangan tangan bergerak di jalur kurva Bezier (bukan garis lurus), lengan dihitung IK dua tulang tiap frame.
+- Arah siku diatur kutub (*pole*) yang berpindah halus antara posisi lengan turun dan terangkat (`pole_low`), supaya
+  lengan tidak melewati pose tangan-di-pinggang saat turun.
+- Target sentuh (tangan di kepala, jari di dagu) dihitung di ruang kepala, jadi tangan ikut kepala yang bergerak.
+- Telapak kaki dikunci (IK kaki) dan berat badan bergeser sedikit, jadi badan tetap seimbang.
+- Ada sedikit ayunan dan redaman (*settle*) setelah aksi, jadi tidak berhenti kaku.
+
+**Variasi per karakter** (seed = nomor karakter): tempo 0,90 sampai 1,12 kali, amplitudo 0,86 sampai 1,10, jumlah anggukan (2 atau 3), laju lambaian, arah miring kepala, dan tangan dominan (sekitar
+14% kidal, misalnya person2, person4, person24, person42). Metadata waktu wajah per klip (`attack`, `full`, `release`,
+`end`, `duration`, `hand`) ada di extras `agora_gestures` dan sudah disesuaikan dengan tempo karakter.
+
+**Opsi baru `rig_character.py`**:
+
+- `--no-gestures`: lewati klip gestur (lebih cepat saat hanya menguji jalan).
+- `--save-blend FILE.blend`: simpan sumber `.blend` (rangka, bobot, shape key, semua klip) sebelum ekspor.
+
+`build_characters.py` kini menjalankan Blender dengan `--python-exit-code 1` dan menghapus hasil lama dulu, jadi
+karakter yang gagal dibangun tidak lagi diam-diam memakai file lama.
+
+**Inspeksi visual**:
+
+```
+blender -b --factory-startup -noaudio --python assets/blender/character-rig/gesture_lab.py --   assets/person/person1/person.glb OUT_DIR --clips G_Surprised,G_ThumbsUp --frames 8 --hands
+```
+
+`--clips` dipisah koma. Jalankan satu proses Blender sekaligus (RAM).
+
+**Ukuran file**: sekitar 1,3 sampai 1,55 MB per karakter (sebelumnya sekitar 0,6 MB). Kenaikan terbesar dari
+morph target wajah. `gltf-transform` (meshopt dan kuantisasi) mengubah morph sparse menjadi penuh, jadi memotong ekor
+perpindahan kecil tidak mengecilkan file. Total 50 karakter sekitar 67 MB, dimuat bertahap.

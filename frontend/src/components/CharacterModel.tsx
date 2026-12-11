@@ -7,6 +7,8 @@ import {
   DoubleSide,
   FrontSide,
   Group,
+  LoopOnce,
+  LoopRepeat,
   Mesh,
   MeshStandardMaterial,
   Object3D,
@@ -18,6 +20,7 @@ import {
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import type { AnimName, AnimState, DesignSpeeds } from '../lib/crowd'
 import { simClock } from '../lib/simClock'
+import { faceEnvelope, GESTURE_CLIP, takeReaction, type Expression, type GestureMeta, type Reaction } from '../lib/expressions'
 import { CHARACTER_HEIGHT, shirtColorFor, unitFor } from './models'
 
 // Bahan pakaian yang diberi warna berbeda per orang (dicampur lembut dengan tekstur aslinya).
@@ -35,7 +38,9 @@ function fixTransparency(material: MeshStandardMaterial) {
   material.transparent = false
   material.depthWrite = true
   material.alphaTest = cutout ? 0.5 : 0
-  material.side = cutout ? DoubleSide : FrontSide
+  // Pakaian dua sisi: saat lengan terangkat tinggi kain di bahu bisa terlipat (segitiga terbalik); dengan satu sisi
+  // lipatan itu hilang dan tampak seperti lubang tembus ke latar.
+  material.side = cutout || OUTFIT_MATERIAL.test(material.name) ? DoubleSide : FrontSide
   material.needsUpdate = true
 }
 
@@ -129,6 +134,53 @@ function pickWeighted(weights: number[], u: number): number {
 }
 
 const isWalking = (clip: string) => clip === 'Walk' || clip === 'Stroll'
+
+// ---- MS-1: gestur sekali-main dan wajah
+const GESTURE_FADE_IN = 0.3 // detik; klip gestur mulai dan berakhir di pose berdiri, jadi peralihan cukup singkat
+const GESTURE_FADE_OUT = 0.45
+const FACE_STIFFNESS = 12 // otot wajah menyusul target (1/detik)
+// LOD wajah: lebih jauh dari ini wajah tidak terbaca di layar, jadi bobot morph dibuat tepat 0 (shader three.js
+// melewati morph berbobot 0). Gestur badan tetap dimainkan di jarak berapa pun.
+const FACE_LOD_DIST = 14
+const lodPos = new Vector3()
+const HOLD_ATTACK = 0.25
+const HOLD_RELEASE = 0.6
+// Raut dasar per keadaan (lemah): orang yang bicara tampak terlibat, pendengar menyimak, yang berpikir mengernyit.
+const BASE_MOOD: Partial<Record<AnimName, [Expression, number]>> = {
+  talk: ['engaged', 0.55],
+  listen: ['neutral_focus', 0.5],
+  think: ['thinking', 0.8],
+}
+
+interface FaceTarget {
+  mesh: Mesh
+  index: number[] // indeks morph per kunci wajah (-1 bila mesh ini tidak punya kunci itu)
+}
+
+interface ActiveGesture {
+  clip: string
+  action: AnimationAction
+  meta: GestureMeta | null
+  reaction: Reaction
+  ending: boolean
+}
+
+interface HeldExpression {
+  expression: Expression
+  intensity: number
+  start: number // waktu simulasi
+  until: number
+}
+
+/** Membaca string JSON dari extras glTF (userData). */
+function readJson<T>(value: unknown): T | null {
+  if (typeof value !== 'string') return null
+  try {
+    return JSON.parse(value) as T
+  } catch {
+    return null
+  }
+}
 const isIdle = (clip: string) => IDLE_CLIPS.includes(clip)
 
 /** Karakter berangka dari file .glb. Hanya dipasang jika file-nya ada (lihat Persona.tsx). */
@@ -136,7 +188,7 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
   const gltf = useGLTF(url)
 
   // Setiap orang memakai salinan sendiri dari model yang sama (aman untuk model berangka).
-  const { root, scale, offsetY, speeds, bones } = useMemo(() => {
+  const { root, scale, offsetY, speeds, bones, face } = useMemo(() => {
     const copy = cloneSkinned(gltf.scene) as Group
     const box = new Box3().setFromObject(copy)
     const size = box.getSize(new Vector3())
@@ -147,6 +199,23 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
 
     let walk = 1.1
     let stroll = 0.7
+    // MS-1: metadata dari Blender (rig_character.py): kunci wajah, preset ekspresi, dan waktu tiap gestur.
+    let keys: string[] = []
+    let presets: Record<string, Record<string, number>> = {}
+    let gestures: Record<string, GestureMeta> = {}
+    copy.traverse((obj: Object3D) => {
+      keys = readJson<string[]>(obj.userData?.agora_face_keys) ?? keys
+      presets = readJson<Record<string, Record<string, number>>>(obj.userData?.agora_expressions) ?? presets
+      gestures = readJson<Record<string, GestureMeta>>(obj.userData?.agora_gestures) ?? gestures
+    })
+    const faceTargets: FaceTarget[] = []
+    copy.traverse((obj: Object3D) => {
+      const m = obj as Mesh
+      if (m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences && keys.length) {
+        const index = keys.map((k) => m.morphTargetDictionary![k] ?? -1)
+        if (index.some((i) => i >= 0)) faceTargets.push({ mesh: m, index })
+      }
+    })
     copy.traverse((obj: Object3D) => {
       const w = obj.userData?.agora_walk_speed
       if (typeof w === 'number') walk = w
@@ -173,6 +242,7 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
       offsetY: -box.min.y * factor,
       speeds: { walk: walk * factor, stroll: stroll * factor } as DesignSpeeds,
       bones: { Neck: find('Neck'), Head: find('Head'), Chest: find('Chest'), Spine: find('Spine') },
+      face: { keys, presets, gestures, targets: faceTargets },
     }
   }, [gltf.scene, agentId])
 
@@ -189,6 +259,17 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
   const blend = useRef(new Map<AnimationAction, number>()).current // bobot mentah tiap klip yang sedang dicampur
   const blendTarget = useRef<AnimationAction | null>(null)
   const fadeTime = useRef(FADE)
+  const gesture = useRef<ActiveGesture | null>(null)
+  const held = useRef<HeldExpression | null>(null)
+  const faceNow = useRef(new Float32Array(face.keys.length)).current
+  const faceGoal = useRef(new Float32Array(face.keys.length)).current
+  const blink = useRef({ next: 1 + 4 * unitFor(agentId, 'kedip'), start: -1 })
+  const realTime = useRef(0)
+  if (import.meta.env.DEV) {
+    // MS-1, hanya dev: tes e2e membaca siapa pemilik model, klip yang diputar, dan nilai otot wajah saat ini.
+    root.userData.agoraAgent = agentId
+    root.userData.agoraFace = { keys: face.keys, values: faceNow }
+  }
 
   useEffect(() => {
     designSpeed.current = speeds
@@ -241,27 +322,67 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
     }
   }
 
-  useFrame(() => {
+  useFrame((state, realDelta) => {
     const dt = simClock.dt
     const time = simClock.time
     mixer.timeScale = simClock.speed // klip jalan, bicara, dan diam ikut dipercepat
     const s = anim.current
     const cur = current.current
+    const moving = s.name === 'walk' || s.name === 'stroll' || s.name === 'turn'
+
+    // ---- 0. MS-1: permintaan reaksi (gestur dan/atau ekspresi) dari pemicu yang bermakna.
+    const req = takeReaction(agentId)
+    if (req) {
+      if (req.expression && (!req.gesture || req.hold)) {
+        // ekspresi berdiri sendiri, atau ditahan lebih lama dari gesturnya
+        held.current = { expression: req.expression, intensity: req.intensity ?? 1, start: time, until: time + (req.hold ?? 2.5) }
+      }
+      const clip = req.gesture ? GESTURE_CLIP[req.gesture] : null
+      const act = clip ? actions[clip] : null
+      const g = gesture.current
+      // Gestur tidak diputar sambil berjalan (lengan dipakai mengayun); model lama tanpa klip G_* hanya berganti raut.
+      const allowed = act && !moving && (!g || g.ending || (req.priority ?? 0) >= (g.reaction.priority ?? 0))
+      if (act && allowed && !(g && !g.ending && g.clip === clip)) {
+        act.setLoop(LoopOnce, 1)
+        act.clampWhenFinished = true
+        gesture.current = { clip: clip!, action: act, meta: face.gestures[clip!] ?? null, reaction: req, ending: false }
+        if (!req.hold && req.expression) held.current = null
+      } else if (!act && req.expression && !req.hold) {
+        held.current = { expression: req.expression, intensity: req.intensity ?? 1, start: time, until: time + 2.5 }
+      }
+    }
+    let g = gesture.current
+    if (g && moving) {
+      g.ending = true // mulai berjalan: gestur dibatalkan, campuran kembali ke klip jalan
+    }
+    if (g && !g.ending && g.action.time >= g.action.getClip().duration - GESTURE_FADE_OUT) g.ending = true
+    if (g && g.ending && !blend.has(g.action)) {
+      gesture.current = null
+      g = null
+    }
 
     // ---- 1. Pilih klip. Berdiri berganti variasi setelah satu-dua putaran; bicara berganti gestur tiap beberapa detik.
     let wanted: string
     if (!cur || cur.name !== s.name) wanted = clipFor(s.name, time)
     else if (s.name === 'idle' && time > idleUntil.current) wanted = clipFor('idle', time)
     else if (s.name === 'talk' && time - talkSince.current > TALK_SWAP_SECONDS) wanted = clipFor('talk', time)
-    else wanted = cur.clip
+    else wanted = cur.clip.startsWith('G_') ? clipFor(s.name, time) : cur.clip
+    if (g && !g.ending) wanted = g.clip
 
     if (!cur || cur.clip !== wanted) {
       const next = action(wanted)
       const previous = cur ? action(cur.clip) : null
       if (next && next !== previous) {
         // Klip yang masih memudar (bobot > 0) dilanjutkan dari posisinya; hanya klip baru yang diatur ulang.
-        if (!blend.has(next)) {
+        // Klip gestur selalu diputar dari awal (antisipasi -> aksi -> tahan -> pemulihan).
+        if (wanted.startsWith('G_')) {
           next.reset()
+          next.play()
+          if (!blend.has(next)) blend.set(next, 0)
+        } else if (!blend.has(next)) {
+          next.reset()
+          next.setLoop(LoopRepeat, Infinity)
+          next.clampWhenFinished = false
           if (previous && cur && isWalking(cur.clip) && isWalking(wanted)) {
             // Walk <-> Stroll: lanjutkan di fase langkah yang sama supaya kaki tidak melompat.
             next.time = (previous.time / previous.getClip().duration) * next.getClip().duration
@@ -273,7 +394,13 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
           blend.set(next, 0)
         }
         blendTarget.current = next
-        fadeTime.current = !!cur && isIdle(cur.clip) && isIdle(wanted) ? IDLE_FADE : FADE
+        fadeTime.current = wanted.startsWith('G_')
+          ? GESTURE_FADE_IN
+          : cur?.clip.startsWith('G_') && !moving
+            ? GESTURE_FADE_OUT
+            : !!cur && isIdle(cur.clip) && isIdle(wanted)
+              ? IDLE_FADE
+              : FADE
       }
       if (isIdle(wanted)) {
         const duration = action(wanted)?.getClip().duration ?? 4
@@ -283,6 +410,7 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
       if (wanted.startsWith('Talk')) talkSince.current = time
     }
     current.current = { name: s.name, clip: wanted }
+    if (import.meta.env.DEV) root.userData.agoraClip = wanted // dibaca tes e2e
 
     // ---- 1b. Campur bobot klip. Total bobot SELALU 1: jika kurang, AnimationMixer mengisi sisanya dengan pose diam
     // rangka (A-pose, lengan terentang). fadeIn/fadeOut bawaan Three.js tidak menjamin itu saat keadaan berganti cepat
@@ -318,6 +446,7 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
       if (s.name === 'walk') act.timeScale = Math.min(1.7, Math.max(0.5, s.speed / ds.walk))
       else if (s.name === 'stroll') act.timeScale = Math.min(1.7, Math.max(0.5, s.speed / ds.stroll))
       else if (s.name === 'turn') act.timeScale = Math.min(1.9, Math.max(0.6, Math.abs(s.turnRate) / 1.8))
+      else if (wanted.startsWith('G_')) act.timeScale = 1 // tempo per karakter sudah dipanggang di klip
       else act.timeScale = 0.94 + 0.12 * unitFor(agentId, 'tempo')
     }
 
@@ -341,6 +470,67 @@ export function CharacterModel({ agentId, url, anim, designSpeed }: Props) {
     AXIS.set(Math.cos(yaw), 0, -Math.sin(yaw))
     addWorldRotation(bones.Spine, AXIS, lean.current.pitch)
     for (const b of layered) endLayer(b, layerState)
+
+    // ---- 4. MS-1: wajah. Lapisan (dari bawah): raut dasar keadaan, ekspresi yang ditahan, ekspresi gestur; lalu
+    // kedipan dan gerak rahang saat bicara. Tiap lapisan MENGGANTIKAN yang di bawahnya sesuai bobotnya (senyum dan
+    // cemberut tidak dijumlahkan). Otot wajah menyusul target dengan lembut, tidak pernah melompat.
+    const nk = face.keys.length
+    if (nk && face.targets.length) {
+      const rdt = Math.min(0.1, realDelta)
+      realTime.current += rdt
+      faceGoal.fill(0)
+      const layer = (expression: Expression | undefined, w: number) => {
+        if (!expression || w <= 0) return
+        const preset = face.presets[expression] ?? {}
+        for (let i = 0; i < nk; i++) faceGoal[i] = faceGoal[i] * (1 - w) + (preset[face.keys[i]] ?? 0) * w
+      }
+      const mood = BASE_MOOD[s.name]
+      if (mood) layer(mood[0], mood[1])
+      const h = held.current
+      if (h) {
+        if (time > h.until + HOLD_RELEASE) held.current = null
+        else {
+          const w = Math.min(1, (time - h.start) / HOLD_ATTACK) * Math.min(1, Math.max(0, (h.until + HOLD_RELEASE - time) / HOLD_RELEASE))
+          layer(h.expression, w * h.intensity)
+        }
+      }
+      const ga = gesture.current
+      if (ga && ga.meta) {
+        const w = faceEnvelope(ga.action.time, ga.meta) * (ga.reaction.intensity ?? 1) * (ga.meta.intensity ?? 1)
+        layer(ga.reaction.expression ?? ga.meta.face, ga.ending && !blend.has(ga.action) ? 0 : w)
+      }
+      const iBlink = face.keys.indexOf('Blink')
+      const iJaw = face.keys.indexOf('JawOpen')
+      const iWide = face.keys.indexOf('EyeWide')
+      // Kedipan: tiap 2-6 detik (waktu nyata), 0,16 detik; mata yang terbelalak berkedip lebih jarang.
+      const bl = blink.current
+      const rt = realTime.current
+      if (rt > bl.next) {
+        bl.start = rt
+        bl.next = rt + 2 + 4 * Math.random() + (iWide >= 0 && faceGoal[iWide] > 0.5 ? 2 : 0)
+      }
+      if (iBlink >= 0 && bl.start >= 0 && rt - bl.start < 0.16) {
+        faceGoal[iBlink] = Math.max(faceGoal[iBlink], Math.sin((Math.PI * (rt - bl.start)) / 0.16))
+      }
+      if (iJaw >= 0 && s.name === 'talk') {
+        // suku kata: dua gelombang tak sebanding, jadi mulut tidak membuka-tutup seperti metronom
+        const syl = 0.5 + 0.5 * Math.sin(time * 11.3 + 1.7) * Math.sin(time * 4.1)
+        faceGoal[iJaw] = Math.max(faceGoal[iJaw], 0.05 + 0.22 * syl)
+      }
+      const far = root.getWorldPosition(lodPos).distanceTo(state.camera.position) > FACE_LOD_DIST
+      if (far) faceGoal.fill(0)
+      const kf = 1 - Math.exp(-FACE_STIFFNESS * rdt)
+      for (let i = 0; i < nk; i++) {
+        // kedipan perlu cepat; selain itu menyusul lembut
+        const k = i === iBlink ? 1 - Math.exp(-40 * rdt) : kf
+        faceNow[i] += (faceGoal[i] - faceNow[i]) * k
+        if (far && faceNow[i] < 0.004) faceNow[i] = 0
+      }
+      for (const t of face.targets) {
+        const inf = t.mesh.morphTargetInfluences!
+        for (let i = 0; i < nk; i++) if (t.index[i] >= 0) inf[t.index[i]] = faceNow[i]
+      }
+    }
   })
 
   return (

@@ -13,7 +13,8 @@ export interface Interaction {
   stand: [number, number] | null // tempat berdiri saat bercakap
   duration: number // detik gestur bicara/dengar setelah tiba
   text?: string // kalimat yang diucapkan (hanya untuk role 'speak')
-  emotion?: string // engine agen: ditampilkan di gelembung
+  emotion?: string // engine agen: emosi pembicara, diperagakan wajah dan gestur (MS-1), tidak ditulis sebagai teks
+  expressedStance?: string // engine agen: sikap yang diungkapkan (support/neutral/oppose), memilih gestur pembicara
 }
 
 // Catatan perilaku per orang yang ditampilkan di panel profil. Semuanya berasal dari event engine.
