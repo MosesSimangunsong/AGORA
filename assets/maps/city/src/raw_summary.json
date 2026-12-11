@@ -1,0 +1,824 @@
+{
+ "balai-kota": {
+  "size": [
+   16.0,
+   12.006,
+   17.45
+  ],
+  "triangles": 10310,
+  "materials": [
+   "CTY_Andesite",
+   "CTY_Tile",
+   "CTY_PlasterWhite",
+   "CTY_Trim",
+   "CTY_GlassDark",
+   "CTY_SignGreen",
+   "CTY_Teak",
+   "CTY_Charcoal",
+   "CTY_Concrete",
+   "CTY_Roof",
+   "CTY_Gold",
+   "CTY_Black",
+   "CTY_White",
+   "CTY_Flag",
+   "CTY_Lamp",
+   "CTY_Plant"
+  ],
+  "bytes": 898464,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.45304,
+   0.0
+  ]
+ },
+ "menara-kantor": {
+  "size": [
+   14.4,
+   17.0,
+   37.1
+  ],
+  "triangles": 4704,
+  "materials": [
+   "CTY_Granite",
+   "CTY_Curtain",
+   "CTY_Glass",
+   "CTY_Tile",
+   "CTY_Teak",
+   "CTY_Gold",
+   "CTY_GlassDark",
+   "CTY_Steel",
+   "CTY_Alu",
+   "CTY_ConcreteDark",
+   "CTY_Charcoal",
+   "CTY_Lamp",
+   "CTY_TrafficRed"
+  ],
+  "bytes": 515056,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -1.3,
+   0.0
+  ]
+ },
+ "apartemen": {
+  "size": [
+   14.33,
+   11.97,
+   21.8
+  ],
+  "triangles": 3716,
+  "materials": [
+   "CTY_PlasterWhite",
+   "CTY_ShopGlass",
+   "CTY_Charcoal",
+   "CTY_Red",
+   "CTY_SignText",
+   "CTY_Gold",
+   "CTY_Apartment",
+   "CTY_Glass",
+   "CTY_Steel",
+   "CTY_Pink",
+   "CTY_Plant",
+   "CTY_SignBlue",
+   "CTY_White",
+   "CTY_ConcreteDark"
+  ],
+  "bytes": 383736,
+  "zmin": 0.0,
+  "offset": [
+   0.115,
+   -0.535,
+   0.0
+  ]
+ },
+ "kantor-pos": {
+  "size": [
+   14.3,
+   10.05,
+   8.5
+  ],
+  "triangles": 3826,
+  "materials": [
+   "CTY_Andesite",
+   "CTY_PlasterWhite",
+   "CTY_Trim",
+   "CTY_GlassDark",
+   "CTY_Orange",
+   "CTY_Charcoal",
+   "CTY_Concrete",
+   "CTY_Roof",
+   "CTY_Black",
+   "CTY_Gold"
+  ],
+  "bytes": 445808,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.075,
+   0.0
+  ]
+ },
+ "gedung-bank": {
+  "size": [
+   14.12,
+   9.32,
+   10.4
+  ],
+  "triangles": 3372,
+  "materials": [
+   "CTY_Granite",
+   "CTY_Glass",
+   "CTY_Steel",
+   "CTY_GlassDark",
+   "CTY_PlasterWhite",
+   "CTY_Alu",
+   "CTY_SignBlue",
+   "CTY_SignText",
+   "CTY_Yellow",
+   "CTY_Concrete",
+   "CTY_Charcoal"
+  ],
+  "bytes": 381424,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.94,
+   -0.0
+  ]
+ },
+ "ruko-a": {
+  "size": [
+   5.1,
+   8.841,
+   12.9
+  ],
+  "triangles": 3576,
+  "materials": [
+   "CTY_PlasterCream",
+   "CTY_ShopGlass",
+   "CTY_Charcoal",
+   "CTY_GlassDark",
+   "CTY_Yellow",
+   "CTY_Red",
+   "CTY_Paper",
+   "CTY_Concrete",
+   "CTY_AwningRed",
+   "CTY_Trim",
+   "CTY_ConcreteDark",
+   "CTY_Steel",
+   "CTY_Orange",
+   "CTY_White"
+  ],
+  "bytes": 457812,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.1794,
+   0.0
+  ]
+ },
+ "ruko-b": {
+  "size": [
+   5.1,
+   8.841,
+   9.4
+  ],
+  "triangles": 2752,
+  "materials": [
+   "CTY_PlasterSalmon",
+   "CTY_ShopGlass",
+   "CTY_Charcoal",
+   "CTY_GlassDark",
+   "CTY_Red",
+   "CTY_Concrete",
+   "CTY_AwningGreen",
+   "CTY_Green",
+   "CTY_SignText",
+   "CTY_Trim",
+   "CTY_ConcreteDark",
+   "CTY_Steel",
+   "CTY_SignBlue",
+   "CTY_White"
+  ],
+  "bytes": 404720,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.1794,
+   0.0
+  ]
+ },
+ "ruko-c": {
+  "size": [
+   5.1,
+   8.841,
+   16.4
+  ],
+  "triangles": 4248,
+  "materials": [
+   "CTY_PlasterTeal",
+   "CTY_ShopGlass",
+   "CTY_Charcoal",
+   "CTY_GlassDark",
+   "CTY_Yellow",
+   "CTY_Paper",
+   "CTY_Concrete",
+   "CTY_AwningCream",
+   "CTY_Trim",
+   "CTY_White",
+   "CTY_ConcreteDark",
+   "CTY_Steel",
+   "CTY_Orange"
+  ],
+  "bytes": 493380,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.1794,
+   0.0
+  ]
+ },
+ "ruko-d": {
+  "size": [
+   5.1,
+   8.841,
+   12.9
+  ],
+  "triangles": 3592,
+  "materials": [
+   "CTY_PlasterSky",
+   "CTY_ShopGlass",
+   "CTY_Shutter",
+   "CTY_Steel",
+   "CTY_Yellow",
+   "CTY_Paper",
+   "CTY_Red",
+   "CTY_Concrete",
+   "CTY_AwningBlue",
+   "CTY_Charcoal",
+   "CTY_SignBlue",
+   "CTY_SignText",
+   "CTY_Trim",
+   "CTY_GlassDark",
+   "CTY_ConcreteDark",
+   "CTY_White"
+  ],
+  "bytes": 491884,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.1794,
+   0.0
+  ]
+ },
+ "ruko-e": {
+  "size": [
+   5.1,
+   8.841,
+   12.9
+  ],
+  "triangles": 3664,
+  "materials": [
+   "CTY_PlasterWhite",
+   "CTY_ShopGlass",
+   "CTY_Charcoal",
+   "CTY_GlassDark",
+   "CTY_Paper",
+   "CTY_Red",
+   "CTY_Concrete",
+   "CTY_AwningRed",
+   "CTY_Yellow",
+   "CTY_Trim",
+   "CTY_ConcreteDark",
+   "CTY_Steel",
+   "CTY_Orange",
+   "CTY_White"
+  ],
+  "bytes": 461964,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.1794,
+   0.0
+  ]
+ },
+ "ruko-f": {
+  "size": [
+   5.1,
+   8.841,
+   9.4
+  ],
+  "triangles": 3096,
+  "materials": [
+   "CTY_PlasterCream",
+   "CTY_ShopGlass",
+   "CTY_Shutter",
+   "CTY_Steel",
+   "CTY_Red",
+   "CTY_Green",
+   "CTY_Paper",
+   "CTY_Concrete",
+   "CTY_AwningGreen",
+   "CTY_Charcoal",
+   "CTY_Navy",
+   "CTY_Yellow",
+   "CTY_Trim",
+   "CTY_GlassDark",
+   "CTY_ConcreteDark",
+   "CTY_SignBlue",
+   "CTY_White"
+  ],
+  "bytes": 460856,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.1794,
+   0.0
+  ]
+ },
+ "pendopo": {
+  "size": [
+   8.5,
+   8.75,
+   7.9
+  ],
+  "triangles": 3388,
+  "materials": [
+   "CTY_Andesite",
+   "CTY_Tile",
+   "CTY_Teak",
+   "CTY_Sirap",
+   "CTY_Gold",
+   "CTY_AwningRed"
+  ],
+  "bytes": 358608,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.125,
+   0.0
+  ]
+ },
+ "tugu-kota": {
+  "size": [
+   2.2,
+   2.2,
+   13.039
+  ],
+  "triangles": 1950,
+  "materials": [
+   "CTY_Andesite",
+   "CTY_Granite",
+   "CTY_Trim",
+   "CTY_Gold",
+   "CTY_Charcoal",
+   "CTY_PlasterWhite"
+  ],
+  "bytes": 260532,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "halte-bus": {
+  "size": [
+   4.5,
+   2.008,
+   2.92
+  ],
+  "triangles": 1684,
+  "materials": [
+   "CTY_Concrete",
+   "CTY_SignBlue",
+   "CTY_Alu",
+   "CTY_Glass",
+   "CTY_Red",
+   "CTY_Yellow",
+   "CTY_Green",
+   "CTY_Orange",
+   "CTY_White",
+   "CTY_Paper",
+   "CTY_Steel",
+   "CTY_Charcoal",
+   "CTY_SignText"
+  ],
+  "bytes": 203180,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.054,
+   0.0
+  ]
+ },
+ "lampu-jalan": {
+  "size": [
+   0.4,
+   1.85,
+   8.02
+  ],
+  "triangles": 236,
+  "materials": [
+   "CTY_Concrete",
+   "CTY_Steel",
+   "CTY_Lamp",
+   "CTY_SignBlue"
+  ],
+  "bytes": 113616,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.725,
+   0.0
+  ]
+ },
+ "lampu-lalulintas": {
+  "size": [
+   0.485,
+   0.64,
+   3.8
+  ],
+  "triangles": 676,
+  "materials": [
+   "CTY_Concrete",
+   "CTY_Charcoal",
+   "CTY_TrafficGreen",
+   "CTY_TrafficAmber",
+   "CTY_TrafficRed",
+   "CTY_Black",
+   "CTY_Yellow"
+  ],
+  "bytes": 137532,
+  "zmin": 0.0,
+  "offset": [
+   0.0625,
+   -0.14,
+   0.0
+  ]
+ },
+ "rambu-jalan": {
+  "size": [
+   1.52,
+   1.34,
+   3.48
+  ],
+  "triangles": 2328,
+  "materials": [
+   "CTY_Concrete",
+   "CTY_Steel",
+   "CTY_SignGreen",
+   "CTY_SignText",
+   "CTY_SignBlue",
+   "CTY_White",
+   "CTY_Black"
+  ],
+  "bytes": 236608,
+  "zmin": 0.0,
+  "offset": [
+   0.46,
+   -0.55,
+   0.0
+  ]
+ },
+ "bangku-kota": {
+  "size": [
+   1.8,
+   0.53,
+   0.85
+  ],
+  "triangles": 572,
+  "materials": [
+   "CTY_Charcoal",
+   "CTY_Teak"
+  ],
+  "bytes": 108828,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.005,
+   0.0
+  ]
+ },
+ "tempat-sampah": {
+  "size": [
+   0.98,
+   0.466,
+   0.98
+  ],
+  "triangles": 715,
+  "materials": [
+   "CTY_Steel",
+   "CTY_Green",
+   "CTY_White",
+   "CTY_Yellow"
+  ],
+  "bytes": 37796,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.007,
+   -0.0
+  ]
+ },
+ "pohon-glodokan": {
+  "size": [
+   1.993,
+   2.028,
+   8.083
+  ],
+  "triangles": 664,
+  "materials": [
+   "CTY_Charcoal",
+   "CTY_Soil",
+   "CTY_Bark",
+   "CTY_Leaf"
+  ],
+  "bytes": 198100,
+  "zmin": 0.0,
+  "offset": [
+   -0.00384,
+   -0.00353,
+   0.0
+  ]
+ },
+ "pohon-trembesi": {
+  "size": [
+   6.992,
+   6.919,
+   5.955
+  ],
+  "triangles": 1324,
+  "materials": [
+   "CTY_Bark",
+   "CTY_Leaf",
+   "CTY_Andesite"
+  ],
+  "bytes": 272420,
+  "zmin": 0.0,
+  "offset": [
+   0.28944,
+   -0.26175,
+   0.0
+  ]
+ },
+ "pot-bunga": {
+  "size": [
+   1.6,
+   0.6,
+   1.004
+  ],
+  "triangles": 316,
+  "materials": [
+   "CTY_Concrete",
+   "CTY_Soil",
+   "CTY_Plant",
+   "CTY_Pink",
+   "CTY_Red",
+   "CTY_Yellow"
+  ],
+  "bytes": 120264,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "meja-kafe": {
+  "size": [
+   2.2,
+   2.2,
+   2.46
+  ],
+  "triangles": 856,
+  "materials": [
+   "CTY_Charcoal",
+   "CTY_Teak",
+   "CTY_AwningCream",
+   "CTY_White"
+  ],
+  "bytes": 129800,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "gerobak-bakso": {
+  "size": [
+   2.402,
+   1.41,
+   2.05
+  ],
+  "triangles": 1416,
+  "materials": [
+   "CTY_Teak",
+   "CTY_SignBlue",
+   "CTY_Yellow",
+   "CTY_Glass",
+   "CTY_Paper",
+   "CTY_Steel",
+   "CTY_Alu",
+   "CTY_Rubber",
+   "CTY_Red"
+  ],
+  "bytes": 159252,
+  "zmin": 0.0,
+  "offset": [
+   -0.15089,
+   -0.205,
+   0.0
+  ]
+ },
+ "mobil-sedan-putih": {
+  "size": [
+   1.88,
+   4.634,
+   1.502
+  ],
+  "triangles": 1156,
+  "materials": [
+   "CTY_CarWhite",
+   "CTY_GlassDark",
+   "CTY_Rubber",
+   "CTY_Chrome",
+   "CTY_Headlight",
+   "CTY_Taillight",
+   "CTY_Black",
+   "CTY_Charcoal",
+   "CTY_White"
+  ],
+  "bytes": 67100,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ]
+ },
+ "mobil-sedan-merah": {
+  "size": [
+   1.88,
+   4.634,
+   1.502
+  ],
+  "triangles": 1218,
+  "materials": [
+   "CTY_CarRed",
+   "CTY_GlassDark",
+   "CTY_Rubber",
+   "CTY_Chrome",
+   "CTY_Headlight",
+   "CTY_Taillight",
+   "CTY_Black",
+   "CTY_Charcoal",
+   "CTY_White"
+  ],
+  "bytes": 70100,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ]
+ },
+ "mobil-mpv-silver": {
+  "size": [
+   1.87,
+   4.534,
+   1.762
+  ],
+  "triangles": 1140,
+  "materials": [
+   "CTY_CarSilver",
+   "CTY_GlassDark",
+   "CTY_Rubber",
+   "CTY_Chrome",
+   "CTY_Headlight",
+   "CTY_Taillight",
+   "CTY_Black",
+   "CTY_Charcoal",
+   "CTY_White"
+  ],
+  "bytes": 66524,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ]
+ },
+ "mobil-mpv-hitam": {
+  "size": [
+   1.87,
+   4.534,
+   1.762
+  ],
+  "triangles": 1208,
+  "materials": [
+   "CTY_CarBlack",
+   "CTY_GlassDark",
+   "CTY_Rubber",
+   "CTY_Chrome",
+   "CTY_Headlight",
+   "CTY_Taillight",
+   "CTY_Black",
+   "CTY_Charcoal",
+   "CTY_White"
+  ],
+  "bytes": 69560,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ]
+ },
+ "taksi": {
+  "size": [
+   1.88,
+   4.634,
+   1.672
+  ],
+  "triangles": 1334,
+  "materials": [
+   "CTY_CarBlue",
+   "CTY_GlassDark",
+   "CTY_Rubber",
+   "CTY_Chrome",
+   "CTY_Headlight",
+   "CTY_Taillight",
+   "CTY_Black",
+   "CTY_Charcoal",
+   "CTY_White",
+   "CTY_Yellow",
+   "CTY_SignBlue"
+  ],
+  "bytes": 77856,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ]
+ },
+ "angkot": {
+  "size": [
+   1.635,
+   4.032,
+   2.172
+  ],
+  "triangles": 1207,
+  "materials": [
+   "CTY_Angkot",
+   "CTY_GlassDark",
+   "CTY_White",
+   "CTY_Charcoal",
+   "CTY_Navy",
+   "CTY_Rubber",
+   "CTY_Chrome",
+   "CTY_Headlight",
+   "CTY_Taillight",
+   "CTY_Yellow",
+   "CTY_Black",
+   "CTY_Steel"
+  ],
+  "bytes": 72652,
+  "zmin": 0.0,
+  "offset": [
+   0.0025,
+   -0.006,
+   0.00752
+  ]
+ },
+ "parkir-motor": {
+  "size": [
+   3.4,
+   1.9,
+   1.018
+  ],
+  "triangles": 2012,
+  "materials": [
+   "CTY_Concrete",
+   "CTY_Rubber",
+   "CTY_Red",
+   "CTY_Black",
+   "CTY_Charcoal",
+   "CTY_Steel",
+   "CTY_Headlight",
+   "CTY_SignBlue",
+   "CTY_White"
+  ],
+  "bytes": 208536,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

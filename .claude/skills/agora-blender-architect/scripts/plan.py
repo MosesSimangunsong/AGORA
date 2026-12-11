@@ -156,6 +156,34 @@ def prompts(d, base):
     return "\n\n".join(lines) + "\n"
 
 
+def briefs(d, base):
+    """Brief modeling per aset untuk skill blender-3d-artist (jalur utama, tanpa Meshy)."""
+    runner = ".claude/skills/blender-3d-artist/scripts/run_asset.py"
+    lines = [
+        "# " + d["theme"] + " : brief modeling Blender",
+        "Jalur utama: bangun tiap aset sendiri dengan skill blender-3d-artist (bkit). Satu skrip per jenis "
+        "di src/<id>.py dari templates/asset_template.py; META.size = [X lebar, Y kedalaman, Z tinggi] "
+        "Blender (= size manifest [x, z, y]); depan -Y Blender (glTF +Z); dasar-tengah di origin. "
+        "meshy.md hanya fallback bila pengguna memintanya.",
+        "Gaya bersama: " + d["style"] + ".",
+    ]
+    for a in sorted(d["assets"], key=lambda a: (not a["required"], a["category"], a["id"])):
+        w, depth, h = a["size"]
+        key = a["id"]
+        src = (base / "src" / (key + ".py")).as_posix()
+        lines.extend([
+            "## " + a["category"] + " / " + key + (" (wajib)" if a["required"] else " (opsional)"),
+            f"- Brief: {a['brief']}",
+            f"- META: name={key!r}, size=[{w}, {depth}, {h}], tris_budget={a['triangles']}, "
+            f"instans={len(a.get('placements', []))}",
+            f"- Skrip: {src}",
+            f"- Build: blender -b --factory-startup --python-exit-code 1 -P {runner} -- {src} "
+            f"--out {(base / 'src' / 'out' / key).as_posix()} --bake 1024 --lod --publish "
+            f"{(base / a['file']).as_posix()}",
+        ])
+    return "\n\n".join(lines) + "\n"
+
+
 if __name__ == "__main__":
     theme = " ".join(sys.argv[1:])
     base = root(theme)
@@ -164,5 +192,6 @@ if __name__ == "__main__":
     if not path.exists():
         save(path, initial(theme))
     d = json.loads(path.read_text(encoding="utf8"))
-    (base / "meshy.md").write_text(prompts(d, base), encoding="utf8")
+    (base / "modeling.md").write_text(briefs(d, base), encoding="utf8")
+    (base / "meshy.md").write_text(prompts(d, base), encoding="utf8")  # fallback opsional
     print(path)

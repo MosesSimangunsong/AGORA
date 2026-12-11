@@ -6,6 +6,7 @@ description: Alur ekspor, pemeriksaan, optimasi, dan verifikasi aset GLB (Blende
 # Alur aset GLB AGORA
 
 1. **Cek Blender**: MCP `blender` harus terhubung (di Blender: tab N > "MCP for Blender" > Start MCP Server, port 9876). Lihat scene dengan tool scene-info sebelum mengubah apa pun.
+1a. **Aset baru?** Bangun sendiri dengan skill `blender-3d-artist` (bkit + `run_asset.py`: render inspeksi, bake atlas PBR, LOD, GLB). Jangan memakai Meshy kecuali diminta pengguna.
 1b. **Karakter bergerak?** Model statis tidak bisa berjalan. Pasang rangka dan klip dengan `assets/blender/character-rig/rig_character.py` (lihat README di folder itu), lalu cek 3 sudut di Blender sebelum disalin ke `public/models/`.
 2. **Ekspor** dengan glTF I/O: format GLB, "+Y Up". Karakter menghadap +Z (di Blender menghadap -Y). Aturan lengkap ada di `frontend/public/models/README.md`.
 3. **Periksa** (dari folder `frontend`): `npm run glb:inspect -- path/model.glb`. Pastikan material, animasi/skeleton, dan morph target yang dibutuhkan masih ada.

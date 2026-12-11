@@ -1,0 +1,508 @@
+{
+ "name": "Espresso",
+ "meta": {
+  "name": "Espresso",
+  "category": "appliance",
+  "size": [
+   0.3,
+   0.855,
+   0.48
+  ],
+  "tris_budget": 90000,
+  "texture": 2048,
+  "closeups": [
+   [
+    "gauge",
+    [
+     "Gauge"
+    ],
+    [
+     0.0,
+     -1.0,
+     0.05
+    ]
+   ],
+   [
+    "group",
+    [
+     "GroupHead",
+     "Portafilter",
+     "GroupLever",
+     "ShotCup"
+    ],
+    [
+     0.6,
+     -1.0,
+     0.25
+    ]
+   ],
+   [
+    "knob_wand",
+    [
+     "SteamKnob",
+     "SteamWand"
+    ],
+    [
+     -0.5,
+     -1.0,
+     0.2
+    ]
+   ],
+   [
+    "drip_logo",
+    [
+     "DripTray",
+     "Logo"
+    ],
+    [
+     0.25,
+     -1.0,
+     0.45
+    ]
+   ],
+   [
+    "back",
+    [
+     "Body",
+     "PowerInlet",
+     "PowerCord",
+     "Screw"
+    ],
+    [
+     0.4,
+     1.0,
+     0.3
+    ]
+   ],
+   [
+    "cord",
+    [
+     "PowerCord",
+     "PowerInlet"
+    ],
+    [
+     0.7,
+     1.0,
+     0.45
+    ]
+   ],
+   [
+    "lid",
+    [
+     "ReservoirLid",
+     "CupRail",
+     "TopCup"
+    ],
+    [
+     0.3,
+     -0.5,
+     1.0
+    ]
+   ]
+  ]
+ },
+ "status": "CHECK_VISUAL",
+ "seconds": 1027.5,
+ "blender": "5.3.0",
+ "inspect": {
+  "objects": 85,
+  "tris_total": 48952,
+  "dims": [
+   0.3037,
+   0.8554,
+   0.4785
+  ],
+  "errors": 0,
+  "asset_issues": []
+ },
+ "renders": [
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_beauty_front.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_beauty_three_quarter.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_beauty_side.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_beauty_back_three_quarter.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_clay_three_quarter.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_clay_side.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_wire_three_quarter.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\src_wire_side.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_gauge_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_group_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_knob_wand_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_drip_logo_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_back_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_cord_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\close_lid_beauty_custom.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\baked_beauty_three_quarter.png",
+  "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\renders\\baked_beauty_back_three_quarter.png"
+ ],
+ "glb": [
+  {
+   "file": "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\Espresso.glb",
+   "bytes": 6907640,
+   "nodes": 86,
+   "meshes": 85,
+   "primitives": 85,
+   "tris": 48952,
+   "materials": [
+    "Espresso_Baked",
+    "Espresso_Glass",
+    "Espresso_Lamp"
+   ],
+   "textures": 3,
+   "images": [
+    {
+     "name": "Espresso_normal",
+     "mime": "image/png",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 767680
+    },
+    {
+     "name": "Espresso_orm",
+     "mime": "image/png",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 3201398
+    },
+    {
+     "name": "Espresso_basecolor",
+     "mime": "image/png",
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 981698
+    }
+   ],
+   "extensions": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_ior"
+   ],
+   "bbox_yup": {
+    "min": [
+     -0.1519,
+     0.0,
+     -0.3809
+    ],
+    "max": [
+     0.1519,
+     0.4785,
+     0.4745
+    ]
+   },
+   "node_names": [
+    "Espresso_Body",
+    "Espresso_CupRail",
+    "Espresso_CupRail_Post_01",
+    "Espresso_CupRail_Post_02",
+    "Espresso_CupRail_Post_03",
+    "Espresso_CupRail_Post_04",
+    "Espresso_CupRail_Post_05",
+    "Espresso_CupRail_Post_06",
+    "Espresso_DripTray",
+    "Espresso_DripTray_Grille",
+    "Espresso_DripTray_Lip",
+    "Espresso_Foot_01",
+    "Espresso_Foot_02",
+    "Espresso_Foot_03",
+    "Espresso_Foot_04",
+    "Espresso_Gauge_Bezel",
+    "Espresso_Gauge_Face",
+    "Espresso_Gauge_Glass",
+    "Espresso_Gauge_Hub",
+    "Espresso_Gauge_Needle",
+    "Espresso_Gauge_Num00",
+    "Espresso_Gauge_Num04",
+    "Espresso_Gauge_Num08",
+    "Espresso_Gauge_Num12",
+    "Espresso_Gauge_Num16",
+    "Espresso_GroupFlange",
+    "Espresso_GroupHead",
+    "Espresso_GroupLever",
+    "Espresso_GroupLever_Ball",
+    "Espresso_GroupNeck",
+    "Espresso_Lamp",
+    "Espresso_Lamp_Bezel",
+    "Espresso_Logo",
+    "Espresso_Portafilter_Basket",
+    "Espresso_Portafilter_Ferrule",
+    "Espresso_Portafilter_Grip",
+    "Espresso_Portafilter_LugL",
+    "Espresso_Portafilter_LugR",
+    "Espresso_Portafilter_NozzleL",
+    "Espresso_Portafilter_NozzleR",
+    "Espresso_Portafilter_Spout",
+    "Espresso_PowerCord",
+    "Espresso_PowerCord_Connector",
+    "Espresso_PowerCord_Plug",
+    "Espresso_PowerInlet",
+    "Espresso_ReservoirLid",
+    "Espresso_ReservoirLid_Hinge",
+    "Espresso_ReservoirLid_Tab",
+    "Espresso_Screw_01",
+    "Espresso_Screw_02",
+    "Espresso_Screw_03",
+    "Espresso_Screw_04",
+    "Espresso_Screw_05",
+    "Espresso_Screw_06",
+    "Espresso_Screw_07",
+    "Espresso_Screw_08",
+    "Espresso_Screw_09",
+    "Espresso_Screw_10",
+    "Espresso_Screw_11",
+    "Espresso_Screw_12"
+   ]
+  },
+  {
+   "file": "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\Espresso_LOD1.glb",
+   "bytes": 2985104,
+   "nodes": 86,
+   "meshes": 85,
+   "primitives": 85,
+   "tris": 26644,
+   "materials": [
+    "Espresso_Baked",
+    "Espresso_Glass",
+    "Espresso_Lamp"
+   ],
+   "textures": 3,
+   "images": [
+    {
+     "name": "Espresso_normal",
+     "mime": "image/png",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 282394
+    },
+    {
+     "name": "Espresso_orm",
+     "mime": "image/png",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 998970
+    },
+    {
+     "name": "Espresso_basecolor",
+     "mime": "image/png",
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 443597
+    }
+   ],
+   "extensions": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_ior"
+   ],
+   "bbox_yup": {
+    "min": [
+     -0.1519,
+     -0.0,
+     -0.3809
+    ],
+    "max": [
+     0.1519,
+     0.4785,
+     0.4745
+    ]
+   },
+   "node_names": [
+    "Espresso_Body_LOD1",
+    "Espresso_CupRail_LOD1",
+    "Espresso_CupRail_Post_01_LOD1",
+    "Espresso_CupRail_Post_02_LOD1",
+    "Espresso_CupRail_Post_03_LOD1",
+    "Espresso_CupRail_Post_04_LOD1",
+    "Espresso_CupRail_Post_05_LOD1",
+    "Espresso_CupRail_Post_06_LOD1",
+    "Espresso_DripTray_Grille_LOD1",
+    "Espresso_DripTray_Lip_LOD1",
+    "Espresso_DripTray_LOD1",
+    "Espresso_Foot_01_LOD1",
+    "Espresso_Foot_02_LOD1",
+    "Espresso_Foot_03_LOD1",
+    "Espresso_Foot_04_LOD1",
+    "Espresso_Gauge_Bezel_LOD1",
+    "Espresso_Gauge_Face_LOD1",
+    "Espresso_Gauge_Glass_LOD1",
+    "Espresso_Gauge_Hub_LOD1",
+    "Espresso_Gauge_Needle_LOD1",
+    "Espresso_Gauge_Num00_LOD1",
+    "Espresso_Gauge_Num04_LOD1",
+    "Espresso_Gauge_Num08_LOD1",
+    "Espresso_Gauge_Num12_LOD1",
+    "Espresso_Gauge_Num16_LOD1",
+    "Espresso_GroupFlange_LOD1",
+    "Espresso_GroupHead_LOD1",
+    "Espresso_GroupLever_Ball_LOD1",
+    "Espresso_GroupLever_LOD1",
+    "Espresso_GroupNeck_LOD1",
+    "Espresso_Lamp_Bezel_LOD1",
+    "Espresso_Lamp_LOD1",
+    "Espresso_Logo_LOD1",
+    "Espresso_Portafilter_Basket_LOD1",
+    "Espresso_Portafilter_Ferrule_LOD1",
+    "Espresso_Portafilter_Grip_LOD1",
+    "Espresso_Portafilter_LugL_LOD1",
+    "Espresso_Portafilter_LugR_LOD1",
+    "Espresso_Portafilter_NozzleL_LOD1",
+    "Espresso_Portafilter_NozzleR_LOD1",
+    "Espresso_Portafilter_Spout_LOD1",
+    "Espresso_PowerCord_Connector_LOD1",
+    "Espresso_PowerCord_LOD1",
+    "Espresso_PowerCord_Plug_LOD1",
+    "Espresso_PowerInlet_LOD1",
+    "Espresso_ReservoirLid_Hinge_LOD1",
+    "Espresso_ReservoirLid_LOD1",
+    "Espresso_ReservoirLid_Tab_LOD1",
+    "Espresso_Screw_01_LOD1",
+    "Espresso_Screw_02_LOD1",
+    "Espresso_Screw_03_LOD1",
+    "Espresso_Screw_04_LOD1",
+    "Espresso_Screw_05_LOD1",
+    "Espresso_Screw_06_LOD1",
+    "Espresso_Screw_07_LOD1",
+    "Espresso_Screw_08_LOD1",
+    "Espresso_Screw_09_LOD1",
+    "Espresso_Screw_10_LOD1",
+    "Espresso_Screw_11_LOD1",
+    "Espresso_Screw_12_LOD1"
+   ]
+  },
+  {
+   "file": "e:\\Semester 7\\synapse\\agora\\assets\\blender\\props\\espresso-machine\\iter5\\Espresso_LOD2.glb",
+   "bytes": 1260288,
+   "nodes": 86,
+   "meshes": 85,
+   "primitives": 85,
+   "tris": 13248,
+   "materials": [
+    "Espresso_Baked",
+    "Espresso_Glass",
+    "Espresso_Lamp"
+   ],
+   "textures": 3,
+   "images": [
+    {
+     "name": "Espresso_normal",
+     "mime": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 100654
+    },
+    {
+     "name": "Espresso_orm",
+     "mime": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 299385
+    },
+    {
+     "name": "Espresso_basecolor",
+     "mime": "image/png",
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 169940
+    }
+   ],
+   "extensions": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_ior"
+   ],
+   "bbox_yup": {
+    "min": [
+     -0.1519,
+     -0.0,
+     -0.3809
+    ],
+    "max": [
+     0.1519,
+     0.4785,
+     0.4745
+    ]
+   },
+   "node_names": [
+    "Espresso_Body_LOD2",
+    "Espresso_CupRail_LOD2",
+    "Espresso_CupRail_Post_01_LOD2",
+    "Espresso_CupRail_Post_02_LOD2",
+    "Espresso_CupRail_Post_03_LOD2",
+    "Espresso_CupRail_Post_04_LOD2",
+    "Espresso_CupRail_Post_05_LOD2",
+    "Espresso_CupRail_Post_06_LOD2",
+    "Espresso_DripTray_Grille_LOD2",
+    "Espresso_DripTray_Lip_LOD2",
+    "Espresso_DripTray_LOD2",
+    "Espresso_Foot_01_LOD2",
+    "Espresso_Foot_02_LOD2",
+    "Espresso_Foot_03_LOD2",
+    "Espresso_Foot_04_LOD2",
+    "Espresso_Gauge_Bezel_LOD2",
+    "Espresso_Gauge_Face_LOD2",
+    "Espresso_Gauge_Glass_LOD2",
+    "Espresso_Gauge_Hub_LOD2",
+    "Espresso_Gauge_Needle_LOD2",
+    "Espresso_Gauge_Num00_LOD2",
+    "Espresso_Gauge_Num04_LOD2",
+    "Espresso_Gauge_Num08_LOD2",
+    "Espresso_Gauge_Num12_LOD2",
+    "Espresso_Gauge_Num16_LOD2",
+    "Espresso_GroupFlange_LOD2",
+    "Espresso_GroupHead_LOD2",
+    "Espresso_GroupLever_Ball_LOD2",
+    "Espresso_GroupLever_LOD2",
+    "Espresso_GroupNeck_LOD2",
+    "Espresso_Lamp_Bezel_LOD2",
+    "Espresso_Lamp_LOD2",
+    "Espresso_Logo_LOD2",
+    "Espresso_Portafilter_Basket_LOD2",
+    "Espresso_Portafilter_Ferrule_LOD2",
+    "Espresso_Portafilter_Grip_LOD2",
+    "Espresso_Portafilter_LugL_LOD2",
+    "Espresso_Portafilter_LugR_LOD2",
+    "Espresso_Portafilter_NozzleL_LOD2",
+    "Espresso_Portafilter_NozzleR_LOD2",
+    "Espresso_Portafilter_Spout_LOD2",
+    "Espresso_PowerCord_Connector_LOD2",
+    "Espresso_PowerCord_LOD2",
+    "Espresso_PowerCord_Plug_LOD2",
+    "Espresso_PowerInlet_LOD2",
+    "Espresso_ReservoirLid_Hinge_LOD2",
+    "Espresso_ReservoirLid_LOD2",
+    "Espresso_ReservoirLid_Tab_LOD2",
+    "Espresso_Screw_01_LOD2",
+    "Espresso_Screw_02_LOD2",
+    "Espresso_Screw_03_LOD2",
+    "Espresso_Screw_04_LOD2",
+    "Espresso_Screw_05_LOD2",
+    "Espresso_Screw_06_LOD2",
+    "Espresso_Screw_07_LOD2",
+    "Espresso_Screw_08_LOD2",
+    "Espresso_Screw_09_LOD2",
+    "Espresso_Screw_10_LOD2",
+    "Espresso_Screw_11_LOD2",
+    "Espresso_Screw_12_LOD2"
+   ]
+  }
+ ]
+}

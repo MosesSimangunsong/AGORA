@@ -1,0 +1,2621 @@
+{
+ "objects": 85,
+ "tris_total": 48952,
+ "dims": [
+  0.3037,
+  0.8554,
+  0.4785
+ ],
+ "min": [
+  -0.15187394618988037,
+  -0.47449517250061035,
+  0.0
+ ],
+ "max": [
+  0.15187394618988037,
+  0.3809155225753784,
+  0.47850000858306885
+ ],
+ "asset_issues": [],
+ "errors": 0,
+ "per_object": [
+  {
+   "name": "Espresso_Body",
+   "tris": 4292,
+   "faces": 2042,
+   "quad_ratio": 0.929,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Steel"
+   ],
+   "modifiers": [
+    "BOOLEAN",
+    "BOOLEAN",
+    "BOOLEAN",
+    "BOOLEAN",
+    "BOOLEAN",
+    "BOOLEAN",
+    "WELD",
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.012,
+   "dims": [
+    0.3,
+    0.42,
+    0.388
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail",
+   "tris": 480,
+   "faces": 240,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.4265,
+   "dims": [
+    0.267,
+    0.367,
+    0.007
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail_Post_01",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.398,
+   "dims": [
+    0.007,
+    0.007,
+    0.032
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail_Post_02",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.398,
+   "dims": [
+    0.007,
+    0.007,
+    0.032
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail_Post_03",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.398,
+   "dims": [
+    0.007,
+    0.007,
+    0.032
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail_Post_04",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.398,
+   "dims": [
+    0.007,
+    0.007,
+    0.032
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail_Post_05",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.398,
+   "dims": [
+    0.007,
+    0.007,
+    0.032
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_CupRail_Post_06",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.398,
+   "dims": [
+    0.007,
+    0.007,
+    0.032
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_DripTray",
+   "tris": 412,
+   "faces": 204,
+   "quad_ratio": 0.931,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Steel"
+   ],
+   "modifiers": [
+    "BOOLEAN",
+    "WELD",
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.015,
+   "dims": [
+    0.244,
+    0.14,
+    0.05
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_DripTray_Grille",
+   "tris": 2920,
+   "faces": 1197,
+   "quad_ratio": 0.996,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Steel"
+   ],
+   "modifiers": [
+    "BOOLEAN",
+    "WELD",
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.063,
+   "dims": [
+    0.238,
+    0.132,
+    0.003
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_DripTray_Lip",
+   "tris": 108,
+   "faces": 54,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Steel"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.034,
+   "dims": [
+    0.244,
+    0.004,
+    0.026
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Foot_01",
+   "tris": 256,
+   "faces": 160,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [],
+   "min_z": 0.0,
+   "dims": [
+    0.034,
+    0.034,
+    0.012
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Foot_02",
+   "tris": 256,
+   "faces": 160,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [],
+   "min_z": 0.0,
+   "dims": [
+    0.034,
+    0.034,
+    0.012
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Foot_03",
+   "tris": 256,
+   "faces": 160,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [],
+   "min_z": 0.0,
+   "dims": [
+    0.034,
+    0.034,
+    0.012
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Foot_04",
+   "tris": 256,
+   "faces": 160,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [],
+   "min_z": 0.0,
+   "dims": [
+    0.034,
+    0.034,
+    0.012
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Bezel",
+   "tris": 640,
+   "faces": 384,
+   "quad_ratio": 0.667,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.301,
+   "dims": [
+    0.068,
+    0.068,
+    0.0125
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Face",
+   "tris": 252,
+   "faces": 66,
+   "quad_ratio": 0.97,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Dial"
+   ],
+   "modifiers": [],
+   "min_z": 0.3078,
+   "dims": [
+    0.0544,
+    0.0544,
+    0.001
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Glass",
+   "tris": 572,
+   "faces": 242,
+   "quad_ratio": 0.992,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Glass"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.3065,
+   "dims": [
+    0.057,
+    0.057,
+    0.0012
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Hub",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.3326,
+   "dims": [
+    0.0048,
+    0.0048,
+    0.002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Needle",
+   "tris": 12,
+   "faces": 6,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_NeedleRed"
+   ],
+   "modifiers": [],
+   "min_z": 0.33191,
+   "dims": [
+    0.022,
+    0.0008,
+    0.0016
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Num00",
+   "tris": 384,
+   "faces": 288,
+   "quad_ratio": 0.333,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.32133,
+   "dims": [
+    0.0024,
+    0.0039,
+    0.0002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Num04",
+   "tris": 60,
+   "faces": 45,
+   "quad_ratio": 0.333,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.33936,
+   "dims": [
+    0.0025,
+    0.0038,
+    0.0002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Num08",
+   "tris": 772,
+   "faces": 580,
+   "quad_ratio": 0.331,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.3495,
+   "dims": [
+    0.0024,
+    0.0039,
+    0.0002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Num12",
+   "tris": 364,
+   "faces": 271,
+   "quad_ratio": 0.343,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.33936,
+   "dims": [
+    0.0044,
+    0.0038,
+    0.0002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Gauge_Num16",
+   "tris": 496,
+   "faces": 371,
+   "quad_ratio": 0.337,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.32133,
+   "dims": [
+    0.0044,
+    0.0039,
+    0.0002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_GroupFlange",
+   "tris": 384,
+   "faces": 240,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.273,
+   "dims": [
+    0.094,
+    0.094,
+    0.009
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_GroupHead",
+   "tris": 2432,
+   "faces": 1280,
+   "quad_ratio": 0.9,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.215,
+   "dims": [
+    0.1008,
+    0.1008,
+    0.17
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_GroupLever",
+   "tris": 596,
+   "faces": 308,
+   "quad_ratio": 0.935,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.38004,
+   "dims": [
+    0.011,
+    0.0325,
+    0.077
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_GroupLever_Ball",
+   "tris": 960,
+   "faces": 512,
+   "quad_ratio": 0.875,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.4515,
+   "dims": [
+    0.027,
+    0.027,
+    0.027
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_GroupNeck",
+   "tris": 572,
+   "faces": 242,
+   "quad_ratio": 0.992,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.287,
+   "dims": [
+    0.066,
+    0.066,
+    0.09
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Lamp",
+   "tris": 960,
+   "faces": 512,
+   "quad_ratio": 0.875,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Lamp"
+   ],
+   "modifiers": [],
+   "min_z": 0.2988,
+   "dims": [
+    0.0084,
+    0.005,
+    0.0084
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Lamp_Bezel",
+   "tris": 144,
+   "faces": 96,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.2965,
+   "dims": [
+    0.013,
+    0.013,
+    0.003
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Logo",
+   "tris": 1252,
+   "faces": 938,
+   "quad_ratio": 0.335,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.04252,
+   "dims": [
+    0.0531,
+    0.0102,
+    0.0008
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_Basket",
+   "tris": 768,
+   "faces": 448,
+   "quad_ratio": 0.714,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.165,
+   "dims": [
+    0.084,
+    0.084,
+    0.05
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_Ferrule",
+   "tris": 256,
+   "faces": 160,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.17493,
+   "dims": [
+    0.024,
+    0.024,
+    0.036
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_Grip",
+   "tris": 672,
+   "faces": 384,
+   "quad_ratio": 0.75,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Walnut"
+   ],
+   "modifiers": [],
+   "min_z": 0.15516,
+   "dims": [
+    0.0316,
+    0.0316,
+    0.116
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_LugL",
+   "tris": 108,
+   "faces": 54,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.2095,
+   "dims": [
+    0.012,
+    0.01,
+    0.005
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_LugR",
+   "tris": 108,
+   "faces": 54,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.2095,
+   "dims": [
+    0.012,
+    0.01,
+    0.005
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_NozzleL",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.13736,
+   "dims": [
+    0.007,
+    0.007,
+    0.014
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_NozzleR",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.13736,
+   "dims": [
+    0.007,
+    0.007,
+    0.014
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Portafilter_Spout",
+   "tris": 192,
+   "faces": 128,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.151,
+   "dims": [
+    0.032,
+    0.032,
+    0.014
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_PowerCord",
+   "tris": 2332,
+   "faces": 1180,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [],
+   "min_z": 0.0,
+   "dims": [
+    0.0419,
+    0.1102,
+    0.0632
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_PowerCord_Connector",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.05,
+   "dims": [
+    0.028,
+    0.022,
+    0.02
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_PowerCord_Plug",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Rubber"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.0,
+   "dims": [
+    0.022,
+    0.034,
+    0.016
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_PowerInlet",
+   "tris": 108,
+   "faces": 54,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.048,
+   "dims": [
+    0.032,
+    0.006,
+    0.024
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_ReservoirLid",
+   "tris": 236,
+   "faces": 136,
+   "quad_ratio": 0.735,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Steel"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.392,
+   "dims": [
+    0.2,
+    0.09,
+    0.003
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_ReservoirLid_Hinge",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.393,
+   "dims": [
+    0.006,
+    0.006,
+    0.17
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_ReservoirLid_Tab",
+   "tris": 108,
+   "faces": 54,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.394,
+   "dims": [
+    0.04,
+    0.01,
+    0.006
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_01",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.0364,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_02",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.3664,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_03",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.0364,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_04",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.3664,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_05",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.0364,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_06",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.3664,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_07",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.0364,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_08",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.3664,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_09",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.0364,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_10",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.3664,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_11",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.0364,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Screw_12",
+   "tris": 290,
+   "faces": 135,
+   "quad_ratio": 0.6,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.3664,
+   "dims": [
+    0.0072,
+    0.0072,
+    0.0021
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_ShotCup",
+   "tris": 1152,
+   "faces": 624,
+   "quad_ratio": 0.846,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Ceramic"
+   ],
+   "modifiers": [],
+   "min_z": 0.066,
+   "dims": [
+    0.064,
+    0.064,
+    0.057
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_ShotCup_Crema",
+   "tris": 188,
+   "faces": 50,
+   "quad_ratio": 0.96,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Crema"
+   ],
+   "modifiers": [],
+   "min_z": 0.109,
+   "dims": [
+    0.0544,
+    0.0544,
+    0.002
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_ShotCup_Handle",
+   "tris": 1172,
+   "faces": 596,
+   "quad_ratio": 0.966,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Ceramic"
+   ],
+   "modifiers": [],
+   "min_z": 0.07943,
+   "dims": [
+    0.0266,
+    0.007,
+    0.0359
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamKnob",
+   "tris": 672,
+   "faces": 384,
+   "quad_ratio": 0.75,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.2345,
+   "dims": [
+    0.041,
+    0.041,
+    0.038
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamKnob_Collar",
+   "tris": 288,
+   "faces": 192,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.239,
+   "dims": [
+    0.032,
+    0.032,
+    0.006
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamKnob_Grip",
+   "tris": 1944,
+   "faces": 972,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.23321,
+   "dims": [
+    0.044,
+    0.021,
+    0.0436
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamWand_Arm",
+   "tris": 596,
+   "faces": 308,
+   "quad_ratio": 0.935,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.19509,
+   "dims": [
+    0.0132,
+    0.0286,
+    0.0151
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamWand_Joint",
+   "tris": 960,
+   "faces": 512,
+   "quad_ratio": 0.875,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.191,
+   "dims": [
+    0.016,
+    0.016,
+    0.016
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamWand_Mount",
+   "tris": 192,
+   "faces": 128,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.194,
+   "dims": [
+    0.022,
+    0.022,
+    0.016
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamWand_Pipe",
+   "tris": 596,
+   "faces": 308,
+   "quad_ratio": 0.935,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.05396,
+   "dims": [
+    0.0343,
+    0.0481,
+    0.1466
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_SteamWand_Tip",
+   "tris": 144,
+   "faces": 96,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.041,
+   "dims": [
+    0.0116,
+    0.0116,
+    0.014
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Switch_Plate",
+   "tris": 108,
+   "faces": 54,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.317,
+   "dims": [
+    0.026,
+    0.003,
+    0.036
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_Switch_Rocker",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WELD",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.32669,
+   "dims": [
+    0.016,
+    0.006,
+    0.022
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_TopCup_01",
+   "tris": 1152,
+   "faces": 624,
+   "quad_ratio": 0.846,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Ceramic"
+   ],
+   "modifiers": [],
+   "min_z": 0.392,
+   "dims": [
+    0.064,
+    0.064,
+    0.057
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_TopCup_01_Handle",
+   "tris": 1172,
+   "faces": 596,
+   "quad_ratio": 0.966,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Ceramic"
+   ],
+   "modifiers": [],
+   "min_z": 0.39972,
+   "dims": [
+    0.0266,
+    0.007,
+    0.0359
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_TopCup_02",
+   "tris": 1152,
+   "faces": 624,
+   "quad_ratio": 0.846,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Ceramic"
+   ],
+   "modifiers": [],
+   "min_z": 0.392,
+   "dims": [
+    0.064,
+    0.064,
+    0.057
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_TopCup_02_Handle",
+   "tris": 1172,
+   "faces": 596,
+   "quad_ratio": 0.966,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Ceramic"
+   ],
+   "modifiers": [],
+   "min_z": 0.39972,
+   "dims": [
+    0.0266,
+    0.007,
+    0.0359
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterKnob",
+   "tris": 672,
+   "faces": 384,
+   "quad_ratio": 0.75,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.2345,
+   "dims": [
+    0.041,
+    0.041,
+    0.038
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterKnob_Collar",
+   "tris": 288,
+   "faces": 192,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.239,
+   "dims": [
+    0.032,
+    0.032,
+    0.006
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterKnob_Grip",
+   "tris": 1944,
+   "faces": 972,
+   "quad_ratio": 1.0,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Bakelite"
+   ],
+   "modifiers": [],
+   "min_z": 0.23321,
+   "dims": [
+    0.044,
+    0.021,
+    0.0436
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterWand_Arm",
+   "tris": 596,
+   "faces": 308,
+   "quad_ratio": 0.935,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.19509,
+   "dims": [
+    0.0132,
+    0.0286,
+    0.0151
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterWand_Joint",
+   "tris": 960,
+   "faces": 512,
+   "quad_ratio": 0.875,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.191,
+   "dims": [
+    0.016,
+    0.016,
+    0.016
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterWand_Mount",
+   "tris": 192,
+   "faces": 128,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.194,
+   "dims": [
+    0.022,
+    0.022,
+    0.016
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterWand_Pipe",
+   "tris": 596,
+   "faces": 308,
+   "quad_ratio": 0.935,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.11823,
+   "dims": [
+    0.034,
+    0.0475,
+    0.0833
+   ],
+   "issues": []
+  },
+  {
+   "name": "Espresso_WaterWand_Tip",
+   "tris": 144,
+   "faces": 96,
+   "quad_ratio": 0.5,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "Espresso_Chrome"
+   ],
+   "modifiers": [],
+   "min_z": 0.106,
+   "dims": [
+    0.0116,
+    0.0116,
+    0.014
+   ],
+   "issues": []
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # QA map kantor: run-j5cure0b
 
-**Status: REVIEW REQUIRED.** Semua pemeriksaan otomatis wajib lulus (rancangan, build, navigasi, e2e, browser 50 agen × 5 ronde). Belum VERIFIED karena: (1) jarak agen ke box rintangan turun sampai 0,22 m dan antar agen sampai 0,49 m, perilaku NavGrid/crowd lama yang juga terlihat di map desa; (2) beberapa pemeriksaan visual manual belum dijalankan (lihat bagian akhir).
+**Status: REVIEW REQUIRED (gerbang browser/crowd: VERIFIED per 2026-12-09).** Semua pemeriksaan otomatis wajib lulus (rancangan, build, navigasi, e2e, browser 50 agen × 5 ronde). Penghalang (1) sudah selesai: jarak ke box rintangan 0,22 m dan antar agen 0,49 m berasal dari kode gerak bersama dan sudah diperbaiki. Run ulang menghasilkan 1,233 m antar agen, 0,581 m ke rintangan, 0 pelanggaran, dan ronde 5 tercapai (lihat "Run engine setelah perbaikan crowd"). Yang tersisa hanya (2): beberapa pemeriksaan visual manual belum dijalankan (lihat bagian akhir). Begitu poin itu diselesaikan, status boleh dinaikkan ke VERIFIED.
 
 ## Lingkungan dan input
 
@@ -81,6 +81,31 @@ Data mentah: [map-kantor-run.json](browser/map-kantor-run.json), [map-desa-run.j
 **Tafsiran:** jarak antar agen di kantor tidak lebih buruk dari map desa dengan seed sama, jadi kedekatan < 0,6 m berasal dari penghindaran lokal crowd yang sudah ada (percakapan juga sengaja berdiri 0,9 sampai 2,2 m). Jarak 0,22 m ke box rintangan konsisten dengan NavGrid lama: sel 0,5 m diblokir bila pusat sel < 0,55 m dari rintangan, sehingga posisi di dalam sel bebas bisa sekitar 0,35 m lebih dekat. Box AABB juga lebih besar dari bentuk asli (mis. totem yang tipis). Perbaikan (sel lebih kecil atau uji jarak kontinu di Persona) mengubah navigasi semua map, jadi belum dilakukan tanpa keputusan tim.
 
 Uji lain: `?map=kantor` memuat `/models/maps/kantor/map.glb` (model/gltf-binary) dan map.json, tidak meminta `/models/map.glb`, `/models/map.json` atau `garden.glb`; NavGrid 64 × 52 m, 5 zona, 50 slot. `?map=../../etc` kembali ke desa dengan peringatan. Smoke test map bawaan tetap lulus.
+
+Tabel di atas adalah run 2026-12-08 sebelum perbaikan. Datanya disimpan di [map-kantor-run-before-crowdfix.json](browser/map-kantor-run-before-crowdfix.json) dan [map-desa-run-before-crowdfix.json](browser/map-desa-run-before-crowdfix.json). Tafsiran di atas sudah dikonfirmasi: penyebabnya ada di kode bersama, bukan tata letak kantor.
+
+## Run engine setelah perbaikan crowd (2026-12-09)
+
+Perubahan ada di kode bersama; map.glb/map.json kantor tidak berubah:
+- `frontend/src/lib/navigation.ts`: `isBlocked()` memakai jarak kontinu ke rintangan (indeks ember 2 m), bukan grid 0,5 m yang diuji di pusat sel. Clearance 0,60 m = r + margin 0,05. Biaya A* lebih tinggi untuk lorong satu baris. Ada `planAround()` untuk memutari orang yang berdiri.
+- `frontend/src/components/Persona.tsx`: jarak antar agen 1,25 m (2r + 0,15) dijaga sebagai batasan keras tiap langkah, termasuk terhadap lawan bicara. Arah menghindar dipilih berbasis waktu-sampai-kontak. Saat macet, agen menepi atau mengambil jalan memutar.
+- `frontend/src/lib/director.ts`: titik temu dipilih yang bebas rintangan dan longgar.
+- `frontend/src/lib/wander.ts`: tujuan jalan santai tidak dipilih di lorong sempit.
+
+Metode ukur tidak diubah. Perintah: `npx playwright test` (seluruh suite, backend port 8010), exit 0: 23 lulus, 11 dilewati (mobile, disengaja). Log: [e2e-full-crowdfix.log](browser/e2e-full-crowdfix.log). Data: [map-kantor-run.json](browser/map-kantor-run.json), [map-desa-run.json](browser/map-desa-run.json).
+
+| | Kantor sebelum | Kantor sesudah (suite penuh) | Kantor sesudah (konfirmasi ke-2) | Desa sesudah | Ambang |
+|---|---|---|---|---|---|
+| Ronde tercapai | 5 | 5 (fase laporan tercapai pada 344 s) | 5 | 5 | 5 |
+| Jarak tersapu antar agen min | 0,487 m | 1,233 m (agent_20/agent_49, t=284 s) | 1,235 m | 1,236 m (sebelumnya 0,402) | ≥ 1,10 m |
+| Sampel pasangan < 0,6 m | 83 | 0 | 0 | 0 | 0 |
+| Pasangan unik < 1,1 m | 279 | 0 | 0 | 0 | 0 |
+| Agen ke box rintangan min | 0,224 m | 0,581 m (agent_16, glass-partition_9, t=275 s) | 0,584 m | tidak terukur (tanpa `bounds`) | ≥ 0,55 m |
+| Sampel agen < 0,55 m dari box | 3.807 | 0 | 0 | - | 0 |
+| FPS rata-rata | 41,6 | 43,4 | 51,1 | 35,0 | - |
+| Error konsol | 0 | 0 | 0 | 0 | 0 |
+
+`check_nav.mjs` dengan navigation.ts baru: exit 0, `{"freeSpawns":50,"directedRoutes":20}`. Klaim ini berlaku untuk seed dan durasi di atas.
 
 ## Inspeksi visual langsung
 

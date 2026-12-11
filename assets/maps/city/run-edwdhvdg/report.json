@@ -1,0 +1,5675 @@
+{
+  "status": "STATIC_CHECKS_PASSED_REVIEW_REQUIRED",
+  "placeholders": [],
+  "assets": {
+    "balai-kota": {
+      "meshes": [
+        {
+          "triangles": 10310,
+          "textures": [
+            [
+              "CTY_Andesite_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Andesite_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Tile_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Tile_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_PlasterWhite_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterWhite_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Teak_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Teak_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Roof_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Roof_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        0.9999937610421309,
+        0.9999999562785432
+      ],
+      "instances": 1,
+      "sha256": "1d0ab2cec8fb6d589f93db89c8369fac05a380656e9c7f26058415b28893af1b"
+    },
+    "menara-kantor": {
+      "meshes": [
+        {
+          "triangles": 4704,
+          "textures": [
+            [
+              "CTY_Granite_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Granite_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Curtain_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Curtain_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Tile_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Tile_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Teak_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Teak_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000264909539,
+        1.0,
+        0.9999999383067866
+      ],
+      "instances": 1,
+      "sha256": "6db6473933100f35f822a9936de9852f27e4e16c9b30f25df263eab5d0745a5d"
+    },
+    "apartemen": {
+      "meshes": [
+        {
+          "triangles": 3716,
+          "textures": [
+            [
+              "CTY_PlasterWhite_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterWhite_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Apartment_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Apartment_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000053240716,
+        1.000000057363872,
+        1.0000000349972238
+      ],
+      "instances": 1,
+      "sha256": "4f2ac8053579993b6aafb8aea57279bec938c7f74b67676056f3f1c339bdc7a5"
+    },
+    "kantor-pos": {
+      "meshes": [
+        {
+          "triangles": 3826,
+          "textures": [
+            [
+              "CTY_Andesite_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Andesite_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_PlasterWhite_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterWhite_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Roof_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Roof_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999866618979,
+        0.9999999810214071,
+        1.0
+      ],
+      "instances": 1,
+      "sha256": "0967d1b3cf3d4d5123d6bc30ac28b0f3c6d331b1a72adffc2e938abd7e580fdb"
+    },
+    "gedung-bank": {
+      "meshes": [
+        {
+          "triangles": 3372,
+          "textures": [
+            [
+              "CTY_Granite_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Granite_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_PlasterWhite_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterWhite_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.000000008104881,
+        1.0000000327441836,
+        0.999999944980331
+      ],
+      "instances": 1,
+      "sha256": "85caa08eb8741791b951bd9e76bce2d07c449ff5a0411198a0f61c0fcd517365"
+    },
+    "ruko-a": {
+      "meshes": [
+        {
+          "triangles": 3576,
+          "textures": [
+            [
+              "CTY_PlasterCream_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterCream_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994966,
+        0.9999771770590092,
+        1.0000000295712976
+      ],
+      "instances": 1,
+      "sha256": "e931da8ca10bfda5af4c7913659ed5e0290dbbd3fb2cf0a0caa4ea27f906769d"
+    },
+    "ruko-b": {
+      "meshes": [
+        {
+          "triangles": 2752,
+          "textures": [
+            [
+              "CTY_PlasterSalmon_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterSalmon_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994966,
+        0.9999771770590092,
+        1.0000000405818874
+      ],
+      "instances": 1,
+      "sha256": "ac5c25e0b0205cc34edbe3d3afc2aa5612e83cfe6be4ad428444c54095ace686"
+    },
+    "ruko-c": {
+      "meshes": [
+        {
+          "triangles": 4248,
+          "textures": [
+            [
+              "CTY_PlasterTeal_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterTeal_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994966,
+        0.9999771770590092,
+        0.9999999069586119
+      ],
+      "instances": 1,
+      "sha256": "d28bf5dcba268a0f8668b6e7384b96915448454408ab2e5380df84268105a488"
+    },
+    "ruko-d": {
+      "meshes": [
+        {
+          "triangles": 3592,
+          "textures": [
+            [
+              "CTY_PlasterSky_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterSky_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Shutter_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Shutter_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.006",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.006",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994966,
+        0.9999771770590092,
+        1.0000000295712976
+      ],
+      "instances": 1,
+      "sha256": "7ce373e6174437014e3f4d08b41d3a7c475cd295439257519c75cd94f04a0144"
+    },
+    "ruko-e": {
+      "meshes": [
+        {
+          "triangles": 3664,
+          "textures": [
+            [
+              "CTY_PlasterWhite_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterWhite_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.007",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.007",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.006",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.006",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994966,
+        0.9999771770590092,
+        1.0000000295712976
+      ],
+      "instances": 1,
+      "sha256": "e303ee90dcac2d97bd121272f4c4fe746608df01998dfc350ffa3e3131ebfcfb"
+    },
+    "ruko-f": {
+      "meshes": [
+        {
+          "triangles": 3096,
+          "textures": [
+            [
+              "CTY_PlasterCream_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterCream_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Shutter_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Shutter_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Concrete_col.008",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.008",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_ConcreteDark_col.007",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_ConcreteDark_nrm.007",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994966,
+        0.9999771770590092,
+        1.0000000405818874
+      ],
+      "instances": 1,
+      "sha256": "24e459843469f0ecf7af6e7a64ac522fb4054f6ad963daa6a1a346e2deb0bf2a"
+    },
+    "pendopo": {
+      "meshes": [
+        {
+          "triangles": 3388,
+          "textures": [
+            [
+              "CTY_Andesite_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Andesite_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Tile_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Tile_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Teak_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Teak_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Sirap_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Sirap_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        0.9999999879281734
+      ],
+      "instances": 1,
+      "sha256": "8597121062d772e65a0151f6c9e469d27af64bce62d03fc1040827a26195e539"
+    },
+    "tugu-kota": {
+      "meshes": [
+        {
+          "triangles": 1950,
+          "textures": [
+            [
+              "CTY_Andesite_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Andesite_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Granite_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Granite_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_PlasterWhite_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_PlasterWhite_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999783255843,
+        0.9999999783255843,
+        1.0000366053481151
+      ],
+      "instances": 1,
+      "sha256": "45f17279ff44026a3dfdac371a4d560e504df9301be56db0d42d0f4d85487260"
+    },
+    "halte-bus": {
+      "meshes": [
+        {
+          "triangles": 1684,
+          "textures": [
+            [
+              "CTY_Concrete_col.009",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.009",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        1.0000000512932428,
+        1.000000055522138
+      ],
+      "instances": 1,
+      "sha256": "76050f685905e14f2b69d2d6ae3584526d6c6e717f57466b53c2c905b3e8bfcf"
+    },
+    "lampu-jalan": {
+      "meshes": [
+        {
+          "triangles": 236,
+          "textures": [
+            [
+              "CTY_Concrete_col.010",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.010",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.999999985098839,
+        0.9999999548937845,
+        1.0000000618342488
+      ],
+      "instances": 15,
+      "sha256": "f48c09c8740abe377b7b29a1c2a9b36228710d7a0d39172b0ab72e8f6ed0607d"
+    },
+    "lampu-lalulintas": {
+      "meshes": [
+        {
+          "triangles": 676,
+          "textures": [
+            [
+              "CTY_Concrete_col.011",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.011",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999705049188,
+        1.0000000223517422,
+        1.0000000125483464
+      ],
+      "instances": 4,
+      "sha256": "21b79cf29b167939baab126a01fec2f31aeeccfc45b8f03f773fceb33c8e8adc"
+    },
+    "rambu-jalan": {
+      "meshes": [
+        {
+          "triangles": 2328,
+          "textures": [
+            [
+              "CTY_Concrete_col.012",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.012",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000125483464,
+        0.9999999750905969,
+        0.9999999945191131
+      ],
+      "instances": 3,
+      "sha256": "068364e07b3d273b51487057a713b6bd0959e72050fa82fed727c78cfb24a6e6"
+    },
+    "bangku-kota": {
+      "meshes": [
+        {
+          "triangles": 572,
+          "textures": [
+            [
+              "CTY_Teak_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Teak_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000264909539,
+        1.000000053981568,
+        1.0000000420738686
+      ],
+      "instances": 9,
+      "sha256": "c099ed29ea0f070165133ab31e180288659ad1ed527af964b100bc5c355d1ba2"
+    },
+    "tempat-sampah": {
+      "meshes": [
+        {
+          "triangles": 715,
+          "textures": []
+        }
+      ],
+      "scale": [
+        0.9999999805372592,
+        1.0000000199534866,
+        0.9999999805372592
+      ],
+      "instances": 4,
+      "sha256": "77d34b12b2e209e3ee2064678398f8efe50f490b0f94115ff6d49c5a718765f2"
+    },
+    "pohon-glodokan": {
+      "meshes": [
+        {
+          "triangles": 664,
+          "textures": [
+            [
+              "CTY_Bark_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Bark_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Leaf_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Leaf_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000895940766399,
+        1.0001022332393004,
+        1.000021805083031
+      ],
+      "instances": 10,
+      "sha256": "b95bba45e81547a8c6b235d7e8c98bbf6a14b97a2e2642f67c518f1a9d943928"
+    },
+    "pohon-trembesi": {
+      "meshes": [
+        {
+          "triangles": 1324,
+          "textures": [
+            [
+              "CTY_Bark_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Bark_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Leaf_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Leaf_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "CTY_Andesite_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Andesite_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.000005918489825,
+        0.9999534616463381,
+        1.0000292404614766
+      ],
+      "instances": 2,
+      "sha256": "38039b1b2b0f594ab95c98ce90f3d38fd3b68c36659dd8ec9c850c22d15ae3ff"
+    },
+    "pot-bunga": {
+      "meshes": [
+        {
+          "triangles": 316,
+          "textures": [
+            [
+              "CTY_Concrete_col.013",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.013",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.999999985098839,
+        0.9999999602635717,
+        1.0000843597992366
+      ],
+      "instances": 4,
+      "sha256": "57befc11030f4682faf33d009a5763cab07084aeca825e60355048ad86988e08"
+    },
+    "meja-kafe": {
+      "meshes": [
+        {
+          "triangles": 856,
+          "textures": [
+            [
+              "CTY_Teak_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Teak_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999783255843,
+        0.9999999783255843,
+        0.9999999844931008
+      ],
+      "instances": 4,
+      "sha256": "bc6655c21b27bfc767859a40d6e0db51490a5763d955198a3cd476dbaeda561e"
+    },
+    "gerobak-bakso": {
+      "meshes": [
+        {
+          "triangles": 1416,
+          "textures": [
+            [
+              "CTY_Teak_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Teak_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000887654975907,
+        1.0000000236727673,
+        0.9999999069586119
+      ],
+      "instances": 2,
+      "sha256": "35584b4ea41480833fd8c8979c73273e07fdc01de7144a755896970b2ef5756d"
+    },
+    "parkir-motor": {
+      "meshes": [
+        {
+          "triangles": 2012,
+          "textures": [
+            [
+              "CTY_Concrete_col.014",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "CTY_Concrete_nrm.014",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999719507562,
+        1.0000000125483464,
+        0.9999999934423182
+      ],
+      "instances": 2,
+      "sha256": "906916bd154983fe26476cf36ccea3c293dea24ed460a6d0545e5d9a3751b86f"
+    },
+    "mobil-sedan-putih": {
+      "meshes": [
+        {
+          "triangles": 1156,
+          "textures": []
+        }
+      ],
+      "scale": [
+        1.0000000025363678,
+        1.000000037867087,
+        1.0000153352165833
+      ],
+      "instances": 4,
+      "sha256": "7dacc24e4e34361959e271d10161afbb3dbce3e941018dc11c26af12f53e48f6"
+    },
+    "mobil-sedan-merah": {
+      "meshes": [
+        {
+          "triangles": 1218,
+          "textures": []
+        }
+      ],
+      "scale": [
+        1.0000000025363678,
+        1.000000037867087,
+        1.0000153352165833
+      ],
+      "instances": 3,
+      "sha256": "2f6b42e60d21f434b663f34ee7e951405d18b93fa0eb543cfc95703ff2005f56"
+    },
+    "mobil-mpv-silver": {
+      "meshes": [
+        {
+          "triangles": 1140,
+          "textures": []
+        }
+      ],
+      "scale": [
+        0.9999999974500687,
+        1.000000017668426,
+        1.000013077741305
+      ],
+      "instances": 4,
+      "sha256": "00ad711e3fb82147b2e3c6d00bf74432ea3fc7bc644699f535313f5cd3de9a0f"
+    },
+    "mobil-mpv-hitam": {
+      "meshes": [
+        {
+          "triangles": 1208,
+          "textures": []
+        }
+      ],
+      "scale": [
+        0.9999999974500687,
+        1.000000017668426,
+        1.000013077741305
+      ],
+      "instances": 3,
+      "sha256": "a391d804bd3f9257c038e4f9dd7804ed79d4d23f5ed67b1a77ebdc12bedfc32e"
+    },
+    "taksi": {
+      "meshes": [
+        {
+          "triangles": 1334,
+          "textures": []
+        }
+      ],
+      "scale": [
+        1.0000000025363678,
+        1.000000037867087,
+        1.0000137303608554
+      ],
+      "instances": 1,
+      "sha256": "6876a1e805ca99a85cd638e1e48a4eaf8f0ad3480dcb8f53cc8ab561d4265774"
+    },
+    "angkot": {
+      "meshes": [
+        {
+          "triangles": 1207,
+          "textures": []
+        }
+      ],
+      "scale": [
+        1.0000000058328704,
+        0.9999999839162073,
+        0.9997798831742727
+      ],
+      "instances": 1,
+      "sha256": "b40b3ac0745798cf0727eee6248072a8442da20ece970162095e990ab30204a0"
+    }
+  },
+  "triangles": 116083,
+  "bytes": 5666112,
+  "materials": {
+    "0": {
+      "name": "CTY_Angkot",
+      "base": [
+        0.02518685907125473,
+        0.34670406579971313,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.05000000074505806,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "1": {
+      "name": "CTY_GlassDark.015",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "2": {
+      "name": "CTY_White.018",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "3": {
+      "name": "CTY_Charcoal.023",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "4": {
+      "name": "CTY_Navy.001",
+      "base": [
+        0.014443843625485897,
+        0.0423114113509655,
+        0.10702310502529144,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "5": {
+      "name": "CTY_Rubber.007",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "6": {
+      "name": "CTY_Chrome.005",
+      "base": [
+        0.5840784311294556,
+        0.6038273572921753,
+        0.6239603757858276,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.5,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "7": {
+      "name": "CTY_Headlight.006",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "8": {
+      "name": "CTY_Taillight.005",
+      "base": [
+        0.4507857859134674,
+        0.006048833020031452,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "9": {
+      "name": "CTY_Yellow.012",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "10": {
+      "name": "CTY_Black.010",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "11": {
+      "name": "CTY_Steel.015",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "12": {
+      "name": "CTY_PlasterWhite.001",
+      "base": {
+        "index": 1
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 0
+      }
+    },
+    "13": {
+      "name": "CTY_ShopGlass",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "14": {
+      "name": "CTY_Charcoal.002",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "15": {
+      "name": "CTY_Red",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "16": {
+      "name": "CTY_SignText",
+      "base": [
+        0.9301108717918396,
+        0.9301108717918396,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "17": {
+      "name": "CTY_Gold.002",
+      "base": [
+        0.6583748459815979,
+        0.42869049310684204,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "18": {
+      "name": "CTY_Apartment",
+      "base": {
+        "index": 3
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": {
+        "index": 2
+      }
+    },
+    "19": {
+      "name": "CTY_Glass.001",
+      "base": [
+        0.2746773064136505,
+        0.43965718150138855,
+        0.5520114302635193,
+        0.44999998807907104
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.05999999865889549
+      },
+      "normal": null
+    },
+    "20": {
+      "name": "CTY_Steel.001",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "21": {
+      "name": "CTY_Pink",
+      "base": [
+        0.7835378050804138,
+        0.2746773064136505,
+        0.38132601976394653,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "22": {
+      "name": "CTY_Plant.001",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "23": {
+      "name": "CTY_SignBlue",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "24": {
+      "name": "CTY_White.001",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "25": {
+      "name": "CTY_ConcreteDark.001",
+      "base": {
+        "index": 5
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 4
+      }
+    },
+    "26": {
+      "name": "CTY_Andesite",
+      "base": {
+        "index": 7
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": {
+        "index": 6
+      }
+    },
+    "27": {
+      "name": "CTY_Tile",
+      "base": {
+        "index": 9
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.3499999940395355
+      },
+      "normal": {
+        "index": 8
+      }
+    },
+    "28": {
+      "name": "CTY_PlasterWhite",
+      "base": {
+        "index": 11
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 10
+      }
+    },
+    "29": {
+      "name": "CTY_Trim",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "30": {
+      "name": "CTY_GlassDark",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "31": {
+      "name": "CTY_SignGreen",
+      "base": [
+        0.012983032502233982,
+        0.14702726900577545,
+        0.05951123684644699,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "32": {
+      "name": "CTY_Teak",
+      "base": {
+        "index": 13
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 12
+      }
+    },
+    "33": {
+      "name": "CTY_Charcoal",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "34": {
+      "name": "CTY_Concrete",
+      "base": {
+        "index": 15
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 14
+      }
+    },
+    "35": {
+      "name": "CTY_Roof",
+      "base": {
+        "index": 17
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": {
+        "index": 16
+      }
+    },
+    "36": {
+      "name": "CTY_Gold",
+      "base": [
+        0.6583748459815979,
+        0.42869049310684204,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "37": {
+      "name": "CTY_Black",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "38": {
+      "name": "CTY_White",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "39": {
+      "name": "CTY_Flag",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "40": {
+      "name": "CTY_Lamp",
+      "base": [
+        1,
+        0.8796223998069763,
+        0.6444796919822693,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "41": {
+      "name": "CTY_Plant",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "42": {
+      "name": "CTY_Charcoal.014",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "43": {
+      "name": "CTY_Teak.003",
+      "base": {
+        "index": 19
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 18
+      }
+    },
+    "44": {
+      "name": "Floor",
+      "base": [
+        0.5400000214576721,
+        0.550000011920929,
+        0.49000000953674316,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "45": {
+      "name": "CTY_Granite.001",
+      "base": {
+        "index": 21
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.3499999940395355
+      },
+      "normal": {
+        "index": 20
+      }
+    },
+    "46": {
+      "name": "CTY_Glass.002",
+      "base": [
+        0.2746773064136505,
+        0.43965718150138855,
+        0.5520114302635193,
+        0.44999998807907104
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.05999999865889549
+      },
+      "normal": null
+    },
+    "47": {
+      "name": "CTY_Steel.002",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "48": {
+      "name": "CTY_GlassDark.003",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "49": {
+      "name": "CTY_PlasterWhite.003",
+      "base": {
+        "index": 23
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 22
+      }
+    },
+    "50": {
+      "name": "CTY_Alu.001",
+      "base": [
+        0.520995557308197,
+        0.5520114302635193,
+        0.577580451965332,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "51": {
+      "name": "CTY_SignBlue.001",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "52": {
+      "name": "CTY_SignText.001",
+      "base": [
+        0.9301108717918396,
+        0.9301108717918396,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "53": {
+      "name": "CTY_Yellow",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "54": {
+      "name": "CTY_Concrete.002",
+      "base": {
+        "index": 25
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 24
+      }
+    },
+    "55": {
+      "name": "CTY_Charcoal.004",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "56": {
+      "name": "CTY_Teak.005",
+      "base": {
+        "index": 27
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 26
+      }
+    },
+    "57": {
+      "name": "CTY_SignBlue.008",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "58": {
+      "name": "CTY_Yellow.010",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "59": {
+      "name": "CTY_Glass.004",
+      "base": [
+        0.2746773064136505,
+        0.43965718150138855,
+        0.5520114302635193,
+        0.44999998807907104
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.05999999865889549
+      },
+      "normal": null
+    },
+    "60": {
+      "name": "CTY_Paper.006",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "61": {
+      "name": "CTY_Steel.013",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "62": {
+      "name": "CTY_Alu.003",
+      "base": [
+        0.520995557308197,
+        0.5520114302635193,
+        0.577580451965332,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "63": {
+      "name": "CTY_Rubber",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "64": {
+      "name": "CTY_Red.008",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "65": {
+      "name": "CTY_Concrete.009",
+      "base": {
+        "index": 29
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 28
+      }
+    },
+    "66": {
+      "name": "CTY_SignBlue.005",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "67": {
+      "name": "CTY_Alu.002",
+      "base": [
+        0.520995557308197,
+        0.5520114302635193,
+        0.577580451965332,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "68": {
+      "name": "CTY_Glass.003",
+      "base": [
+        0.2746773064136505,
+        0.43965718150138855,
+        0.5520114302635193,
+        0.44999998807907104
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.05999999865889549
+      },
+      "normal": null
+    },
+    "69": {
+      "name": "CTY_Red.006",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "70": {
+      "name": "CTY_Yellow.006",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "71": {
+      "name": "CTY_Green.002",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "72": {
+      "name": "CTY_Orange.004",
+      "base": [
+        0.7454041838645935,
+        0.16202937066555023,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "73": {
+      "name": "CTY_White.008",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "74": {
+      "name": "CTY_Paper.005",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "75": {
+      "name": "CTY_Steel.009",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "76": {
+      "name": "CTY_Charcoal.012",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "77": {
+      "name": "CTY_SignText.004",
+      "base": [
+        0.9301108717918396,
+        0.9301108717918396,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "78": {
+      "name": "CTY_Andesite.001",
+      "base": {
+        "index": 31
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": {
+        "index": 30
+      }
+    },
+    "79": {
+      "name": "CTY_PlasterWhite.002",
+      "base": {
+        "index": 33
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 32
+      }
+    },
+    "80": {
+      "name": "CTY_Trim.001",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "81": {
+      "name": "CTY_GlassDark.002",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "82": {
+      "name": "CTY_Orange",
+      "base": [
+        0.7454041838645935,
+        0.16202937066555023,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "83": {
+      "name": "CTY_Charcoal.003",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "84": {
+      "name": "CTY_Concrete.001",
+      "base": {
+        "index": 35
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 34
+      }
+    },
+    "85": {
+      "name": "CTY_Roof.001",
+      "base": {
+        "index": 37
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": {
+        "index": 36
+      }
+    },
+    "86": {
+      "name": "CTY_Black.001",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "87": {
+      "name": "CTY_Gold.003",
+      "base": [
+        0.6583748459815979,
+        0.42869049310684204,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "88": {
+      "name": "CTY_Concrete.010",
+      "base": {
+        "index": 39
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 38
+      }
+    },
+    "89": {
+      "name": "CTY_Steel.010",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "90": {
+      "name": "CTY_Lamp.002",
+      "base": [
+        1,
+        0.8796223998069763,
+        0.6444796919822693,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "91": {
+      "name": "CTY_SignBlue.006",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "92": {
+      "name": "CTY_Concrete.011",
+      "base": {
+        "index": 41
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 40
+      }
+    },
+    "93": {
+      "name": "CTY_Charcoal.013",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "94": {
+      "name": "CTY_TrafficGreen",
+      "base": [
+        0.012983032502233982,
+        0.10224173218011856,
+        0.03560131415724754,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "95": {
+      "name": "CTY_TrafficAmber",
+      "base": [
+        0.14702726900577545,
+        0.10224173218011856,
+        0.012983032502233982,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "96": {
+      "name": "CTY_TrafficRed.001",
+      "base": [
+        1,
+        0.04373503103852272,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "97": {
+      "name": "CTY_Black.002",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "98": {
+      "name": "CTY_Yellow.007",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "99": {
+      "name": "CTY_Charcoal.016",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "100": {
+      "name": "CTY_Teak.004",
+      "base": {
+        "index": 43
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 42
+      }
+    },
+    "101": {
+      "name": "CTY_AwningCream.001",
+      "base": [
+        0.8468732237815857,
+        0.7681511640548706,
+        0.5972017645835876,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "102": {
+      "name": "CTY_White.011",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "103": {
+      "name": "CTY_Granite",
+      "base": {
+        "index": 45
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.3499999940395355
+      },
+      "normal": {
+        "index": 44
+      }
+    },
+    "104": {
+      "name": "CTY_Curtain",
+      "base": {
+        "index": 47
+      },
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.11999999731779099
+      },
+      "normal": {
+        "index": 46
+      }
+    },
+    "105": {
+      "name": "CTY_Glass",
+      "base": [
+        0.2746773064136505,
+        0.43965718150138855,
+        0.5520114302635193,
+        0.44999998807907104
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.05999999865889549
+      },
+      "normal": null
+    },
+    "106": {
+      "name": "CTY_Tile.001",
+      "base": {
+        "index": 49
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.3499999940395355
+      },
+      "normal": {
+        "index": 48
+      }
+    },
+    "107": {
+      "name": "CTY_Teak.001",
+      "base": {
+        "index": 51
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 50
+      }
+    },
+    "108": {
+      "name": "CTY_Gold.001",
+      "base": [
+        0.6583748459815979,
+        0.42869049310684204,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "109": {
+      "name": "CTY_GlassDark.001",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "110": {
+      "name": "CTY_Steel",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "111": {
+      "name": "CTY_Alu",
+      "base": [
+        0.520995557308197,
+        0.5520114302635193,
+        0.577580451965332,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "112": {
+      "name": "CTY_ConcreteDark",
+      "base": {
+        "index": 53
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 52
+      }
+    },
+    "113": {
+      "name": "CTY_Charcoal.001",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "114": {
+      "name": "CTY_Lamp.001",
+      "base": [
+        1,
+        0.8796223998069763,
+        0.6444796919822693,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "115": {
+      "name": "CTY_TrafficRed",
+      "base": [
+        1,
+        0.04373503103852272,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "116": {
+      "name": "CTY_CarBlack",
+      "base": [
+        0.019382361322641373,
+        0.022173885256052017,
+        0.026241222396492958,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.25
+      },
+      "normal": null
+    },
+    "117": {
+      "name": "CTY_GlassDark.013",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "118": {
+      "name": "CTY_Rubber.005",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "119": {
+      "name": "CTY_Chrome.003",
+      "base": [
+        0.5840784311294556,
+        0.6038273572921753,
+        0.6239603757858276,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.5,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "120": {
+      "name": "CTY_Headlight.004",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "121": {
+      "name": "CTY_Taillight.003",
+      "base": [
+        0.4507857859134674,
+        0.006048833020031452,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "122": {
+      "name": "CTY_Black.008",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "123": {
+      "name": "CTY_Charcoal.021",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "124": {
+      "name": "CTY_White.016",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "125": {
+      "name": "CTY_CarSilver",
+      "base": [
+        0.38642942905426025,
+        0.41788506507873535,
+        0.44520118832588196,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.3499999940395355,
+        "rough": 0.25
+      },
+      "normal": null
+    },
+    "126": {
+      "name": "CTY_GlassDark.012",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "127": {
+      "name": "CTY_Rubber.004",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "128": {
+      "name": "CTY_Chrome.002",
+      "base": [
+        0.5840784311294556,
+        0.6038273572921753,
+        0.6239603757858276,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.5,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "129": {
+      "name": "CTY_Headlight.003",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "130": {
+      "name": "CTY_Taillight.002",
+      "base": [
+        0.4507857859134674,
+        0.006048833020031452,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "131": {
+      "name": "CTY_Black.007",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "132": {
+      "name": "CTY_Charcoal.020",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "133": {
+      "name": "CTY_White.015",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "134": {
+      "name": "CTY_CarRed",
+      "base": [
+        0.366252601146698,
+        0.014443843625485897,
+        0.023153366521000862,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.25
+      },
+      "normal": null
+    },
+    "135": {
+      "name": "CTY_GlassDark.011",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "136": {
+      "name": "CTY_Rubber.003",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "137": {
+      "name": "CTY_Chrome.001",
+      "base": [
+        0.5840784311294556,
+        0.6038273572921753,
+        0.6239603757858276,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.5,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "138": {
+      "name": "CTY_Headlight.002",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "139": {
+      "name": "CTY_Taillight.001",
+      "base": [
+        0.4507857859134674,
+        0.006048833020031452,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "140": {
+      "name": "CTY_Black.006",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "141": {
+      "name": "CTY_Charcoal.019",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "142": {
+      "name": "CTY_White.014",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "143": {
+      "name": "CTY_CarWhite",
+      "base": [
+        0.8148465752601624,
+        0.8307698965072632,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.25
+      },
+      "normal": null
+    },
+    "144": {
+      "name": "CTY_GlassDark.010",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "145": {
+      "name": "CTY_Rubber.002",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "146": {
+      "name": "CTY_Chrome",
+      "base": [
+        0.5840784311294556,
+        0.6038273572921753,
+        0.6239603757858276,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.5,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "147": {
+      "name": "CTY_Headlight.001",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "148": {
+      "name": "CTY_Taillight",
+      "base": [
+        0.4507857859134674,
+        0.006048833020031452,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "149": {
+      "name": "CTY_Black.005",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "150": {
+      "name": "CTY_Charcoal.018",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "151": {
+      "name": "CTY_White.013",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "152": {
+      "name": "CTY_Concrete.014",
+      "base": {
+        "index": 55
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 54
+      }
+    },
+    "153": {
+      "name": "CTY_Rubber.001",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "154": {
+      "name": "CTY_Red.009",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "155": {
+      "name": "CTY_Black.004",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "156": {
+      "name": "CTY_Charcoal.017",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "157": {
+      "name": "CTY_Steel.014",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "158": {
+      "name": "CTY_Headlight",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "159": {
+      "name": "CTY_SignBlue.009",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "160": {
+      "name": "CTY_White.012",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "161": {
+      "name": "CTY_Andesite.002",
+      "base": {
+        "index": 57
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": {
+        "index": 56
+      }
+    },
+    "162": {
+      "name": "CTY_Tile.002",
+      "base": {
+        "index": 59
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.3499999940395355
+      },
+      "normal": {
+        "index": 58
+      }
+    },
+    "163": {
+      "name": "CTY_Teak.002",
+      "base": {
+        "index": 61
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 60
+      }
+    },
+    "164": {
+      "name": "CTY_Sirap",
+      "base": {
+        "index": 63
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": {
+        "index": 62
+      }
+    },
+    "165": {
+      "name": "CTY_Gold.004",
+      "base": [
+        0.6583748459815979,
+        0.42869049310684204,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "166": {
+      "name": "CTY_AwningRed.002",
+      "base": [
+        0.44520118832588196,
+        0.0423114113509655,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "167": {
+      "name": "CTY_Charcoal.015",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "168": {
+      "name": "CTY_Soil",
+      "base": [
+        0.07618538290262222,
+        0.0423114113509655,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "169": {
+      "name": "CTY_Bark",
+      "base": {
+        "index": 65
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 64
+      }
+    },
+    "170": {
+      "name": "CTY_Leaf",
+      "base": {
+        "index": 67
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": {
+        "index": 66
+      }
+    },
+    "171": {
+      "name": "CTY_Bark.001",
+      "base": {
+        "index": 69
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 68
+      }
+    },
+    "172": {
+      "name": "CTY_Leaf.001",
+      "base": {
+        "index": 71
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": {
+        "index": 70
+      }
+    },
+    "173": {
+      "name": "CTY_Andesite.004",
+      "base": {
+        "index": 73
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": {
+        "index": 72
+      }
+    },
+    "174": {
+      "name": "CTY_Concrete.013",
+      "base": {
+        "index": 75
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 74
+      }
+    },
+    "175": {
+      "name": "CTY_Soil.001",
+      "base": [
+        0.07618538290262222,
+        0.0423114113509655,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "176": {
+      "name": "CTY_Plant.002",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "177": {
+      "name": "CTY_Pink.001",
+      "base": [
+        0.7835378050804138,
+        0.2746773064136505,
+        0.38132601976394653,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "178": {
+      "name": "CTY_Red.007",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "179": {
+      "name": "CTY_Yellow.009",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "180": {
+      "name": "CTY_Concrete.012",
+      "base": {
+        "index": 77
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 76
+      }
+    },
+    "181": {
+      "name": "CTY_Steel.011",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "182": {
+      "name": "CTY_SignGreen.001",
+      "base": [
+        0.012983032502233982,
+        0.14702726900577545,
+        0.05951123684644699,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "183": {
+      "name": "CTY_SignText.005",
+      "base": [
+        0.9301108717918396,
+        0.9301108717918396,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "184": {
+      "name": "CTY_SignBlue.007",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "185": {
+      "name": "CTY_White.009",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "186": {
+      "name": "CTY_Black.003",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "187": {
+      "name": "CTY_PlasterCream",
+      "base": {
+        "index": 79
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 78
+      }
+    },
+    "188": {
+      "name": "CTY_ShopGlass.001",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "189": {
+      "name": "CTY_Charcoal.005",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "190": {
+      "name": "CTY_GlassDark.004",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "191": {
+      "name": "CTY_Yellow.001",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "192": {
+      "name": "CTY_Red.001",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "193": {
+      "name": "CTY_Paper",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "194": {
+      "name": "CTY_Concrete.003",
+      "base": {
+        "index": 81
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 80
+      }
+    },
+    "195": {
+      "name": "CTY_AwningRed",
+      "base": [
+        0.44520118832588196,
+        0.0423114113509655,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "196": {
+      "name": "CTY_Trim.002",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "197": {
+      "name": "CTY_ConcreteDark.002",
+      "base": {
+        "index": 83
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 82
+      }
+    },
+    "198": {
+      "name": "CTY_Steel.003",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "199": {
+      "name": "CTY_Orange.001",
+      "base": [
+        0.7454041838645935,
+        0.16202937066555023,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "200": {
+      "name": "CTY_White.002",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "201": {
+      "name": "CTY_PlasterSalmon",
+      "base": {
+        "index": 85
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 84
+      }
+    },
+    "202": {
+      "name": "CTY_ShopGlass.002",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "203": {
+      "name": "CTY_Charcoal.006",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "204": {
+      "name": "CTY_GlassDark.005",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "205": {
+      "name": "CTY_Red.002",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "206": {
+      "name": "CTY_Concrete.004",
+      "base": {
+        "index": 87
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 86
+      }
+    },
+    "207": {
+      "name": "CTY_AwningGreen",
+      "base": [
+        0.028426039963960648,
+        0.15592646598815918,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "208": {
+      "name": "CTY_Green",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "209": {
+      "name": "CTY_SignText.002",
+      "base": [
+        0.9301108717918396,
+        0.9301108717918396,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "210": {
+      "name": "CTY_Trim.003",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "211": {
+      "name": "CTY_ConcreteDark.003",
+      "base": {
+        "index": 89
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 88
+      }
+    },
+    "212": {
+      "name": "CTY_Steel.004",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "213": {
+      "name": "CTY_SignBlue.002",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "214": {
+      "name": "CTY_White.003",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "215": {
+      "name": "CTY_PlasterTeal",
+      "base": {
+        "index": 91
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 90
+      }
+    },
+    "216": {
+      "name": "CTY_ShopGlass.003",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "217": {
+      "name": "CTY_Charcoal.007",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "218": {
+      "name": "CTY_GlassDark.006",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "219": {
+      "name": "CTY_Yellow.002",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "220": {
+      "name": "CTY_Paper.001",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "221": {
+      "name": "CTY_Concrete.005",
+      "base": {
+        "index": 93
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 92
+      }
+    },
+    "222": {
+      "name": "CTY_AwningCream",
+      "base": [
+        0.8468732237815857,
+        0.7681511640548706,
+        0.5972017645835876,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "223": {
+      "name": "CTY_Trim.004",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "224": {
+      "name": "CTY_White.004",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "225": {
+      "name": "CTY_ConcreteDark.004",
+      "base": {
+        "index": 95
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 94
+      }
+    },
+    "226": {
+      "name": "CTY_Steel.005",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "227": {
+      "name": "CTY_Orange.002",
+      "base": [
+        0.7454041838645935,
+        0.16202937066555023,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "228": {
+      "name": "CTY_PlasterSky",
+      "base": {
+        "index": 97
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 96
+      }
+    },
+    "229": {
+      "name": "CTY_ShopGlass.004",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "230": {
+      "name": "CTY_Shutter",
+      "base": {
+        "index": 99
+      },
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 98
+      }
+    },
+    "231": {
+      "name": "CTY_Steel.006",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "232": {
+      "name": "CTY_Yellow.003",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "233": {
+      "name": "CTY_Paper.002",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "234": {
+      "name": "CTY_Red.003",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "235": {
+      "name": "CTY_Concrete.006",
+      "base": {
+        "index": 101
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 100
+      }
+    },
+    "236": {
+      "name": "CTY_AwningBlue",
+      "base": [
+        0.028426039963960648,
+        0.11443537473678589,
+        0.27049779891967773,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "237": {
+      "name": "CTY_Charcoal.008",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "238": {
+      "name": "CTY_SignBlue.003",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "239": {
+      "name": "CTY_SignText.003",
+      "base": [
+        0.9301108717918396,
+        0.9301108717918396,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "240": {
+      "name": "CTY_Trim.005",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "241": {
+      "name": "CTY_GlassDark.007",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "242": {
+      "name": "CTY_ConcreteDark.005",
+      "base": {
+        "index": 103
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 102
+      }
+    },
+    "243": {
+      "name": "CTY_White.005",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "244": {
+      "name": "CTY_PlasterWhite.004",
+      "base": {
+        "index": 105
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 104
+      }
+    },
+    "245": {
+      "name": "CTY_ShopGlass.005",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "246": {
+      "name": "CTY_Charcoal.009",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "247": {
+      "name": "CTY_GlassDark.008",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "248": {
+      "name": "CTY_Paper.003",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "249": {
+      "name": "CTY_Red.004",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "250": {
+      "name": "CTY_Concrete.007",
+      "base": {
+        "index": 107
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 106
+      }
+    },
+    "251": {
+      "name": "CTY_AwningRed.001",
+      "base": [
+        0.44520118832588196,
+        0.0423114113509655,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "252": {
+      "name": "CTY_Yellow.004",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "253": {
+      "name": "CTY_Trim.006",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "254": {
+      "name": "CTY_ConcreteDark.006",
+      "base": {
+        "index": 109
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 108
+      }
+    },
+    "255": {
+      "name": "CTY_Steel.007",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "256": {
+      "name": "CTY_Orange.003",
+      "base": [
+        0.7454041838645935,
+        0.16202937066555023,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "257": {
+      "name": "CTY_White.006",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "258": {
+      "name": "CTY_PlasterCream.001",
+      "base": {
+        "index": 111
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 110
+      }
+    },
+    "259": {
+      "name": "CTY_ShopGlass.006",
+      "base": [
+        0.15592646598815918,
+        0.2622506618499756,
+        0.3324515223503113,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "260": {
+      "name": "CTY_Shutter.001",
+      "base": {
+        "index": 113
+      },
+      "metalRough": {
+        "metal": 0.30000001192092896,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 112
+      }
+    },
+    "261": {
+      "name": "CTY_Steel.008",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "262": {
+      "name": "CTY_Red.005",
+      "base": [
+        0.5271151065826416,
+        0.040915198624134064,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "263": {
+      "name": "CTY_Green.001",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "264": {
+      "name": "CTY_Paper.004",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "265": {
+      "name": "CTY_Concrete.008",
+      "base": {
+        "index": 115
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 114
+      }
+    },
+    "266": {
+      "name": "CTY_AwningGreen.001",
+      "base": [
+        0.028426039963960648,
+        0.15592646598815918,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "267": {
+      "name": "CTY_Charcoal.010",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "268": {
+      "name": "CTY_Navy",
+      "base": [
+        0.014443843625485897,
+        0.0423114113509655,
+        0.10702310502529144,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "269": {
+      "name": "CTY_Yellow.005",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "270": {
+      "name": "CTY_Trim.007",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "271": {
+      "name": "CTY_GlassDark.009",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "272": {
+      "name": "CTY_ConcreteDark.007",
+      "base": {
+        "index": 117
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 116
+      }
+    },
+    "273": {
+      "name": "CTY_SignBlue.004",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "274": {
+      "name": "CTY_White.007",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "275": {
+      "name": "CTY_CarBlue",
+      "base": [
+        0.026241222396492958,
+        0.14995978772640228,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.10000000149011612,
+        "rough": 0.25
+      },
+      "normal": null
+    },
+    "276": {
+      "name": "CTY_GlassDark.014",
+      "base": [
+        0.02518685907125473,
+        0.04373503103852272,
+        0.061246052384376526,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.20000000298023224,
+        "rough": 0.07999999821186066
+      },
+      "normal": null
+    },
+    "277": {
+      "name": "CTY_Rubber.006",
+      "base": [
+        0.01032982300966978,
+        0.01032982300966978,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "278": {
+      "name": "CTY_Chrome.004",
+      "base": [
+        0.5840784311294556,
+        0.6038273572921753,
+        0.6239603757858276,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.5,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "279": {
+      "name": "CTY_Headlight.005",
+      "base": [
+        0.9046611785888672,
+        0.8796223998069763,
+        0.7912979125976562,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.10000000149011612
+      },
+      "normal": null
+    },
+    "280": {
+      "name": "CTY_Taillight.004",
+      "base": [
+        0.4507857859134674,
+        0.006048833020031452,
+        0.010960093699395657,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.20000000298023224
+      },
+      "normal": null
+    },
+    "281": {
+      "name": "CTY_Black.009",
+      "base": [
+        0.011612244881689548,
+        0.012286487966775894,
+        0.013702083379030228,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "282": {
+      "name": "CTY_Charcoal.022",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "283": {
+      "name": "CTY_White.017",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "284": {
+      "name": "CTY_Yellow.011",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "285": {
+      "name": "CTY_SignBlue.010",
+      "base": [
+        0.013702083379030228,
+        0.11443537473678589,
+        0.3915724754333496,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "286": {
+      "name": "CTY_Steel.012",
+      "base": [
+        0.20507873594760895,
+        0.22696587443351746,
+        0.2462013214826584,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "287": {
+      "name": "CTY_Green.003",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "288": {
+      "name": "CTY_White.010",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "289": {
+      "name": "CTY_Yellow.008",
+      "base": [
+        0.8069522380828857,
+        0.48514994978904724,
+        0.016807375475764275,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "290": {
+      "name": "CTY_Andesite.003",
+      "base": {
+        "index": 119
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": {
+        "index": 118
+      }
+    },
+    "291": {
+      "name": "CTY_Granite.002",
+      "base": {
+        "index": 121
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.3499999940395355
+      },
+      "normal": {
+        "index": 120
+      }
+    },
+    "292": {
+      "name": "CTY_Trim.008",
+      "base": [
+        0.9046611785888672,
+        0.8879231214523315,
+        0.838798999786377,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "293": {
+      "name": "CTY_Gold.005",
+      "base": [
+        0.6583748459815979,
+        0.42869049310684204,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "294": {
+      "name": "CTY_Charcoal.011",
+      "base": [
+        0.027320891618728638,
+        0.03071344457566738,
+        0.03433980792760849,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.550000011920929
+      },
+      "normal": null
+    },
+    "295": {
+      "name": "CTY_PlasterWhite.005",
+      "base": {
+        "index": 123
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 122
+      }
+    }
+  },
+  "warnings": [
+    "Material cat/logam/kaca/plastik/teks konstan tanpa normal map: disengaja, permukaan halus. Material bertekstur (plester, beton, granit, andesit, kayu, genteng, sirap, bata, kaca tirai, fasad apartemen, rolling door, daun, kulit kayu, ubin, aspal, rumput, paving, terakota) punya normal map; decal alun-alun tanpa normal map (pola cat/batu datar)."
+  ],
+  "staticAABBcollisions": 0,
+  "checkedInstances": 89,
+  "spawnCount": 50,
+  "runtime": "UNTESTED",
+  "visual": "REVIEW_REQUIRED",
+  "prePolish": {
+    "triangles": 114961,
+    "bytes": 8371212,
+    "materials": 296
+  },
+  "polish": {
+    "script": "assets/maps/city/polish.py",
+    "materialSlotsMerged": 236,
+    "sharedMaterials": [
+      "CTY_Alu",
+      "CTY_Andesite",
+      "CTY_Angkot",
+      "CTY_Apartment",
+      "CTY_AwningBlue",
+      "CTY_AwningCream",
+      "CTY_AwningGreen",
+      "CTY_AwningRed",
+      "CTY_Bark",
+      "CTY_Black",
+      "CTY_CarBlack",
+      "CTY_CarBlue",
+      "CTY_CarRed",
+      "CTY_CarSilver",
+      "CTY_CarWhite",
+      "CTY_Charcoal",
+      "CTY_Chrome",
+      "CTY_Concrete",
+      "CTY_ConcreteDark",
+      "CTY_Curtain",
+      "CTY_Flag",
+      "CTY_Glass",
+      "CTY_GlassDark",
+      "CTY_Gold",
+      "CTY_Granite",
+      "CTY_Green",
+      "CTY_Headlight",
+      "CTY_Lamp",
+      "CTY_Leaf",
+      "CTY_Navy",
+      "CTY_Orange",
+      "CTY_Paper",
+      "CTY_Pink",
+      "CTY_Plant",
+      "CTY_PlasterCream",
+      "CTY_PlasterSalmon",
+      "CTY_PlasterSky",
+      "CTY_PlasterTeal",
+      "CTY_PlasterWhite",
+      "CTY_Red",
+      "CTY_Roof",
+      "CTY_Rubber",
+      "CTY_ShopGlass",
+      "CTY_Shutter",
+      "CTY_SignBlue",
+      "CTY_SignGreen",
+      "CTY_SignText",
+      "CTY_Sirap",
+      "CTY_Soil",
+      "CTY_Steel",
+      "CTY_Taillight",
+      "CTY_Teak",
+      "CTY_Tile",
+      "CTY_TrafficAmber",
+      "CTY_TrafficGreen",
+      "CTY_TrafficRed",
+      "CTY_Trim",
+      "CTY_White",
+      "CTY_Yellow"
+    ],
+    "glbMaterials": 69,
+    "glbImages": 49,
+    "glbMeshes": 32,
+    "glbPrimitives": 307,
+    "glbNodes": 90,
+    "floorFaces": 567,
+    "floorMaterials": [
+      "FloorSidewalk",
+      "FloorPlaza",
+      "FloorTerracotta",
+      "FloorGrass",
+      "FloorParkPath",
+      "FloorTransit",
+      "FloorAsphalt",
+      "CTY_Charcoal",
+      "MarkWhite",
+      "MarkYellow",
+      "MarkBlack",
+      "CTY_Steel"
+    ],
+    "markingQuads": 101,
+    "curbSegments": 278,
+    "glbSha256": "a2560c06d1555c1bf724da2336875f73446007222a9ba23894b6e64aef52f91d",
+    "note": "Lantai + marka cat (2 cm) tidak menambah penghalang; map.json tidak berubah."
+  }
+}

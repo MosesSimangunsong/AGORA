@@ -7,7 +7,7 @@
   "height": 900
  },
  "seconds": 360,
- "fps": 39.3,
+ "fps": 35,
  "maxRound": 5,
  "phase": "chat",
  "anims": [
@@ -20,9 +20,9 @@
   "walk"
  ],
  "minPair": {
-  "d": 0.402,
-  "t": 321.3,
-  "ids": "agent_05/agent_39"
+  "d": 1.236,
+  "t": 171.5,
+  "ids": "agent_45/agent_50"
  },
  "minObs": {
   "d": null,
@@ -30,22 +30,9 @@
   "id": "",
   "box": ""
  },
- "pairsUnder06": 103,
- "under06": [
-  "5.2s agent_21/agent_48 0.57",
-  "5.5s agent_21/agent_48 0.56",
-  "5.8s agent_21/agent_48 0.56",
-  "6s agent_05/agent_37 0.57",
-  "6s agent_21/agent_48 0.56",
-  "6.3s agent_05/agent_37 0.50",
-  "6.3s agent_21/agent_48 0.57",
-  "6.6s agent_05/agent_37 0.48",
-  "6.6s agent_37/agent_48 0.54",
-  "6.9s agent_05/agent_37 0.54",
-  "6.9s agent_37/agent_48 0.54",
-  "9.7s agent_40/agent_49 0.53"
- ],
- "pairsUnder11": 332,
+ "pairsUnder06": 0,
+ "under06": [],
+ "pairsUnder11": 0,
  "obsUnder055": 0,
  "obsSamples": []
 }

@@ -1,0 +1,77 @@
+{
+  "files": {
+    "raw/ruang-kelas.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruang-guru.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/kantin.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/meja-kantin.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/wastafel.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/tempat-sampah.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/gerbang.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pagar.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pos-satpam.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/tiang-bendera.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pohon-ketapang.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/lampu-taman.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/bangku-taman.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/mading.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ring-basket.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/pot-tanaman.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/parkir-sepeda.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/bedeng-tanaman.glb": {
+      "status": "present",
+      "required": false
+    }
+  },
+  "extra": []
+}

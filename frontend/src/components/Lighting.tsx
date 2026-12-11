@@ -1,22 +1,23 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Color, BackSide, Vector2, Vector3 } from 'three'
+import { BackSide, Color, Vector2 } from 'three'
 import { Bloom, EffectComposer, HueSaturation, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import lighting from '../lib/lighting.json'
 import { NOISE_GLSL } from '../lib/mapShading'
+import { createSkyEnvironment, ENV_GAIN, HEMI_WITH_ENV, SKY, SUN_DIR } from '../lib/skyEnvironment'
 
 // Suasana sore yang hangat (golden hour). Semua angka berasal dari Blender:
 // assets/blender/map-generator/lighting.py menulis lib/lighting.json, jadi ubah di sana, bukan di sini.
 
-const SUN_DIR = new Vector3(...(lighting.sun.direction as Rgb)).normalize()
 // Efek layar (bloom, tone mapping, vinyet) bisa dimatikan lewat alamat ?fx=off untuk perangkat lemah atau debugging.
 const EFFECTS = new URLSearchParams(window.location.search).get('fx') !== 'off'
 const SUN_DISTANCE = 110
 // Angka Blender (watt/m2) ke intensitas Three.js; dicocokkan dengan mata terhadap render Blender.
 const SUN_GAIN = 0.95
 const SKY_GAIN = 3.2
-type Rgb = [number, number, number]
+// Environment map langit (lib/skyEnvironment.ts) untuk pantulan logam. ?env=off mematikannya (untuk membandingkan).
+const ENV = new URLSearchParams(window.location.search).get('env') !== 'off'
 // Warna dari Blender ditulis linear; setRGB tanpa ruang warna memakai ruang linear Three.js juga.
 const lin = (c: number[]) => new Color().setRGB(c[0], c[1], c[2])
 
@@ -73,13 +74,13 @@ function SunsetSky() {
   const uniforms = useMemo(
     () => ({
       t: { value: 0 },
-      top: { value: new Color('#6d5aa8') },
+      top: { value: new Color(SKY.top) },
       res: { value: new Vector2(1, 1) },
       sunDir: { value: SUN_DIR.clone() },
-      zenith: { value: new Color('#3a4a8c') },
-      mid: { value: new Color('#d98a6a') },
-      horizon: { value: new Color('#ffb36b') },
-      glow: { value: new Color('#ff8a3a') },
+      zenith: { value: new Color(SKY.zenith) },
+      mid: { value: new Color(SKY.mid) },
+      horizon: { value: new Color(SKY.horizon) },
+      glow: { value: new Color(SKY.glow) },
     }),
     [],
   )
@@ -103,6 +104,23 @@ function SunsetSky() {
   )
 }
 
+/** Pasang environment langit senja (lib/skyEnvironment.ts) sebagai scene.environment, sekali. */
+function SkyEnvironment() {
+  const gl = useThree((s) => s.gl)
+  const get = useThree((s) => s.get)
+  useEffect(() => {
+    const scene = get().scene
+    const target = createSkyEnvironment(gl)
+    scene.environment = target.texture
+    scene.environmentIntensity = ENV_GAIN
+    return () => {
+      if (scene.environment === target.texture) scene.environment = null
+      target.dispose()
+    }
+  }, [gl, get])
+  return null
+}
+
 /** Matahari rendah, cahaya langit dan pantulan hangat, kabut senja, langit, serta grading warna. */
 export function Lighting() {
   const sunPosition = SUN_DIR.clone().multiplyScalar(SUN_DISTANCE).toArray()
@@ -111,8 +129,11 @@ export function Lighting() {
       <color attach="background" args={[lin(lighting.fog.color)]} />
       <fog attach="fog" args={[lin(lighting.fog.color), 140, 520]} />
       <SunsetSky />
+      {ENV && <SkyEnvironment />}
       {/* Cahaya langit: atas biru ungu lembut, bawah pantulan hangat dari rumput dan tanah. */}
-      <hemisphereLight args={[lin(lighting.skyFill.color), lin(lighting.bounce.color), lighting.skyFill.strength * SKY_GAIN]} />
+      <hemisphereLight
+        args={[lin(lighting.skyFill.color), lin(lighting.bounce.color), lighting.skyFill.strength * SKY_GAIN * (ENV ? HEMI_WITH_ENV : 1)]}
+      />
       <directionalLight
         position={sunPosition}
         color={lin(lighting.sun.color)}

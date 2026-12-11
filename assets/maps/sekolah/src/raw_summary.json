@@ -1,0 +1,481 @@
+{
+ "bangku-taman": {
+  "size": [
+   1.8,
+   0.5,
+   0.82
+  ],
+  "triangles": 396,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Teak"
+  ],
+  "bytes": 195520,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.01,
+   0.0
+  ]
+ },
+ "ruang-kelas": {
+  "size": [
+   10.4,
+   10.0,
+   4.28
+  ],
+  "triangles": 17793,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Tile",
+   "SCH_Plaster",
+   "SCH_Trim",
+   "SCH_Dado",
+   "SCH_DoorWood",
+   "SCH_Alu",
+   "SCH_Glass",
+   "SCH_Roof",
+   "SCH_SignGreen",
+   "SCH_White",
+   "SCH_Lamp",
+   "SCH_Soil",
+   "SCH_Plant",
+   "SCH_GreenBin",
+   "SCH_Whiteboard",
+   "SCH_Navy",
+   "SCH_Red",
+   "SCH_Gold",
+   "SCH_Black",
+   "SCH_Paper",
+   "SCH_Teak",
+   "SCH_Blue",
+   "SCH_Cork",
+   "SCH_Yellow",
+   "SCH_Pink"
+  ],
+  "bytes": 1416572,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.1,
+   0.0
+  ]
+ },
+ "ruang-guru": {
+  "size": [
+   12.4,
+   7.8,
+   4.28
+  ],
+  "triangles": 15912,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Tile",
+   "SCH_Plaster",
+   "SCH_Trim",
+   "SCH_Dado",
+   "SCH_Glass",
+   "SCH_DoorWood",
+   "SCH_Alu",
+   "SCH_Roof",
+   "SCH_SignGreen",
+   "SCH_SignText",
+   "SCH_White",
+   "SCH_Lamp",
+   "SCH_Cork",
+   "SCH_Paper",
+   "SCH_Yellow",
+   "SCH_Soil",
+   "SCH_Plant",
+   "SCH_Teak",
+   "SCH_Black",
+   "SCH_Navy",
+   "SCH_Gold",
+   "SCH_Whiteboard",
+   "SCH_Blue"
+  ],
+  "bytes": 1299836,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.4,
+   0.0
+  ]
+ },
+ "kantin": {
+  "size": [
+   13.0,
+   5.35,
+   4.335
+  ],
+  "triangles": 7458,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Tile",
+   "SCH_Plaster",
+   "SCH_Dado",
+   "SCH_Trim",
+   "SCH_Roof",
+   "SCH_White",
+   "SCH_Teak",
+   "SCH_Orange",
+   "SCH_Glass",
+   "SCH_Yellow",
+   "SCH_SignGreen",
+   "SCH_SignText",
+   "SCH_Gold",
+   "SCH_Alu",
+   "SCH_Red",
+   "SCH_Black",
+   "SCH_Lamp",
+   "SCH_Blue",
+   "SCH_GreenBin"
+  ],
+  "bytes": 753512,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.07525,
+   0.0
+  ]
+ },
+ "gerbang": {
+  "size": [
+   9.06,
+   3.0,
+   5.31
+  ],
+  "triangles": 5072,
+  "materials": [
+   "SCH_Brick",
+   "SCH_Concrete",
+   "SCH_Iron",
+   "SCH_Lamp",
+   "SCH_Navy",
+   "SCH_Gold",
+   "SCH_SignGreen",
+   "SCH_SignText",
+   "SCH_Trim",
+   "SCH_White",
+   "SCH_Rubber"
+  ],
+  "bytes": 474708,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.95,
+   0.0
+  ]
+ },
+ "pagar": {
+  "size": [
+   6.08,
+   0.938,
+   2.0
+  ],
+  "triangles": 2400,
+  "materials": [
+   "SCH_Brick",
+   "SCH_Concrete",
+   "SCH_Iron",
+   "SCH_Soil",
+   "SCH_Plant"
+  ],
+  "bytes": 317440,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.22892,
+   0.0
+  ]
+ },
+ "pos-satpam": {
+  "size": [
+   3.1,
+   2.74,
+   3.4
+  ],
+  "triangles": 3776,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Tile",
+   "SCH_Plaster",
+   "SCH_Trim",
+   "SCH_Dado",
+   "SCH_Glass",
+   "SCH_DoorWood",
+   "SCH_Alu",
+   "SCH_Navy",
+   "SCH_SignText",
+   "SCH_Teak",
+   "SCH_Paper",
+   "SCH_White",
+   "SCH_Lamp",
+   "SCH_Black"
+  ],
+  "bytes": 591904,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.01975,
+   -0.0
+  ]
+ },
+ "tiang-bendera": {
+  "size": [
+   3.374,
+   3.0,
+   8.96
+  ],
+  "triangles": 2356,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Tile",
+   "SCH_White",
+   "SCH_Gold",
+   "SCH_Alu",
+   "SCH_Red",
+   "SCH_Navy"
+  ],
+  "bytes": 233472,
+  "zmin": 0.0,
+  "offset": [
+   0.18685,
+   0.0,
+   0.0
+  ]
+ },
+ "pohon-ketapang": {
+  "size": [
+   5.775,
+   5.583,
+   5.2
+  ],
+  "triangles": 3208,
+  "materials": [
+   "SCH_Bark",
+   "SCH_Leaf",
+   "SCH_Teak",
+   "SCH_Concrete"
+  ],
+  "bytes": 480560,
+  "zmin": 0.0,
+  "offset": [
+   0.08872,
+   0.03563,
+   0.0
+  ]
+ },
+ "lampu-taman": {
+  "size": [
+   0.32,
+   0.32,
+   3.74
+  ],
+  "triangles": 300,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Iron",
+   "SCH_Lamp"
+  ],
+  "bytes": 117164,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "mading": {
+  "size": [
+   2.7,
+   0.767,
+   2.379
+  ],
+  "triangles": 1100,
+  "materials": [
+   "SCH_Trim",
+   "SCH_Concrete",
+   "SCH_Cork",
+   "SCH_Paper",
+   "SCH_Yellow",
+   "SCH_Pink",
+   "SCH_Blue",
+   "SCH_GreenBin",
+   "SCH_Glass",
+   "SCH_SignGreen",
+   "SCH_SignText",
+   "SCH_Roof"
+  ],
+  "bytes": 198280,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "wastafel": {
+  "size": [
+   2.04,
+   0.64,
+   2.0
+  ],
+  "triangles": 1552,
+  "materials": [
+   "SCH_Tile",
+   "SCH_Concrete",
+   "SCH_Alu",
+   "SCH_Pink",
+   "SCH_Trim",
+   "SCH_Blue",
+   "SCH_SignText"
+  ],
+  "bytes": 217120,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "tempat-sampah": {
+  "size": [
+   1.3,
+   0.437,
+   1.02
+  ],
+  "triangles": 844,
+  "materials": [
+   "SCH_Iron",
+   "SCH_GreenBin",
+   "SCH_White",
+   "SCH_Yellow",
+   "SCH_Red",
+   "SCH_Trim"
+  ],
+  "bytes": 44416,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.00175,
+   -0.0
+  ]
+ },
+ "ring-basket": {
+  "size": [
+   1.8,
+   1.602,
+   3.65
+  ],
+  "triangles": 812,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Navy",
+   "SCH_White",
+   "SCH_Red",
+   "SCH_Orange"
+  ],
+  "bytes": 141336,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.199,
+   0.0
+  ]
+ },
+ "meja-kantin": {
+  "size": [
+   2.2,
+   1.52,
+   0.91
+  ],
+  "triangles": 732,
+  "materials": [
+   "SCH_Teak",
+   "SCH_Iron",
+   "SCH_White",
+   "SCH_Glass",
+   "SCH_Red"
+  ],
+  "bytes": 116552,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "pot-tanaman": {
+  "size": [
+   0.86,
+   0.916,
+   1.149
+  ],
+  "triangles": 660,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Soil",
+   "SCH_Plant"
+  ],
+  "bytes": 127352,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.01486,
+   0.0
+  ]
+ },
+ "parkir-sepeda": {
+  "size": [
+   5.4,
+   2.791,
+   2.524
+  ],
+  "triangles": 3592,
+  "materials": [
+   "SCH_Concrete",
+   "SCH_Trim",
+   "SCH_Alu",
+   "SCH_Iron",
+   "SCH_Rubber",
+   "SCH_Red",
+   "SCH_Black",
+   "SCH_Blue",
+   "SCH_GreenBin",
+   "SCH_Navy",
+   "SCH_SignText"
+  ],
+  "bytes": 294568,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.0439,
+   0.0
+  ]
+ },
+ "bedeng-tanaman": {
+  "size": [
+   3.0,
+   1.259,
+   0.95
+  ],
+  "triangles": 940,
+  "materials": [
+   "SCH_Brick",
+   "SCH_Soil",
+   "SCH_Plant",
+   "SCH_Leaf",
+   "SCH_DoorWood",
+   "SCH_SignGreen",
+   "SCH_SignText"
+  ],
+  "bytes": 315088,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.02963,
+   -0.0
+  ]
+ }
+}

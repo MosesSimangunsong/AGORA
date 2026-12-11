@@ -1,0 +1,3565 @@
+{
+  "status": "STATIC_CHECKS_PASSED_REVIEW_REQUIRED",
+  "placeholders": [],
+  "assets": {
+    "ruang-kelas": {
+      "meshes": [
+        {
+          "triangles": 17793,
+          "textures": [
+            [
+              "SCH_Concrete_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Tile_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Tile_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Plaster_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Plaster_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Dado_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Dado_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_DoorWood_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_DoorWood_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Roof_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Roof_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Teak_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000366797828,
+        1.0,
+        0.99999995097936
+      ],
+      "instances": 4,
+      "sha256": "7e262b4ad89e9717285b05bba473c0348903759f1223136d83cefbb4a7c013fb"
+    },
+    "ruang-guru": {
+      "meshes": [
+        {
+          "triangles": 15912,
+          "textures": [
+            [
+              "SCH_Concrete_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Tile_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Tile_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Plaster_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Plaster_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Dado_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Dado_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_DoorWood_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_DoorWood_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Roof_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Roof_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Teak_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000307636887,
+        0.999999975546813,
+        0.99999995097936
+      ],
+      "instances": 1,
+      "sha256": "b5b5bb4a6c04f856b669b3967931618f234c1041f8b42f466a922fe59d21296e"
+    },
+    "kantin": {
+      "meshes": [
+        {
+          "triangles": 7458,
+          "textures": [
+            [
+              "SCH_Concrete_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Tile_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Tile_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Plaster_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Plaster_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Dado_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Dado_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Roof_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Roof_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Teak_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        1.0000934331605713,
+        0.9998937453531189
+      ],
+      "instances": 1,
+      "sha256": "331ce8c0d9a71efe6a9be3a15bb077d599342909824166ee56aabff62e38cc81"
+    },
+    "meja-kantin": {
+      "meshes": [
+        {
+          "triangles": 732,
+          "textures": [
+            [
+              "SCH_Teak_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999783255843,
+        1.0000000125483464,
+        1.0000000366797828
+      ],
+      "instances": 5,
+      "sha256": "8050df3ab364442f39b126f6cb116bd54767ac232693efe8d8edad9cec0d54d7"
+    },
+    "wastafel": {
+      "meshes": [
+        {
+          "triangles": 1552,
+          "textures": [
+            [
+              "SCH_Tile_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Tile_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Concrete_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000186994968,
+        1.0000000223517422,
+        1.0000000596046483
+      ],
+      "instances": 1,
+      "sha256": "4c7cda85fb174569ed714b07e2e7e5db15d44bb8f4a1168bf0a499b49ac50ecd"
+    },
+    "tempat-sampah": {
+      "meshes": [
+        {
+          "triangles": 844,
+          "textures": []
+        }
+      ],
+      "scale": [
+        1.0000000366797828,
+        1.0011454458434126,
+        0.9999999018276535
+      ],
+      "instances": 3,
+      "sha256": "db3c5592f831ab50e787ff55e7098b1da453f03b767ecd4c80cdfc451ca0be73"
+    },
+    "gerbang": {
+      "meshes": [
+        {
+          "triangles": 5072,
+          "textures": [
+            [
+              "SCH_Brick_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Brick_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Concrete_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000589467604,
+        1.0,
+        1.0000001005758326
+      ],
+      "instances": 1,
+      "sha256": "2f1d60a325f7dfd9e41f0ff8bdb7d88e9c5c04ce25b65c0e6eb44b281a1abb5a"
+    },
+    "pagar": {
+      "meshes": [
+        {
+          "triangles": 2400,
+          "textures": [
+            [
+              "SCH_Brick_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Brick_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Concrete_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000125483464,
+        1.0001734178196677,
+        1.0
+      ],
+      "instances": 8,
+      "sha256": "b5f6a6836ebf2a7d6b6010e5e3623f4545e7f3650f725c1584d03746067d9fbc"
+    },
+    "pos-satpam": {
+      "meshes": [
+        {
+          "triangles": 3776,
+          "textures": [
+            [
+              "SCH_Concrete_col.006",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.006",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Tile_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Tile_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Plaster_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Plaster_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Dado_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Dado_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_DoorWood_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_DoorWood_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Teak_col.004",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm.004",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000307636887,
+        1.0001824983446903,
+        0.9999999719507562
+      ],
+      "instances": 1,
+      "sha256": "d5d34c76b0605ffcc1d610425e39e8cf240d796d13fdef41148cd54fdd3eaed0"
+    },
+    "tiang-bendera": {
+      "meshes": [
+        {
+          "triangles": 2356,
+          "textures": [
+            [
+              "SCH_Concrete_col.007",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.007",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Tile_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Tile_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000895878352947,
+        1.0,
+        0.9999999957425255
+      ],
+      "instances": 1,
+      "sha256": "d92e2449ea50968cea23bc081e3286253402847a79984a329e446f966c8d5519"
+    },
+    "pohon-ketapang": {
+      "meshes": [
+        {
+          "triangles": 3208,
+          "textures": [
+            [
+              "SCH_Bark_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Bark_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Leaf_col",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Leaf_nrm",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Teak_col.005",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm.005",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Concrete_col.008",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.008",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000750445246565,
+        1.0000807704219894,
+        1.000083306722992
+      ],
+      "instances": 6,
+      "sha256": "44032d4288790c11a3eda7923977b70e1f8341f9354731f03d3b62f0912f4484"
+    },
+    "lampu-taman": {
+      "meshes": [
+        {
+          "triangles": 300,
+          "textures": [
+            [
+              "SCH_Concrete_col.009",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.009",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000223517422,
+        1.0000000223517422,
+        0.9999999974500687
+      ],
+      "instances": 8,
+      "sha256": "02732cee8f5494add813aaa3e6d4fe13dbb03808b6684344284da25ef40e1da0"
+    },
+    "bangku-taman": {
+      "meshes": [
+        {
+          "triangles": 396,
+          "textures": [
+            [
+              "SCH_Concrete_col.010",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.010",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Teak_col.006",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Teak_nrm.006",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000264909539,
+        1.0,
+        1.000000008722631
+      ],
+      "instances": 7,
+      "sha256": "06e83a913542f738a92035b2eaf2e2d53b22a624170cf21daa811050383a7d05"
+    },
+    "mading": {
+      "meshes": [
+        {
+          "triangles": 1100,
+          "textures": [
+            [
+              "SCH_Concrete_col.011",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.011",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Roof_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Roof_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999823393649,
+        1.00037989439362,
+        1.000053841602163
+      ],
+      "instances": 1,
+      "sha256": "7d93401385eb2bf855e56e76cee65de56164ee26846f31e92262ac1562074580"
+    },
+    "ring-basket": {
+      "meshes": [
+        {
+          "triangles": 812,
+          "textures": [
+            [
+              "SCH_Concrete_col.012",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.012",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0000000264909539,
+        1.0000000011906047,
+        1.0000000391920967
+      ],
+      "instances": 1,
+      "sha256": "7401447926ac68fb7a956ea242d080b48a091cf5abd9d2d26cca73c26e213565"
+    },
+    "pot-tanaman": {
+      "meshes": [
+        {
+          "triangles": 660,
+          "textures": [
+            [
+              "SCH_Concrete_col.013",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.013",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999833661459,
+        0.999959518372323,
+        1.000387927354386
+      ],
+      "instances": 6,
+      "sha256": "de246a05a11395f568bb97457a22b1092789e93a7d4ea98aa7625631cf6685cc"
+    },
+    "parkir-sepeda": {
+      "meshes": [
+        {
+          "triangles": 3592,
+          "textures": [
+            [
+              "SCH_Concrete_col.014",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Concrete_nrm.014",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        0.9999999823393649,
+        0.9999316196329698,
+        1.0000742795166697
+      ],
+      "instances": 1,
+      "sha256": "7848586e1550342695790350303e2cf308cbbbfe52048141b1e7f6eb88b30faa"
+    },
+    "bedeng-tanaman": {
+      "meshes": [
+        {
+          "triangles": 940,
+          "textures": [
+            [
+              "SCH_Brick_col.002",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Brick_nrm.002",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_Leaf_col.001",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_Leaf_nrm.001",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ],
+            [
+              "SCH_DoorWood_col.003",
+              [
+                512,
+                512
+              ],
+              "sRGB"
+            ],
+            [
+              "SCH_DoorWood_nrm.003",
+              [
+                512,
+                512
+              ],
+              "Non-Color"
+            ]
+          ]
+        }
+      ],
+      "scale": [
+        1.0,
+        0.9998001084691824,
+        1.0000000125483464
+      ],
+      "instances": 3,
+      "sha256": "466b86486bb6919f020e8cd2df3583335b5095d29ecaf2ef17597ba45026aaf1"
+    }
+  },
+  "triangles": 171086,
+  "bytes": 5170672,
+  "materials": {
+    "0": {
+      "name": "SCH_Concrete.010",
+      "base": {
+        "index": 1
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 0
+      }
+    },
+    "1": {
+      "name": "SCH_Teak.006",
+      "base": {
+        "index": 3
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 2
+      }
+    },
+    "2": {
+      "name": "SCH_Brick.002",
+      "base": {
+        "index": 5
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 4
+      }
+    },
+    "3": {
+      "name": "SCH_Soil.004",
+      "base": [
+        0.10224173218011856,
+        0.05126945674419403,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "4": {
+      "name": "SCH_Plant.004",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "5": {
+      "name": "SCH_Leaf.001",
+      "base": {
+        "index": 7
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": {
+        "index": 6
+      }
+    },
+    "6": {
+      "name": "SCH_DoorWood.003",
+      "base": {
+        "index": 9
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": {
+        "index": 8
+      }
+    },
+    "7": {
+      "name": "SCH_SignGreen.005",
+      "base": [
+        0.021219009533524513,
+        0.06480326503515244,
+        0.04373503103852272,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "8": {
+      "name": "SCH_SignText.007",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "9": {
+      "name": "Floor",
+      "base": [
+        0.5400000214576721,
+        0.550000011920929,
+        0.49000000953674316,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "10": {
+      "name": "SCH_Brick",
+      "base": {
+        "index": 11
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 10
+      }
+    },
+    "11": {
+      "name": "SCH_Concrete.004",
+      "base": {
+        "index": 13
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 12
+      }
+    },
+    "12": {
+      "name": "SCH_Iron.002",
+      "base": [
+        0.017641954123973846,
+        0.0382043719291687,
+        0.028426039963960648,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "13": {
+      "name": "SCH_Lamp.003",
+      "base": [
+        1,
+        0.9046611785888672,
+        0.7011018991470337,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "14": {
+      "name": "SCH_Navy.002",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "15": {
+      "name": "SCH_Gold.003",
+      "base": [
+        0.68668532371521,
+        0.44520118832588196,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.3499999940395355,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "16": {
+      "name": "SCH_SignGreen.003",
+      "base": [
+        0.021219009533524513,
+        0.06480326503515244,
+        0.04373503103852272,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "17": {
+      "name": "SCH_SignText.003",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "18": {
+      "name": "SCH_Trim.005",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "19": {
+      "name": "SCH_White.005",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "20": {
+      "name": "SCH_Rubber",
+      "base": [
+        0.014443843625485897,
+        0.015208514407277107,
+        0.01599629409611225,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": null
+    },
+    "21": {
+      "name": "SCH_Concrete.002",
+      "base": {
+        "index": 15
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 14
+      }
+    },
+    "22": {
+      "name": "SCH_Tile.002",
+      "base": {
+        "index": 17
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": {
+        "index": 16
+      }
+    },
+    "23": {
+      "name": "SCH_Plaster.002",
+      "base": {
+        "index": 19
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 18
+      }
+    },
+    "24": {
+      "name": "SCH_Dado.002",
+      "base": {
+        "index": 21
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": {
+        "index": 20
+      }
+    },
+    "25": {
+      "name": "SCH_Trim.002",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "26": {
+      "name": "SCH_Roof.002",
+      "base": {
+        "index": 23
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": {
+        "index": 22
+      }
+    },
+    "27": {
+      "name": "SCH_White.002",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "28": {
+      "name": "SCH_Teak.002",
+      "base": {
+        "index": 25
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 24
+      }
+    },
+    "29": {
+      "name": "SCH_Orange",
+      "base": [
+        0.7454041838645935,
+        0.1441284716129303,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "30": {
+      "name": "SCH_Glass.002",
+      "base": [
+        0.3967552185058594,
+        0.5457244515419006,
+        0.577580451965332,
+        0.3799999952316284
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.05000000074505806
+      },
+      "normal": null
+    },
+    "31": {
+      "name": "SCH_Yellow.002",
+      "base": [
+        0.7681511640548706,
+        0.44520118832588196,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "32": {
+      "name": "SCH_SignGreen.002",
+      "base": [
+        0.021219009533524513,
+        0.06480326503515244,
+        0.04373503103852272,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "33": {
+      "name": "SCH_SignText.001",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "34": {
+      "name": "SCH_Gold.002",
+      "base": [
+        0.68668532371521,
+        0.44520118832588196,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.3499999940395355,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "35": {
+      "name": "SCH_Alu.002",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "36": {
+      "name": "SCH_Red.001",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "37": {
+      "name": "SCH_Black.002",
+      "base": [
+        0.012983032502233982,
+        0.013702083379030228,
+        0.015208514407277107,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "38": {
+      "name": "SCH_Lamp.002",
+      "base": [
+        1,
+        0.9046611785888672,
+        0.7011018991470337,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "39": {
+      "name": "SCH_Blue.002",
+      "base": [
+        0.04666508734226227,
+        0.18782077729701996,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "40": {
+      "name": "SCH_GreenBin.001",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "41": {
+      "name": "SCH_Concrete.009",
+      "base": {
+        "index": 27
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 26
+      }
+    },
+    "42": {
+      "name": "SCH_Iron.004",
+      "base": [
+        0.017641954123973846,
+        0.0382043719291687,
+        0.028426039963960648,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "43": {
+      "name": "SCH_Lamp.005",
+      "base": [
+        1,
+        0.9046611785888672,
+        0.7011018991470337,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "44": {
+      "name": "SCH_Trim.007",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "45": {
+      "name": "SCH_Concrete.011",
+      "base": {
+        "index": 29
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 28
+      }
+    },
+    "46": {
+      "name": "SCH_Cork.002",
+      "base": [
+        0.4793201684951782,
+        0.2541520893573761,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "47": {
+      "name": "SCH_Paper.003",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "48": {
+      "name": "SCH_Yellow.004",
+      "base": [
+        0.7681511640548706,
+        0.44520118832588196,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "49": {
+      "name": "SCH_Pink.002",
+      "base": [
+        0.7835378050804138,
+        0.2746773064136505,
+        0.38132601976394653,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "50": {
+      "name": "SCH_Blue.004",
+      "base": [
+        0.04666508734226227,
+        0.18782077729701996,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "51": {
+      "name": "SCH_GreenBin.003",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "52": {
+      "name": "SCH_Glass.005",
+      "base": [
+        0.3967552185058594,
+        0.5457244515419006,
+        0.577580451965332,
+        0.3799999952316284
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.05000000074505806
+      },
+      "normal": null
+    },
+    "53": {
+      "name": "SCH_SignGreen.004",
+      "base": [
+        0.021219009533524513,
+        0.06480326503515244,
+        0.04373503103852272,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "54": {
+      "name": "SCH_SignText.005",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "55": {
+      "name": "SCH_Roof.003",
+      "base": {
+        "index": 31
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": {
+        "index": 30
+      }
+    },
+    "56": {
+      "name": "SCH_Teak.003",
+      "base": {
+        "index": 33
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 32
+      }
+    },
+    "57": {
+      "name": "SCH_Iron",
+      "base": [
+        0.017641954123973846,
+        0.0382043719291687,
+        0.028426039963960648,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "58": {
+      "name": "SCH_White.003",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "59": {
+      "name": "SCH_Glass.003",
+      "base": [
+        0.3967552185058594,
+        0.5457244515419006,
+        0.577580451965332,
+        0.3799999952316284
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.05000000074505806
+      },
+      "normal": null
+    },
+    "60": {
+      "name": "SCH_Red.002",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "61": {
+      "name": "SCH_Brick.001",
+      "base": {
+        "index": 35
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 34
+      }
+    },
+    "62": {
+      "name": "SCH_Concrete.005",
+      "base": {
+        "index": 37
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 36
+      }
+    },
+    "63": {
+      "name": "SCH_Iron.003",
+      "base": [
+        0.017641954123973846,
+        0.0382043719291687,
+        0.028426039963960648,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "64": {
+      "name": "SCH_Soil.002",
+      "base": [
+        0.10224173218011856,
+        0.05126945674419403,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "65": {
+      "name": "SCH_Plant.002",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "66": {
+      "name": "SCH_Concrete.014",
+      "base": {
+        "index": 39
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 38
+      }
+    },
+    "67": {
+      "name": "SCH_Trim.008",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "68": {
+      "name": "SCH_Alu.006",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "69": {
+      "name": "SCH_Iron.005",
+      "base": [
+        0.017641954123973846,
+        0.0382043719291687,
+        0.028426039963960648,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "70": {
+      "name": "SCH_Rubber.001",
+      "base": [
+        0.014443843625485897,
+        0.015208514407277107,
+        0.01599629409611225,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": null
+    },
+    "71": {
+      "name": "SCH_Red.006",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "72": {
+      "name": "SCH_Black.004",
+      "base": [
+        0.012983032502233982,
+        0.013702083379030228,
+        0.015208514407277107,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "73": {
+      "name": "SCH_Blue.005",
+      "base": [
+        0.04666508734226227,
+        0.18782077729701996,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "74": {
+      "name": "SCH_GreenBin.004",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "75": {
+      "name": "SCH_Navy.006",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "76": {
+      "name": "SCH_SignText.006",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "77": {
+      "name": "SCH_Bark",
+      "base": {
+        "index": 41
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 40
+      }
+    },
+    "78": {
+      "name": "SCH_Leaf",
+      "base": {
+        "index": 43
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.800000011920929
+      },
+      "normal": {
+        "index": 42
+      }
+    },
+    "79": {
+      "name": "SCH_Teak.005",
+      "base": {
+        "index": 45
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 44
+      }
+    },
+    "80": {
+      "name": "SCH_Concrete.008",
+      "base": {
+        "index": 47
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 46
+      }
+    },
+    "81": {
+      "name": "SCH_Concrete.006",
+      "base": {
+        "index": 49
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 48
+      }
+    },
+    "82": {
+      "name": "SCH_Tile.004",
+      "base": {
+        "index": 51
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": {
+        "index": 50
+      }
+    },
+    "83": {
+      "name": "SCH_Plaster.003",
+      "base": {
+        "index": 53
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 52
+      }
+    },
+    "84": {
+      "name": "SCH_Trim.006",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "85": {
+      "name": "SCH_Dado.003",
+      "base": {
+        "index": 55
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": {
+        "index": 54
+      }
+    },
+    "86": {
+      "name": "SCH_Glass.004",
+      "base": [
+        0.3967552185058594,
+        0.5457244515419006,
+        0.577580451965332,
+        0.3799999952316284
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.05000000074505806
+      },
+      "normal": null
+    },
+    "87": {
+      "name": "SCH_DoorWood.002",
+      "base": {
+        "index": 57
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": {
+        "index": 56
+      }
+    },
+    "88": {
+      "name": "SCH_Alu.004",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "89": {
+      "name": "SCH_Navy.003",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "90": {
+      "name": "SCH_SignText.004",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "91": {
+      "name": "SCH_Teak.004",
+      "base": {
+        "index": 59
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 58
+      }
+    },
+    "92": {
+      "name": "SCH_Paper.002",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "93": {
+      "name": "SCH_White.006",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "94": {
+      "name": "SCH_Lamp.004",
+      "base": [
+        1,
+        0.9046611785888672,
+        0.7011018991470337,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "95": {
+      "name": "SCH_Black.003",
+      "base": [
+        0.012983032502233982,
+        0.013702083379030228,
+        0.015208514407277107,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "96": {
+      "name": "SCH_Concrete.013",
+      "base": {
+        "index": 61
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 60
+      }
+    },
+    "97": {
+      "name": "SCH_Soil.003",
+      "base": [
+        0.10224173218011856,
+        0.05126945674419403,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "98": {
+      "name": "SCH_Plant.003",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "99": {
+      "name": "SCH_Concrete.012",
+      "base": {
+        "index": 63
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 62
+      }
+    },
+    "100": {
+      "name": "SCH_Navy.005",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "101": {
+      "name": "SCH_White.008",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "102": {
+      "name": "SCH_Red.005",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "103": {
+      "name": "SCH_Orange.001",
+      "base": [
+        0.7454041838645935,
+        0.1441284716129303,
+        0.02518685907125473,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "104": {
+      "name": "SCH_Concrete.001",
+      "base": {
+        "index": 65
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 64
+      }
+    },
+    "105": {
+      "name": "SCH_Tile.001",
+      "base": {
+        "index": 67
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": {
+        "index": 66
+      }
+    },
+    "106": {
+      "name": "SCH_Plaster.001",
+      "base": {
+        "index": 69
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 68
+      }
+    },
+    "107": {
+      "name": "SCH_Trim.001",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "108": {
+      "name": "SCH_Dado.001",
+      "base": {
+        "index": 71
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": {
+        "index": 70
+      }
+    },
+    "109": {
+      "name": "SCH_Glass.001",
+      "base": [
+        0.3967552185058594,
+        0.5457244515419006,
+        0.577580451965332,
+        0.3799999952316284
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.05000000074505806
+      },
+      "normal": null
+    },
+    "110": {
+      "name": "SCH_DoorWood.001",
+      "base": {
+        "index": 73
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": {
+        "index": 72
+      }
+    },
+    "111": {
+      "name": "SCH_Alu.001",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "112": {
+      "name": "SCH_Roof.001",
+      "base": {
+        "index": 75
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": {
+        "index": 74
+      }
+    },
+    "113": {
+      "name": "SCH_SignGreen.001",
+      "base": [
+        0.021219009533524513,
+        0.06480326503515244,
+        0.04373503103852272,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "114": {
+      "name": "SCH_SignText",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "115": {
+      "name": "SCH_White.001",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "116": {
+      "name": "SCH_Lamp.001",
+      "base": [
+        1,
+        0.9046611785888672,
+        0.7011018991470337,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "117": {
+      "name": "SCH_Cork.001",
+      "base": [
+        0.4793201684951782,
+        0.2541520893573761,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "118": {
+      "name": "SCH_Paper.001",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "119": {
+      "name": "SCH_Yellow.001",
+      "base": [
+        0.7681511640548706,
+        0.44520118832588196,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "120": {
+      "name": "SCH_Soil.001",
+      "base": [
+        0.10224173218011856,
+        0.05126945674419403,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "121": {
+      "name": "SCH_Plant.001",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "122": {
+      "name": "SCH_Teak.001",
+      "base": {
+        "index": 77
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 76
+      }
+    },
+    "123": {
+      "name": "SCH_Black.001",
+      "base": [
+        0.012983032502233982,
+        0.013702083379030228,
+        0.015208514407277107,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "124": {
+      "name": "SCH_Navy.001",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "125": {
+      "name": "SCH_Gold.001",
+      "base": [
+        0.68668532371521,
+        0.44520118832588196,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.3499999940395355,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "126": {
+      "name": "SCH_Whiteboard.001",
+      "base": [
+        0.8962693810462952,
+        0.8962693810462952,
+        0.8631572127342224,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.11999999731779099
+      },
+      "normal": null
+    },
+    "127": {
+      "name": "SCH_Blue.001",
+      "base": [
+        0.04666508734226227,
+        0.18782077729701996,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "128": {
+      "name": "SCH_Concrete",
+      "base": {
+        "index": 79
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 78
+      }
+    },
+    "129": {
+      "name": "SCH_Tile",
+      "base": {
+        "index": 81
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": {
+        "index": 80
+      }
+    },
+    "130": {
+      "name": "SCH_Plaster",
+      "base": {
+        "index": 83
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": {
+        "index": 82
+      }
+    },
+    "131": {
+      "name": "SCH_Trim",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "132": {
+      "name": "SCH_Dado",
+      "base": {
+        "index": 85
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": {
+        "index": 84
+      }
+    },
+    "133": {
+      "name": "SCH_DoorWood",
+      "base": {
+        "index": 87
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": {
+        "index": 86
+      }
+    },
+    "134": {
+      "name": "SCH_Alu",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "135": {
+      "name": "SCH_Glass",
+      "base": [
+        0.3967552185058594,
+        0.5457244515419006,
+        0.577580451965332,
+        0.3799999952316284
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.05000000074505806
+      },
+      "normal": null
+    },
+    "136": {
+      "name": "SCH_Roof",
+      "base": {
+        "index": 89
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": {
+        "index": 88
+      }
+    },
+    "137": {
+      "name": "SCH_SignGreen",
+      "base": [
+        0.021219009533524513,
+        0.06480326503515244,
+        0.04373503103852272,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "138": {
+      "name": "SCH_White",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "139": {
+      "name": "SCH_Lamp",
+      "base": [
+        1,
+        0.9046611785888672,
+        0.7011018991470337,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": null
+    },
+    "140": {
+      "name": "SCH_Soil",
+      "base": [
+        0.10224173218011856,
+        0.05126945674419403,
+        0.02955683507025242,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.949999988079071
+      },
+      "normal": null
+    },
+    "141": {
+      "name": "SCH_Plant",
+      "base": [
+        0.04970656707882881,
+        0.1946178376674652,
+        0.0423114113509655,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.75
+      },
+      "normal": null
+    },
+    "142": {
+      "name": "SCH_GreenBin",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "143": {
+      "name": "SCH_Whiteboard",
+      "base": [
+        0.8962693810462952,
+        0.8962693810462952,
+        0.8631572127342224,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.11999999731779099
+      },
+      "normal": null
+    },
+    "144": {
+      "name": "SCH_Navy",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "145": {
+      "name": "SCH_Red",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "146": {
+      "name": "SCH_Gold",
+      "base": [
+        0.68668532371521,
+        0.44520118832588196,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.3499999940395355,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "147": {
+      "name": "SCH_Black",
+      "base": [
+        0.012983032502233982,
+        0.013702083379030228,
+        0.015208514407277107,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "148": {
+      "name": "SCH_Paper",
+      "base": [
+        0.8796223998069763,
+        0.8307698965072632,
+        0.7230551242828369,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.699999988079071
+      },
+      "normal": null
+    },
+    "149": {
+      "name": "SCH_Teak",
+      "base": {
+        "index": 91
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": {
+        "index": 90
+      }
+    },
+    "150": {
+      "name": "SCH_Blue",
+      "base": [
+        0.04666508734226227,
+        0.18782077729701996,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "151": {
+      "name": "SCH_Cork",
+      "base": [
+        0.4793201684951782,
+        0.2541520893573761,
+        0.09530746936798096,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8500000238418579
+      },
+      "normal": null
+    },
+    "152": {
+      "name": "SCH_Yellow",
+      "base": [
+        0.7681511640548706,
+        0.44520118832588196,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "153": {
+      "name": "SCH_Pink",
+      "base": [
+        0.7835378050804138,
+        0.2746773064136505,
+        0.38132601976394653,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "154": {
+      "name": "SCH_Iron.001",
+      "base": [
+        0.017641954123973846,
+        0.0382043719291687,
+        0.028426039963960648,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.4000000059604645,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "155": {
+      "name": "SCH_GreenBin.002",
+      "base": [
+        0.027320891618728638,
+        0.2581828534603119,
+        0.07618538290262222,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "156": {
+      "name": "SCH_White.004",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "157": {
+      "name": "SCH_Yellow.003",
+      "base": [
+        0.7681511640548706,
+        0.44520118832588196,
+        0.024157632142305374,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "158": {
+      "name": "SCH_Red.003",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "159": {
+      "name": "SCH_Trim.004",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "160": {
+      "name": "SCH_Concrete.007",
+      "base": {
+        "index": 93
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 92
+      }
+    },
+    "161": {
+      "name": "SCH_Tile.005",
+      "base": {
+        "index": 95
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": {
+        "index": 94
+      }
+    },
+    "162": {
+      "name": "SCH_White.007",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "163": {
+      "name": "SCH_Gold.004",
+      "base": [
+        0.68668532371521,
+        0.44520118832588196,
+        0.10224173218011856,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.3499999940395355,
+        "rough": 0.3499999940395355
+      },
+      "normal": null
+    },
+    "164": {
+      "name": "SCH_Alu.005",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "165": {
+      "name": "SCH_Red.004",
+      "base": [
+        0.577580451965332,
+        0.005181516520678997,
+        0.027320891618728638,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "166": {
+      "name": "SCH_Navy.004",
+      "base": [
+        0.016807375475764275,
+        0.040915198624134064,
+        0.10461648553609848,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "167": {
+      "name": "SCH_Tile.003",
+      "base": {
+        "index": 97
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.30000001192092896
+      },
+      "normal": {
+        "index": 96
+      }
+    },
+    "168": {
+      "name": "SCH_Concrete.003",
+      "base": {
+        "index": 99
+      },
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.8999999761581421
+      },
+      "normal": {
+        "index": 98
+      }
+    },
+    "169": {
+      "name": "SCH_Alu.003",
+      "base": [
+        0.5840784311294556,
+        0.6104955673217773,
+        0.6307571530342102,
+        1
+      ],
+      "metalRough": {
+        "metal": 0.15000000596046448,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    },
+    "170": {
+      "name": "SCH_Pink.001",
+      "base": [
+        0.7835378050804138,
+        0.2746773064136505,
+        0.38132601976394653,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.6000000238418579
+      },
+      "normal": null
+    },
+    "171": {
+      "name": "SCH_Trim.003",
+      "base": [
+        0.028426039963960648,
+        0.109461709856987,
+        0.06847816705703735,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.44999998807907104
+      },
+      "normal": null
+    },
+    "172": {
+      "name": "SCH_Blue.003",
+      "base": [
+        0.04666508734226227,
+        0.18782077729701996,
+        0.46207699179649353,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.5
+      },
+      "normal": null
+    },
+    "173": {
+      "name": "SCH_SignText.002",
+      "base": [
+        0.9130986332893372,
+        0.9130986332893372,
+        0.8879231214523315,
+        1
+      ],
+      "metalRough": {
+        "metal": 0,
+        "rough": 0.4000000059604645
+      },
+      "normal": null
+    }
+  },
+  "warnings": [
+    "Material cat/logam/plastik konstan (trim, kaca, papan, teks, logam) tanpa normal map: disengaja, permukaan halus. Material bertekstur (plester, keramik, beton, kayu, genteng, bata, daun, kulit kayu, paving, rumput, aspal) punya normal map."
+  ],
+  "staticAABBcollisions": 0,
+  "checkedInstances": 59,
+  "spawnCount": 50,
+  "runtime": "UNTESTED",
+  "visual": "REVIEW_REQUIRED",
+  "prePolish": {
+    "triangles": 169406,
+    "bytes": 7404908,
+    "materials": 174
+  },
+  "polish": {
+    "script": "assets/maps/sekolah/polish.py",
+    "materialSlotsMerged": 140,
+    "sharedMaterials": [
+      "SCH_Alu",
+      "SCH_Bark",
+      "SCH_Black",
+      "SCH_Blue",
+      "SCH_Brick",
+      "SCH_Concrete",
+      "SCH_Cork",
+      "SCH_Dado",
+      "SCH_DoorWood",
+      "SCH_Glass",
+      "SCH_Gold",
+      "SCH_GreenBin",
+      "SCH_Iron",
+      "SCH_Lamp",
+      "SCH_Leaf",
+      "SCH_Navy",
+      "SCH_Orange",
+      "SCH_Paper",
+      "SCH_Pink",
+      "SCH_Plant",
+      "SCH_Plaster",
+      "SCH_Red",
+      "SCH_Roof",
+      "SCH_Rubber",
+      "SCH_SignGreen",
+      "SCH_SignText",
+      "SCH_Soil",
+      "SCH_Teak",
+      "SCH_Tile",
+      "SCH_Trim",
+      "SCH_White",
+      "SCH_Whiteboard",
+      "SCH_Yellow"
+    ],
+    "glbMaterials": 41,
+    "glbImages": 33,
+    "glbMeshes": 27,
+    "glbPrimitives": 191,
+    "glbNodes": 68,
+    "floorFaces": 504,
+    "floorMaterials": [
+      "FloorPaving",
+      "FloorRedPaving",
+      "FloorGrass",
+      "FloorSidewalk",
+      "FloorAsphalt",
+      "SCH_Tile",
+      "FloorField",
+      "FloorCourt",
+      "FloorPatio",
+      "SCH_Black"
+    ],
+    "signObjects": [
+      "sign-text_ruang-kelas_0_fascia",
+      "sign-text_ruang-kelas_0_door",
+      "sign-text_ruang-kelas_1_fascia",
+      "sign-text_ruang-kelas_1_door",
+      "sign-text_ruang-kelas_2_fascia",
+      "sign-text_ruang-kelas_2_door",
+      "sign-text_ruang-kelas_3_fascia",
+      "sign-text_ruang-kelas_3_door"
+    ],
+    "glbSha256": "611d3c6e744f93e549084f85fe9a6edc75d0642241a4cfcf9b9f14cc2b496692",
+    "note": "Lantai dan teks tidak menambah penghalang; map.json tidak berubah."
+  }
+}

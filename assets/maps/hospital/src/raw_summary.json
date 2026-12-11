@@ -1,0 +1,1053 @@
+{
+ "kursi-roda": {
+  "size": [
+   0.728,
+   1.007,
+   0.992
+  ],
+  "triangles": 1240,
+  "materials": [
+   "HSP_Rubber",
+   "HSP_Chrome",
+   "HSP_Steel",
+   "HSP_Charcoal",
+   "HSP_Vinyl_Navy"
+  ],
+  "bytes": 68736,
+  "zmin": 0.0,
+  "offset": [
+   0.006,
+   -0.07637,
+   -0.002
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\kursi-roda_front.png",
+   "E:\\tmp\\hospital-work\\qc\\kursi-roda_back.png"
+  ]
+ },
+ "brankar": {
+  "size": [
+   0.772,
+   1.94,
+   1.83
+  ],
+  "triangles": 556,
+  "materials": [
+   "HSP_Charcoal",
+   "HSP_Stainless",
+   "HSP_Vinyl_Navy",
+   "HSP_Sheet",
+   "HSP_IVBag"
+  ],
+  "bytes": 37408,
+  "zmin": 0.0,
+  "offset": [
+   -0.034,
+   -0.02,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\brankar_front.png",
+   "E:\\tmp\\hospital-work\\qc\\brankar_back.png"
+  ]
+ },
+ "kursi-tunggu": {
+  "size": [
+   2.4,
+   0.553,
+   0.888
+  ],
+  "triangles": 788,
+  "materials": [
+   "HSP_Steel",
+   "HSP_Vinyl_Teal",
+   "HSP_Charcoal"
+  ],
+  "bytes": 47012,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.01667,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\kursi-tunggu_front.png",
+   "E:\\tmp\\hospital-work\\qc\\kursi-tunggu_back.png"
+  ]
+ },
+ "ambulans": {
+  "size": [
+   2.09,
+   5.562,
+   2.621
+  ],
+  "triangles": 2864,
+  "materials": [
+   "HSP_CarWhite",
+   "HSP_GlassDark",
+   "HSP_GlassFrost",
+   "HSP_Orange",
+   "HSP_Red",
+   "HSP_Blue",
+   "HSP_Yellow",
+   "HSP_Navy",
+   "HSP_Charcoal",
+   "HSP_BeaconRed",
+   "HSP_BeaconBlue",
+   "HSP_Rubber",
+   "HSP_Chrome",
+   "HSP_Headlight",
+   "HSP_Taillight",
+   "HSP_Black",
+   "HSP_White"
+  ],
+  "bytes": 165156,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.001,
+   0.00903
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\ambulans_front.png",
+   "E:\\tmp\\hospital-work\\qc\\ambulans_back.png",
+   "E:\\tmp\\hospital-work\\qc\\ambulans_top.png",
+   "E:\\tmp\\hospital-work\\qc\\ambulans_low.png"
+  ]
+ },
+ "gedung-rawat-inap": {
+  "size": [
+   17.52,
+   17.535,
+   24.8
+  ],
+  "triangles": 6744,
+  "materials": [
+   "HSP_Granite",
+   "HSP_PaintWhite",
+   "HSP_Trim",
+   "HSP_ConcreteDark",
+   "HSP_GlassDark",
+   "HSP_Alu",
+   "HSP_Teal",
+   "HSP_SignText",
+   "HSP_Facade",
+   "HSP_TealDark",
+   "HSP_Red",
+   "HSP_White",
+   "HSP_Steel",
+   "HSP_Concrete",
+   "HSP_Yellow",
+   "HSP_Charcoal",
+   "HSP_Lamp",
+   "HSP_LedRed",
+   "HSP_Orange",
+   "HSP_Soil",
+   "HSP_Plant"
+  ],
+  "bytes": 716676,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.5575,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\gedung-rawat-inap_front.png",
+   "E:\\tmp\\hospital-work\\qc\\gedung-rawat-inap_back.png",
+   "E:\\tmp\\hospital-work\\qc\\gedung-rawat-inap_top.png",
+   "E:\\tmp\\hospital-work\\qc\\gedung-rawat-inap_low.png"
+  ]
+ },
+ "gedung-penunjang": {
+  "size": [
+   17.4,
+   16.365,
+   9.8
+  ],
+  "triangles": 4182,
+  "materials": [
+   "HSP_Granite",
+   "HSP_FacadeBlue",
+   "HSP_PaintWhite",
+   "HSP_Trim",
+   "HSP_ConcreteDark",
+   "HSP_GlassDark",
+   "HSP_Alu",
+   "HSP_Blue",
+   "HSP_Steel",
+   "HSP_SignText",
+   "HSP_Teal",
+   "HSP_Yellow",
+   "HSP_Black",
+   "HSP_Concrete",
+   "HSP_White",
+   "HSP_SignGreen",
+   "HSP_Green",
+   "HSP_PlasticGrey",
+   "HSP_Charcoal"
+  ],
+  "bytes": 539688,
+  "zmin": 0.0,
+  "offset": [
+   1.4,
+   -0.6775,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\gedung-penunjang_front.png",
+   "E:\\tmp\\hospital-work\\qc\\gedung-penunjang_back.png",
+   "E:\\tmp\\hospital-work\\qc\\gedung-penunjang_top.png",
+   "E:\\tmp\\hospital-work\\qc\\gedung-penunjang_low.png"
+  ]
+ },
+ "igd": {
+  "size": [
+   19.1,
+   7.68,
+   5.48
+  ],
+  "triangles": 4883,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_PaintWhite",
+   "HSP_Red",
+   "HSP_Trim",
+   "HSP_ConcreteDark",
+   "HSP_GlassDark",
+   "HSP_Alu",
+   "HSP_RedGlow",
+   "HSP_SignText",
+   "HSP_Pink",
+   "HSP_GlassFrost",
+   "HSP_Steel",
+   "HSP_Lamp",
+   "HSP_Granite",
+   "HSP_White",
+   "HSP_Charcoal",
+   "HSP_Green"
+  ],
+  "bytes": 559604,
+  "zmin": 0.0,
+  "offset": [
+   0.01,
+   0.28,
+   -0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\igd_front.png",
+   "E:\\tmp\\hospital-work\\qc\\igd_back.png",
+   "E:\\tmp\\hospital-work\\qc\\igd_top.png",
+   "E:\\tmp\\hospital-work\\qc\\igd_low.png"
+  ]
+ },
+ "bangsal-melati": {
+  "size": [
+   16.39,
+   6.62,
+   3.08
+  ],
+  "triangles": 19559,
+  "materials": [
+   "HSP_Vinyl",
+   "HSP_PaintMint",
+   "HSP_PaintWhite",
+   "HSP_Alu",
+   "HSP_PaintSage",
+   "HSP_Trim",
+   "HSP_WoodDark",
+   "HSP_Glass",
+   "HSP_Wood",
+   "HSP_GlassDark",
+   "HSP_Stainless",
+   "HSP_Charcoal",
+   "HSP_BedFrame",
+   "HSP_Mattress",
+   "HSP_Sheet",
+   "HSP_BlanketGreen",
+   "HSP_BedPanel",
+   "HSP_PlasticWhite",
+   "HSP_IVBag",
+   "HSP_White",
+   "HSP_PlasticGrey",
+   "HSP_Green",
+   "HSP_Yellow",
+   "HSP_Red",
+   "HSP_Lamp",
+   "HSP_Curtain",
+   "HSP_Steel",
+   "HSP_Vinyl_Teal",
+   "HSP_Tile",
+   "HSP_Chrome",
+   "HSP_Screen",
+   "HSP_Teal",
+   "HSP_SignText",
+   "HSP_TealDark",
+   "HSP_Black",
+   "HSP_SignGreen"
+  ],
+  "bytes": 1546136,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.065,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\bangsal-melati_front.png",
+   "E:\\tmp\\hospital-work\\qc\\bangsal-melati_back.png",
+   "E:\\tmp\\hospital-work\\qc\\bangsal-melati_top.png",
+   "E:\\tmp\\hospital-work\\qc\\bangsal-melati_low.png"
+  ]
+ },
+ "bangsal-mawar": {
+  "size": [
+   16.39,
+   6.62,
+   3.08
+  ],
+  "triangles": 19895,
+  "materials": [
+   "HSP_Vinyl",
+   "HSP_PaintSky",
+   "HSP_PaintWhite",
+   "HSP_Alu",
+   "HSP_PaintSage",
+   "HSP_Trim",
+   "HSP_WoodDark",
+   "HSP_Glass",
+   "HSP_Wood",
+   "HSP_GlassDark",
+   "HSP_Stainless",
+   "HSP_Charcoal",
+   "HSP_BedFrame",
+   "HSP_Mattress",
+   "HSP_Sheet",
+   "HSP_Blanket",
+   "HSP_BedPanel",
+   "HSP_PlasticWhite",
+   "HSP_IVBag",
+   "HSP_White",
+   "HSP_PlasticGrey",
+   "HSP_Green",
+   "HSP_Yellow",
+   "HSP_Red",
+   "HSP_Lamp",
+   "HSP_CurtainGreen",
+   "HSP_Steel",
+   "HSP_Vinyl_Teal",
+   "HSP_Tile",
+   "HSP_Chrome",
+   "HSP_Screen",
+   "HSP_Teal",
+   "HSP_SignText",
+   "HSP_TealDark",
+   "HSP_Black",
+   "HSP_SignGreen"
+  ],
+  "bytes": 1565896,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.065,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\bangsal-mawar_front.png",
+   "E:\\tmp\\hospital-work\\qc\\bangsal-mawar_back.png",
+   "E:\\tmp\\hospital-work\\qc\\bangsal-mawar_top.png",
+   "E:\\tmp\\hospital-work\\qc\\bangsal-mawar_low.png"
+  ]
+ },
+ "nurse-station": {
+  "size": [
+   10.63,
+   5.745,
+   3.08
+  ],
+  "triangles": 6539,
+  "materials": [
+   "HSP_VinylBlue",
+   "HSP_PaintWhite",
+   "HSP_Alu",
+   "HSP_PaintSage",
+   "HSP_Trim",
+   "HSP_Glass",
+   "HSP_Teal",
+   "HSP_Wood",
+   "HSP_Lamp",
+   "HSP_SignText",
+   "HSP_White",
+   "HSP_Red",
+   "HSP_PlasticWhite",
+   "HSP_Charcoal",
+   "HSP_Screen",
+   "HSP_Blue",
+   "HSP_Steel",
+   "HSP_Navy",
+   "HSP_Files",
+   "HSP_Whiteboard",
+   "HSP_Yellow",
+   "HSP_ScreenGreen",
+   "HSP_Green",
+   "HSP_MedShelf",
+   "HSP_GlassDark",
+   "HSP_TealDark"
+  ],
+  "bytes": 762380,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0225,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\nurse-station_front.png",
+   "E:\\tmp\\hospital-work\\qc\\nurse-station_back.png",
+   "E:\\tmp\\hospital-work\\qc\\nurse-station_top.png",
+   "E:\\tmp\\hospital-work\\qc\\nurse-station_low.png"
+  ]
+ },
+ "poliklinik": {
+  "size": [
+   7.99,
+   6.02,
+   3.08
+  ],
+  "triangles": 9666,
+  "materials": [
+   "HSP_Vinyl",
+   "HSP_VinylBlue",
+   "HSP_PaintWhite",
+   "HSP_Alu",
+   "HSP_PaintSage",
+   "HSP_Trim",
+   "HSP_WoodDark",
+   "HSP_GlassFrost",
+   "HSP_Wood",
+   "HSP_GlassDark",
+   "HSP_Stainless",
+   "HSP_Glass",
+   "HSP_PaintSky",
+   "HSP_Vinyl_Teal",
+   "HSP_Paper",
+   "HSP_Rubber",
+   "HSP_Curtain",
+   "HSP_PlasticWhite",
+   "HSP_Charcoal",
+   "HSP_Screen",
+   "HSP_Steel",
+   "HSP_Navy",
+   "HSP_White",
+   "HSP_Chrome",
+   "HSP_PlasticGrey",
+   "HSP_Lightbox",
+   "HSP_Yellow",
+   "HSP_CurtainGreen",
+   "HSP_Pink",
+   "HSP_Green",
+   "HSP_Orange",
+   "HSP_Red",
+   "HSP_Blue",
+   "HSP_Purple",
+   "HSP_Teal",
+   "HSP_SignText",
+   "HSP_LedRed",
+   "HSP_TealDark",
+   "HSP_Black"
+  ],
+  "bytes": 996528,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.065,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\poliklinik_front.png",
+   "E:\\tmp\\hospital-work\\qc\\poliklinik_back.png",
+   "E:\\tmp\\hospital-work\\qc\\poliklinik_top.png",
+   "E:\\tmp\\hospital-work\\qc\\poliklinik_low.png"
+  ]
+ },
+ "laboratorium": {
+  "size": [
+   7.984,
+   6.095,
+   3.08
+  ],
+  "triangles": 7253,
+  "materials": [
+   "HSP_Vinyl",
+   "HSP_PaintWhite",
+   "HSP_Alu",
+   "HSP_PaintSage",
+   "HSP_Trim",
+   "HSP_Glass",
+   "HSP_Wood",
+   "HSP_GlassDark",
+   "HSP_Stainless",
+   "HSP_PlasticWhite",
+   "HSP_TealDark",
+   "HSP_Charcoal",
+   "HSP_White",
+   "HSP_Blue",
+   "HSP_Screen",
+   "HSP_Teal",
+   "HSP_Purple",
+   "HSP_Red",
+   "HSP_Yellow",
+   "HSP_Chrome",
+   "HSP_GlassFrost",
+   "HSP_Vinyl_Teal",
+   "HSP_Navy",
+   "HSP_Black",
+   "HSP_SignText"
+  ],
+  "bytes": 634264,
+  "zmin": 0.0,
+  "offset": [
+   -0.00275,
+   -0.1025,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\laboratorium_front.png",
+   "E:\\tmp\\hospital-work\\qc\\laboratorium_back.png",
+   "E:\\tmp\\hospital-work\\qc\\laboratorium_top.png",
+   "E:\\tmp\\hospital-work\\qc\\laboratorium_low.png"
+  ]
+ },
+ "pendaftaran": {
+  "size": [
+   8.032,
+   6.385,
+   3.11
+  ],
+  "triangles": 9933,
+  "materials": [
+   "HSP_Vinyl",
+   "HSP_PaintSage",
+   "HSP_Wood",
+   "HSP_PaintWhite",
+   "HSP_Trim",
+   "HSP_Glass",
+   "HSP_Alu",
+   "HSP_PlasticWhite",
+   "HSP_TealDark",
+   "HSP_Charcoal",
+   "HSP_LedRed",
+   "HSP_Teal",
+   "HSP_SignText",
+   "HSP_GlassDark",
+   "HSP_Stainless",
+   "HSP_WoodDark",
+   "HSP_Screen",
+   "HSP_Steel",
+   "HSP_Navy",
+   "HSP_Files",
+   "HSP_PlasticGrey",
+   "HSP_White",
+   "HSP_Water",
+   "HSP_Red",
+   "HSP_Yellow",
+   "HSP_Blue"
+  ],
+  "bytes": 956296,
+  "zmin": 0.0,
+  "offset": [
+   -0.021,
+   0.0125,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\pendaftaran_front.png",
+   "E:\\tmp\\hospital-work\\qc\\pendaftaran_back.png",
+   "E:\\tmp\\hospital-work\\qc\\pendaftaran_top.png",
+   "E:\\tmp\\hospital-work\\qc\\pendaftaran_low.png"
+  ]
+ },
+ "farmasi": {
+  "size": [
+   8.03,
+   6.385,
+   3.11
+  ],
+  "triangles": 8627,
+  "materials": [
+   "HSP_Vinyl",
+   "HSP_PaintSage",
+   "HSP_Wood",
+   "HSP_PaintWhite",
+   "HSP_Trim",
+   "HSP_Glass",
+   "HSP_Alu",
+   "HSP_PlasticWhite",
+   "HSP_TealDark",
+   "HSP_Charcoal",
+   "HSP_LedRed",
+   "HSP_SignGreen",
+   "HSP_SignText",
+   "HSP_GlassDark",
+   "HSP_Stainless",
+   "HSP_WoodDark",
+   "HSP_Screen",
+   "HSP_Blue",
+   "HSP_Yellow",
+   "HSP_Green",
+   "HSP_Pink",
+   "HSP_Steel",
+   "HSP_Navy",
+   "HSP_MedShelf",
+   "HSP_White",
+   "HSP_Cork"
+  ],
+  "bytes": 851800,
+  "zmin": 0.0,
+  "offset": [
+   0.02,
+   0.0125,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\farmasi_front.png",
+   "E:\\tmp\\hospital-work\\qc\\farmasi_back.png",
+   "E:\\tmp\\hospital-work\\qc\\farmasi_top.png",
+   "E:\\tmp\\hospital-work\\qc\\farmasi_low.png"
+  ]
+ },
+ "papan-nama-rs": {
+  "size": [
+   4.6,
+   1.323,
+   2.65
+  ],
+  "triangles": 3598,
+  "materials": [
+   "HSP_Granite",
+   "HSP_Soil",
+   "HSP_Plant",
+   "HSP_Pink",
+   "HSP_Yellow",
+   "HSP_Red",
+   "HSP_White",
+   "HSP_Teal",
+   "HSP_TealDark",
+   "HSP_Charcoal",
+   "HSP_SignText"
+  ],
+  "bytes": 227500,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.0613,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\papan-nama-rs_front.png",
+   "E:\\tmp\\hospital-work\\qc\\papan-nama-rs_back.png",
+   "E:\\tmp\\hospital-work\\qc\\papan-nama-rs_top.png",
+   "E:\\tmp\\hospital-work\\qc\\papan-nama-rs_low.png"
+  ]
+ },
+ "tiang-bendera": {
+  "size": [
+   4.25,
+   1.2,
+   9.08
+  ],
+  "triangles": 768,
+  "materials": [
+   "HSP_Granite",
+   "HSP_Concrete",
+   "HSP_Alu",
+   "HSP_Gold",
+   "HSP_Flag",
+   "HSP_White",
+   "HSP_Teal",
+   "HSP_Green",
+   "HSP_Yellow"
+  ],
+  "bytes": 187392,
+  "zmin": 0.0,
+  "offset": [
+   0.325,
+   0.0,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\tiang-bendera_front.png",
+   "E:\\tmp\\hospital-work\\qc\\tiang-bendera_back.png",
+   "E:\\tmp\\hospital-work\\qc\\tiang-bendera_top.png",
+   "E:\\tmp\\hospital-work\\qc\\tiang-bendera_low.png"
+  ]
+ },
+ "wastafel-cuci-tangan": {
+  "size": [
+   1.04,
+   0.58,
+   2.18
+  ],
+  "triangles": 830,
+  "materials": [
+   "HSP_Stainless",
+   "HSP_Alu",
+   "HSP_Charcoal",
+   "HSP_Chrome",
+   "HSP_White",
+   "HSP_PlasticWhite",
+   "HSP_Teal",
+   "HSP_SignText",
+   "HSP_Blue",
+   "HSP_Navy"
+  ],
+  "bytes": 50972,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\wastafel-cuci-tangan_front.png",
+   "E:\\tmp\\hospital-work\\qc\\wastafel-cuci-tangan_back.png"
+  ]
+ },
+ "papan-arah": {
+  "size": [
+   0.8,
+   0.4,
+   2.45
+  ],
+  "triangles": 1914,
+  "materials": [
+   "HSP_Granite",
+   "HSP_Teal",
+   "HSP_White",
+   "HSP_Red",
+   "HSP_Charcoal",
+   "HSP_Green",
+   "HSP_Blue",
+   "HSP_Yellow",
+   "HSP_Purple",
+   "HSP_Orange",
+   "HSP_TealDark"
+  ],
+  "bytes": 139268,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\papan-arah_front.png",
+   "E:\\tmp\\hospital-work\\qc\\papan-arah_back.png"
+  ]
+ },
+ "gazebo": {
+  "size": [
+   4.4,
+   4.6,
+   4.95
+  ],
+  "triangles": 944,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_Wood",
+   "HSP_WoodDark",
+   "HSP_RoofTile",
+   "HSP_TealDark",
+   "HSP_Gold"
+  ],
+  "bytes": 319840,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.1,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\gazebo_front.png",
+   "E:\\tmp\\hospital-work\\qc\\gazebo_back.png",
+   "E:\\tmp\\hospital-work\\qc\\gazebo_top.png",
+   "E:\\tmp\\hospital-work\\qc\\gazebo_low.png"
+  ]
+ },
+ "bangku-taman": {
+  "size": [
+   1.8,
+   0.53,
+   0.85
+  ],
+  "triangles": 572,
+  "materials": [
+   "HSP_Charcoal",
+   "HSP_Wood"
+  ],
+  "bytes": 104836,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.005,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\bangku-taman_front.png",
+   "E:\\tmp\\hospital-work\\qc\\bangku-taman_back.png"
+  ]
+ },
+ "pohon-tanjung": {
+  "size": [
+   4.351,
+   5.006,
+   5.487
+  ],
+  "triangles": 888,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_Soil",
+   "HSP_Bark",
+   "HSP_Leaf"
+  ],
+  "bytes": 298812,
+  "zmin": 0.0,
+  "offset": [
+   0.09185,
+   0.14626,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\pohon-tanjung_front.png",
+   "E:\\tmp\\hospital-work\\qc\\pohon-tanjung_back.png",
+   "E:\\tmp\\hospital-work\\qc\\pohon-tanjung_top.png",
+   "E:\\tmp\\hospital-work\\qc\\pohon-tanjung_low.png"
+  ]
+ },
+ "palem-raja": {
+  "size": [
+   4.164,
+   4.111,
+   7.155
+  ],
+  "triangles": 544,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_Soil",
+   "HSP_PlasticGrey",
+   "HSP_Plant",
+   "HSP_Leaf"
+  ],
+  "bytes": 228420,
+  "zmin": 0.0,
+  "offset": [
+   0.01181,
+   0.13415,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\palem-raja_front.png",
+   "E:\\tmp\\hospital-work\\qc\\palem-raja_back.png",
+   "E:\\tmp\\hospital-work\\qc\\palem-raja_top.png",
+   "E:\\tmp\\hospital-work\\qc\\palem-raja_low.png"
+  ]
+ },
+ "lampu-taman": {
+  "size": [
+   0.342,
+   0.36,
+   3.71
+  ],
+  "triangles": 180,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_Charcoal",
+   "HSP_Lamp"
+  ],
+  "bytes": 110272,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\lampu-taman_front.png",
+   "E:\\tmp\\hospital-work\\qc\\lampu-taman_back.png"
+  ]
+ },
+ "pot-tanaman": {
+  "size": [
+   1.4,
+   0.6,
+   0.984
+  ],
+  "triangles": 316,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_Soil",
+   "HSP_Plant",
+   "HSP_Pink",
+   "HSP_Red",
+   "HSP_Yellow"
+  ],
+  "bytes": 121140,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\pot-tanaman_front.png",
+   "E:\\tmp\\hospital-work\\qc\\pot-tanaman_back.png"
+  ]
+ },
+ "tempat-sampah-medis": {
+  "size": [
+   1.0,
+   0.46,
+   0.8
+  ],
+  "triangles": 553,
+  "materials": [
+   "HSP_Steel",
+   "HSP_Yellow",
+   "HSP_Black",
+   "HSP_Charcoal",
+   "HSP_SignText"
+  ],
+  "bytes": 31700,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   -0.01,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\tempat-sampah-medis_front.png",
+   "E:\\tmp\\hospital-work\\qc\\tempat-sampah-medis_back.png"
+  ]
+ },
+ "rambu-titik-kumpul": {
+  "size": [
+   0.9,
+   0.3,
+   2.5
+  ],
+  "triangles": 522,
+  "materials": [
+   "HSP_Concrete",
+   "HSP_Steel",
+   "HSP_SignGreen",
+   "HSP_SignText"
+  ],
+  "bytes": 131732,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\rambu-titik-kumpul_front.png",
+   "E:\\tmp\\hospital-work\\qc\\rambu-titik-kumpul_back.png"
+  ]
+ },
+ "mobil-sedan": {
+  "size": [
+   1.88,
+   4.634,
+   1.502
+  ],
+  "triangles": 1156,
+  "materials": [
+   "HSP_CarWhite",
+   "HSP_GlassDark",
+   "HSP_Rubber",
+   "HSP_Chrome",
+   "HSP_Headlight",
+   "HSP_Taillight",
+   "HSP_Black",
+   "HSP_Charcoal",
+   "HSP_White"
+  ],
+  "bytes": 67104,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\mobil-sedan_front.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-sedan_back.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-sedan_top.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-sedan_low.png"
+  ]
+ },
+ "mobil-mpv": {
+  "size": [
+   1.87,
+   4.534,
+   1.762
+  ],
+  "triangles": 1140,
+  "materials": [
+   "HSP_CarSilver",
+   "HSP_GlassDark",
+   "HSP_Rubber",
+   "HSP_Chrome",
+   "HSP_Headlight",
+   "HSP_Taillight",
+   "HSP_Black",
+   "HSP_Charcoal",
+   "HSP_White"
+  ],
+  "bytes": 66524,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv_front.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv_back.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv_top.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv_low.png"
+  ]
+ },
+ "mobil-mpv-hitam": {
+  "size": [
+   1.87,
+   4.534,
+   1.762
+  ],
+  "triangles": 1208,
+  "materials": [
+   "HSP_CarBlack",
+   "HSP_GlassDark",
+   "HSP_Rubber",
+   "HSP_Chrome",
+   "HSP_Headlight",
+   "HSP_Taillight",
+   "HSP_Black",
+   "HSP_Charcoal",
+   "HSP_White"
+  ],
+  "bytes": 69572,
+  "zmin": 0.0,
+  "offset": [
+   0.0,
+   0.0,
+   0.00802
+  ],
+  "qc": [
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv-hitam_front.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv-hitam_back.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv-hitam_top.png",
+   "E:\\tmp\\hospital-work\\qc\\mobil-mpv-hitam_low.png"
+  ]
+ }
+}

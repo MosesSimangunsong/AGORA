@@ -1,0 +1,1206 @@
+{
+  "version": 1,
+  "theme": "city",
+  "units": "m",
+  "style": "Realistic contemporary Indonesian city centre (pusat kota) at true real-world scale, built procedurally in Blender (bkit + bkit.arch), no Meshy. Javanese alun-alun layout: open square with a white obelisk monument, colonial white city hall with clock tower to the north, shophouse (ruko) row with awnings to the east, park with a joglo pendopo to the west, bus stop and bank to the south. Palette: colonial white #ECE8DF, ruko cream #E6D8B8 / salmon #D99A7E / teal #7FB2A8 / sky #9DB9D3, terracotta roof #9E4A2C, glass curtain wall #4E7489, granite #5B5753, andesite #7C7A74, asphalt #3A3B3D, street-sign green #1E6B45. Tileable 512 px textures with height-derived normal maps (plaster with tropical rain stains, curtain wall, apartment window bays, roof tiles, granite, andesite, teak, rolling shutters); small 1-segment bevels. Flat walkable ground at y=0 with painted road markings and black-white curbs.",
+  "design": {
+    "identity": "Kota AGORA: pusat kota Indonesia yang tertata mengikuti pola alun-alun Jawa. Alun-alun berpaving andesit dengan Tugu Kota putih berpuncak emas, Balai Kota kolonial bermenara jam di utara, deret ruko 2-4 lantai warna-warni berkanopi dan papan nama toko di timur, taman kota dengan pendopo joglo di barat, halte TransAGORA dan Bank AGORA di selatan. Jalan aspal bermarka, zebra cross, kansteen hitam-putih, lampu PJU, lampu lalu lintas, angkot, taksi biru, mobil parkir dan deret motor.",
+    "silhouette": "Skyline naik dari depan (tenggara, kamera) ke belakang (utara): parkir & bank rendah di depan, ruko 9-16 m di timur, balai kota 19 m dengan menara jam di utara, apartemen 22 m di barat laut dan Menara AGORA 36 m (landmark tertinggi) di timur laut. Tugu kota 13 m menjadi titik fokus di tengah.",
+    "palette": {
+      "colonialWhite": "#ECE8DF",
+      "rukoCream": "#E6D8B8",
+      "rukoSalmon": "#D99A7E",
+      "rukoTeal": "#7FB2A8",
+      "rukoSky": "#9DB9D3",
+      "roof": "#9E4A2C",
+      "sirap": "#5E4634",
+      "curtainGlass": "#4E7489",
+      "granite": "#5B5753",
+      "andesite": "#7C7A74",
+      "asphalt": "#3A3B3D",
+      "sidewalk": "#B9B4AA",
+      "streetGreen": "#1E6B45",
+      "busBlue": "#1F5FA8",
+      "angkotTeal": "#2C9FA8",
+      "gold": "#D4AF5A"
+    },
+    "materials": "Plester bertekstur dengan noda hujan (bangunan), kaca tirai bertekstur (menara), fasad jendela apartemen bertekstur + balkon geometri, genteng tanah liat (balai kota, kantor pos), sirap kayu (pendopo), granit poles (bank, podium menara), andesit (tugu, plint), kayu jati (pendopo, bangku), rolling door baja bergelombang (ruko), cat mobil mengilap (roughness 0,25), kaca gelap.",
+    "floor": "Satu mesh lantai pada y=0 (polish.py): aspal bertekstur untuk tiga jalan dan pelataran parkir, paving trotoar terang, alun-alun andesit bermotif (decal) dengan mata angin di titik kumpul, terakota di promenade kafe, rumput + setapak di taman, paving pelataran halte. Marka cat 1 cm di atas lantai: garis tengah putus-putus, garis tepi, zebra cross di tiap sumbu rute, garis henti, kotak kuning bus, petak parkir, kansteen hitam-putih di tepi jalan.",
+    "variation": "Enam ruko unik (warna, jumlah lantai 2-4, kanopi, papan nama, rolling door) membentuk deret yang tidak monoton; empat model mobil parkir dipakai ulang lewat placement (yaw mengikuti arah lajur kiri), pohon glodokan, lampu PJU, bangku dan pot berulang.",
+    "detailHierarchy": [
+      "L1 landmark: Menara AGORA (NE), Balai Kota bermenara jam (N), Tugu Kota (pusat), pendopo joglo (W)",
+      "L2 struktur: ruko berkanopi, apartemen berbalkon, kantor pos kolonial, bank granit, halte",
+      "L3 jalan: aspal bermarka, zebra cross, kansteen hitam-putih, lampu PJU, lampu lalu lintas, rambu",
+      "L4 detail: mobil/angkot/taksi berpelat nomor, deret motor, gerobak bakso, meja kafe berpayung, toren di atap ruko, AC outdoor, jemuran balkon, bis surat, ATM, tempat sampah terpilah"
+    ],
+    "camera": {
+      "default": "Three position [60,52,60] menatap asal (tenggara). Bangunan rendah (parkir, bank, halte) di depan; bangunan tinggi di utara/barat laut/timur laut sehingga tidak menutupi agen.",
+      "sightlines": [
+        "Dari halte (selatan) lurus ke utara melewati zebra cross, alun-alun, hingga serambi balai kota: sumbu X=0 kosong selebar 5,6 m.",
+        "Dari promenade kafe (timur) ke barat melewati zebra Jl. Sudirman, alun-alun dan pendopo.",
+        "Tugu kota di sudut barat laut alun-alun terlihat dari semua zona."
+      ]
+    },
+    "routes": "Rute radial (koridor bersih 5,6 m) dari pusat alun-alun ke tiap zona: utara di atas pelataran, selatan menyeberang Jl. Merdeka lewat zebra, timur/barat menyeberang Jl. Sudirman/Diponegoro lewat zebra. Agen tidak masuk bangunan (badan bangunan = penghalang AABB). Jalan aspal tetap dapat dilalui (mobil statis parkir di tepi, lebar sisa jalur >= 4 m).",
+    "zoneFunctions": {
+      "center": "Alun-alun Kota: paving andesit bermotif dengan mata angin; Tugu Kota di sudut barat laut, bangku dan pot bunga di tepi, lampu PJU di sisi jalan.",
+      "north": "Pelataran Balai Kota: ruang upacara/warga di depan serambi berkolom Balai Kota; pohon glodokan dan bangku di kedua sisi.",
+      "south": "Halte & Bank: pelataran di selatan Jl. Merdeka; halte TransAGORA dengan angkot berhenti, Bank AGORA dan ATM di belakang zona.",
+      "east": "Jalan Ruko & Kafe: promenade terakota di depan deret enam ruko; meja kafe berpayung, gerobak bakso, deret motor parkir.",
+      "west": "Taman Kota: rumput dan setapak, pendopo joglo di barat zona, pohon trembesi, bangku taman."
+    },
+    "scaleChecks": "Lajur jalan 3,25 m (jalan 6,5 m), trotoar >= 2,5 m, pintu toko 2,45 m, lantai dasar ruko 3,8 m, lantai atas 3,5 m, mobil 4,5 x 1,75 x 1,5 m, angkot 3,9 x 1,6 x 1,9 m, lampu PJU 8 m, lampu lalu lintas 3,6 m, bangku 0,45 m.",
+    "sources": "Semua aset dibangun prosedural oleh assets/maps/city/src/assets.py (bkit + bkit.arch); meshy.md hanya cadangan prompt."
+  },
+  "walk": {
+    "halfWidth": 36,
+    "halfDepth": 32
+  },
+  "clearance": {
+    "agentRadius": 0.55,
+    "aisle": 4,
+    "gap": 0.25,
+    "spawnSpacing": 1.5
+  },
+  "zones": {
+    "center": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 5.0,
+      "label": "Alun-alun Kota"
+    },
+    "north": {
+      "center": [
+        0,
+        -14
+      ],
+      "radius": 4.6,
+      "label": "Pelataran Balai Kota"
+    },
+    "south": {
+      "center": [
+        0,
+        17.5
+      ],
+      "radius": 4.0,
+      "label": "Halte & Bank"
+    },
+    "east": {
+      "center": [
+        21,
+        0
+      ],
+      "radius": 4.6,
+      "label": "Jalan Ruko & Kafe"
+    },
+    "west": {
+      "center": [
+        -21,
+        0
+      ],
+      "radius": 4.6,
+      "label": "Taman Kota"
+    }
+  },
+  "budgets": {
+    "triangles": 200000,
+    "texture": 2048,
+    "bytes": 16000000
+  },
+  "assets": [
+    {
+      "id": "balai-kota",
+      "category": "hero",
+      "brief": "Colonial (indische) white city hall 15x7 m, two storeys on an andesite plinth with front stair; tall windows with dark-green louvred shutters, 4-column double-height portico with balcony and triangular pediment 'BALAI KOTA AGORA' and gold city emblem, terracotta hipped roof, central clock tower with four clock faces, pyramid roof and red-white flag.",
+      "size": [
+        16.0,
+        12.006,
+        17.45
+      ],
+      "triangles": 10830,
+      "required": true,
+      "file": "raw/balai-kota.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:balai_kota",
+      "placements": [
+        {
+          "zone": "north",
+          "x": 0,
+          "z": -25.5,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "menara-kantor",
+      "category": "hero",
+      "brief": "Office tower 'MENARA AGORA' 36 m: granite podium with glazed two-storey lobby, revolving doors and steel-glass canopy; 6-storey curtain-wall shaft (textured glass with spandrels) with vertical aluminium fins and floor bands; set-back plant room crown with illuminated name signs and antenna.",
+      "size": [
+        14.4,
+        17.0,
+        37.1
+      ],
+      "triangles": 4940,
+      "required": true,
+      "file": "raw/menara-kantor.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:menara_kantor",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 26.7,
+          "z": -24.6,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "apartemen",
+      "category": "structure",
+      "brief": "6-storey apartment block 14x11 m: ground-floor 24-hour minimarket and lobby with signs, textured window facade with alternating glass-railed balconies, laundry and potted plants, AC units, roof stair tower, two water tanks and a satellite dish.",
+      "size": [
+        14.33,
+        11.97,
+        21.8
+      ],
+      "triangles": 3910,
+      "required": true,
+      "file": "raw/apartemen.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:apartemen",
+      "placements": [
+        {
+          "zone": "west",
+          "x": -27.5,
+          "z": -24.0,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "kantor-pos",
+      "category": "structure",
+      "brief": "Colonial post office 13x7 m: white walls with orange post-band, tall windows with coloured transom glass, projecting front gable 'KANTOR POS' and '1928', terracotta gable roof, andesite terrace and steps, orange mailbox.",
+      "size": [
+        14.3,
+        10.05,
+        8.5
+      ],
+      "triangles": 4020,
+      "required": true,
+      "file": "raw/kantor-pos.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:kantor_pos",
+      "placements": [
+        {
+          "zone": "west",
+          "x": -27.5,
+          "z": 23.5,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "gedung-bank",
+      "category": "structure",
+      "brief": "Modern 2-storey bank 'BANK AGORA': polished granite base and frame, glazed banking hall, a horizontal ribbon window with aluminium fins, blue parapet sign with logo, steel entrance canopy, granite steps and a glass ATM booth 'ATM 24 JAM'.",
+      "size": [
+        14.12,
+        9.32,
+        10.4
+      ],
+      "triangles": 3550,
+      "required": true,
+      "file": "raw/gedung-bank.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:gedung_bank",
+      "placements": [
+        {
+          "zone": "south",
+          "x": 0,
+          "z": 27.01,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "ruko-a",
+      "category": "structure",
+      "brief": "3-storey cream shophouse 'TOKO EMAS SINAR' (gold shop), red awning.",
+      "size": [
+        5.1,
+        8.841,
+        12.9
+      ],
+      "triangles": 3760,
+      "required": true,
+      "file": "raw/ruko-a.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:ruko_a",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 31.5,
+          "z": -14.4,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "ruko-b",
+      "category": "structure",
+      "brief": "2-storey salmon shophouse 'APOTEK SEHAT' (pharmacy), green awning.",
+      "size": [
+        5.1,
+        8.841,
+        9.4
+      ],
+      "triangles": 2890,
+      "required": true,
+      "file": "raw/ruko-b.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:ruko_b",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 31.5,
+          "z": -9.0,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "ruko-c",
+      "category": "structure",
+      "brief": "4-storey teal shophouse 'KEDAI KOPI AGORA' (coffee shop), cream awning, balcony.",
+      "size": [
+        5.1,
+        8.841,
+        16.4
+      ],
+      "triangles": 4470,
+      "required": true,
+      "file": "raw/ruko-c.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:ruko_c",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 31.5,
+          "z": -3.6,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "ruko-d",
+      "category": "structure",
+      "brief": "3-storey sky-blue shophouse 'TOKO BUKU PELITA' (bookshop), half-open rolling door.",
+      "size": [
+        5.1,
+        8.841,
+        12.9
+      ],
+      "triangles": 3780,
+      "required": true,
+      "file": "raw/ruko-d.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:ruko_d",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 31.5,
+          "z": 1.8,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "ruko-e",
+      "category": "structure",
+      "brief": "3-storey white shophouse 'RUMAH MAKAN PADANG', red awning.",
+      "size": [
+        5.1,
+        8.841,
+        12.9
+      ],
+      "triangles": 3850,
+      "required": true,
+      "file": "raw/ruko-e.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:ruko_e",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 31.5,
+          "z": 7.2,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "ruko-f",
+      "category": "structure",
+      "brief": "2-storey cream shophouse 'TOKO ELEKTRONIK JAYA', rolling door.",
+      "size": [
+        5.1,
+        8.841,
+        9.4
+      ],
+      "triangles": 3260,
+      "required": true,
+      "file": "raw/ruko-f.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:ruko_f",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 31.5,
+          "z": 12.6,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "pendopo",
+      "category": "hero",
+      "brief": "Javanese joglo pendopo: andesite stepped plinth with terrazzo floor, 4 teak soko guru and 12 outer posts on stone umpak, two-tier joglo roof in wooden shingles with gold finial, name plaque.",
+      "size": [
+        8.5,
+        8.75,
+        7.9
+      ],
+      "triangles": 3560,
+      "required": true,
+      "file": "raw/pendopo.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:pendopo",
+      "placements": [
+        {
+          "zone": "west",
+          "x": -31.3,
+          "z": 0,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "tugu-kota",
+      "category": "hero",
+      "brief": "City monument: three-tier andesite/granite base with gold plaque 'TUGU KOTA AGORA 17.08.1945', tapered white obelisk with gold bands, gold sphere and flame finial, four chain posts.",
+      "size": [
+        2.2,
+        2.2,
+        13.039
+      ],
+      "triangles": 2050,
+      "required": true,
+      "file": "raw/tugu-kota.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:tugu_kota",
+      "placements": [
+        {
+          "zone": "center",
+          "x": -7.1,
+          "z": -4.3,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "halte-bus",
+      "category": "structure",
+      "brief": "Bus shelter 'HALTE TRANSAGORA': blue steel frame, curved aluminium roof, glass back with route map and poster, perforated steel bench, bus stop pole, bin.",
+      "size": [
+        4.5,
+        2.008,
+        2.92
+      ],
+      "triangles": 1770,
+      "required": true,
+      "file": "raw/halte-bus.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:halte_bus",
+      "placements": [
+        {
+          "zone": "south",
+          "x": 5.95,
+          "z": 13.4,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "lampu-jalan",
+      "category": "detail",
+      "brief": "8 m galvanised street light (PJU): concrete footing, tapered pole, 1.3 m arm, LED cobra head.",
+      "size": [
+        0.4,
+        1.85,
+        8.02
+      ],
+      "triangles": 250,
+      "required": true,
+      "file": "raw/lampu-jalan.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:lampu_jalan",
+      "placements": [
+        {
+          "zone": "center",
+          "x": -8.6,
+          "z": -11.5,
+          "yaw": -90
+        },
+        {
+          "zone": "center",
+          "x": -8.6,
+          "z": -18.0,
+          "yaw": -90
+        },
+        {
+          "zone": "center",
+          "x": -8.6,
+          "z": 3.3,
+          "yaw": -90
+        },
+        {
+          "zone": "center",
+          "x": 8.6,
+          "z": -11.5,
+          "yaw": 90
+        },
+        {
+          "zone": "center",
+          "x": 8.6,
+          "z": -18.0,
+          "yaw": 90
+        },
+        {
+          "zone": "center",
+          "x": 8.6,
+          "z": 3.3,
+          "yaw": 90
+        },
+        {
+          "zone": "south",
+          "x": -3.1,
+          "z": 12.7,
+          "yaw": 180
+        },
+        {
+          "zone": "south",
+          "x": 3.1,
+          "z": 12.7,
+          "yaw": 180
+        },
+        {
+          "zone": "east",
+          "x": 16.1,
+          "z": -9.0,
+          "yaw": -90
+        },
+        {
+          "zone": "east",
+          "x": 16.1,
+          "z": 9.0,
+          "yaw": -90
+        },
+        {
+          "zone": "east",
+          "x": 16.1,
+          "z": -17.0,
+          "yaw": -90
+        },
+        {
+          "zone": "west",
+          "x": -16.1,
+          "z": -9.0,
+          "yaw": 90
+        },
+        {
+          "zone": "west",
+          "x": -16.1,
+          "z": 9.0,
+          "yaw": 90
+        },
+        {
+          "zone": "west",
+          "x": -16.1,
+          "z": -17.0,
+          "yaw": 90
+        },
+        {
+          "zone": "west",
+          "x": -16.1,
+          "z": 17.0,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "lampu-lalulintas",
+      "category": "detail",
+      "brief": "Traffic signal on a 3.6 m pole: two three-aspect heads, red countdown timer, pedestrian push button.",
+      "size": [
+        0.485,
+        0.64,
+        3.8
+      ],
+      "triangles": 710,
+      "required": true,
+      "file": "raw/lampu-lalulintas.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:lampu_lalulintas",
+      "placements": [
+        {
+          "zone": "center",
+          "x": 7.9,
+          "z": 4.8,
+          "yaw": 0
+        },
+        {
+          "zone": "center",
+          "x": -7.9,
+          "z": 4.8,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 15.6,
+          "z": 12.6,
+          "yaw": 180
+        },
+        {
+          "zone": "west",
+          "x": -15.6,
+          "z": 12.6,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "rambu-jalan",
+      "category": "sign",
+      "brief": "Street-name post with two crossed green blades 'JL. MERDEKA' / 'JL. SUDIRMAN' and a blue pedestrian crossing sign.",
+      "size": [
+        1.52,
+        1.34,
+        3.48
+      ],
+      "triangles": 2450,
+      "required": true,
+      "file": "raw/rambu-jalan.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:rambu_jalan",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 15.9,
+          "z": -4.2,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -15.9,
+          "z": 4.2,
+          "yaw": 180
+        },
+        {
+          "zone": "south",
+          "x": -7.6,
+          "z": 13.2,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "bangku-kota",
+      "category": "furniture",
+      "brief": "City bench: black cast-iron frame, teak seat and back slats.",
+      "size": [
+        1.8,
+        0.53,
+        0.85
+      ],
+      "triangles": 610,
+      "required": true,
+      "file": "raw/bangku-kota.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:bangku_kota",
+      "placements": [
+        {
+          "zone": "center",
+          "x": 6.3,
+          "z": -3.6,
+          "yaw": 0
+        },
+        {
+          "zone": "center",
+          "x": 6.3,
+          "z": 3.6,
+          "yaw": 180
+        },
+        {
+          "zone": "center",
+          "x": -6.0,
+          "z": 3.6,
+          "yaw": 180
+        },
+        {
+          "zone": "north",
+          "x": 6.9,
+          "z": -12.4,
+          "yaw": -90
+        },
+        {
+          "zone": "north",
+          "x": -6.9,
+          "z": -12.4,
+          "yaw": 90
+        },
+        {
+          "zone": "north",
+          "x": 6.9,
+          "z": -16.6,
+          "yaw": -90
+        },
+        {
+          "zone": "north",
+          "x": -6.9,
+          "z": -16.6,
+          "yaw": 90
+        },
+        {
+          "zone": "west",
+          "x": -21.0,
+          "z": 6.3,
+          "yaw": 180
+        },
+        {
+          "zone": "west",
+          "x": -21.0,
+          "z": -6.3,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "tempat-sampah",
+      "category": "detail",
+      "brief": "Two-colour sorted litter bins (ORGANIK / ANORGANIK) on a steel frame.",
+      "size": [
+        0.98,
+        0.466,
+        0.98
+      ],
+      "triangles": 760,
+      "required": false,
+      "file": "raw/tempat-sampah.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:tempat_sampah",
+      "placements": [
+        {
+          "zone": "center",
+          "x": 4.8,
+          "z": -5.2,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 5.2,
+          "z": -9.5,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -24.0,
+          "z": -6.3,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 25.2,
+          "z": 4.8,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "pohon-glodokan",
+      "category": "detail",
+      "brief": "Glodokan tiang (Polyalthia longifolia) street tree: slim columnar weeping canopy 8 m on a cast-iron tree grate.",
+      "size": [
+        1.993,
+        2.028,
+        8.083
+      ],
+      "triangles": 700,
+      "required": true,
+      "file": "raw/pohon-glodokan.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:pohon_glodokan",
+      "placements": [
+        {
+          "zone": "north",
+          "x": -7.2,
+          "z": -8.6,
+          "yaw": 0
+        },
+        {
+          "zone": "north",
+          "x": 7.2,
+          "z": -8.6,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": -7.4,
+          "z": 20.0,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": 7.4,
+          "z": 20.0,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -24.9,
+          "z": -8.0,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -24.9,
+          "z": 8.0,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 16.3,
+          "z": -15.2,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 16.3,
+          "z": 15.2,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -16.3,
+          "z": -15.2,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -16.3,
+          "z": 15.2,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "pohon-trembesi",
+      "category": "detail",
+      "brief": "Rain tree (trembesi) for the city park: short branching trunk, wide flat umbrella canopy, ring of andesite seats.",
+      "size": [
+        6.992,
+        6.919,
+        5.955
+      ],
+      "triangles": 1400,
+      "required": true,
+      "file": "raw/pohon-trembesi.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:pohon_trembesi",
+      "placements": [
+        {
+          "zone": "west",
+          "x": -30.5,
+          "z": -10.3,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -30.5,
+          "z": 10.3,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "pot-bunga",
+      "category": "detail",
+      "brief": "Concrete planter 1.6x0.6 m with shrubs and pink, red and yellow flowers.",
+      "size": [
+        1.6,
+        0.6,
+        1.004
+      ],
+      "triangles": 340,
+      "required": false,
+      "file": "raw/pot-bunga.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:pot_bunga",
+      "placements": [
+        {
+          "zone": "center",
+          "x": -4.7,
+          "z": 4.95,
+          "yaw": 0
+        },
+        {
+          "zone": "center",
+          "x": 4.7,
+          "z": 4.95,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": -4.6,
+          "z": 21.2,
+          "yaw": 0
+        },
+        {
+          "zone": "south",
+          "x": 4.6,
+          "z": 21.2,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "meja-kafe",
+      "category": "furniture",
+      "brief": "Sidewalk cafe set: round teak table, four chairs, cream parasol, coffee cups.",
+      "size": [
+        2.2,
+        2.2,
+        2.46
+      ],
+      "triangles": 900,
+      "required": true,
+      "file": "raw/meja-kafe.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:meja_kafe",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 18.3,
+          "z": -6.65,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 18.3,
+          "z": 6.65,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 23.4,
+          "z": -6.65,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 23.4,
+          "z": 6.65,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "gerobak-bakso",
+      "category": "detail",
+      "brief": "Indonesian bakso street-food cart: teak body 'BAKSO MALANG', glass display, soup pot, tin roof, two bicycle wheels, plastic stools.",
+      "size": [
+        2.402,
+        1.41,
+        2.05
+      ],
+      "triangles": 1490,
+      "required": true,
+      "file": "raw/gerobak-bakso.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:gerobak_bakso",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 18.7,
+          "z": -12.2,
+          "yaw": 90
+        },
+        {
+          "zone": "east",
+          "x": 18.7,
+          "z": 12.2,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "parkir-motor",
+      "category": "detail",
+      "brief": "Row of four parked scooters (red, black, blue, white) on a concrete pad, typical in front of ruko.",
+      "size": [
+        3.4,
+        1.9,
+        1.018
+      ],
+      "triangles": 2120,
+      "required": true,
+      "file": "raw/parkir-motor.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:parkir_motor",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 23.4,
+          "z": -12.0,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 23.4,
+          "z": 12.0,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "mobil-sedan-putih",
+      "category": "detail",
+      "brief": "Parked white sedan, plate 'B 1745 AG'.",
+      "size": [
+        1.88,
+        4.634,
+        1.502
+      ],
+      "triangles": 1220,
+      "required": true,
+      "file": "raw/mobil-sedan-putih.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:mobil_sedan_putih",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 14.0,
+          "z": -28.5,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 28.0,
+          "z": 24.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -14.0,
+          "z": 21.0,
+          "yaw": 180
+        },
+        {
+          "zone": "east",
+          "x": 22.4,
+          "z": 24.6,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "mobil-sedan-merah",
+      "category": "detail",
+      "brief": "Parked red sedan, plate 'B 2208 KT'.",
+      "size": [
+        1.88,
+        4.634,
+        1.502
+      ],
+      "triangles": 1280,
+      "required": true,
+      "file": "raw/mobil-sedan-merah.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:mobil_sedan_merah",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 14.0,
+          "z": 20.4,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 25.2,
+          "z": 24.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -14.0,
+          "z": -22.0,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "mobil-mpv-silver",
+      "category": "detail",
+      "brief": "Parked silver MPV (family car), plate 'D 1290 AA'.",
+      "size": [
+        1.87,
+        4.534,
+        1.762
+      ],
+      "triangles": 1200,
+      "required": true,
+      "file": "raw/mobil-mpv-silver.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:mobil_mpv_silver",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 14.0,
+          "z": -22.4,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 19.6,
+          "z": 24.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -14.0,
+          "z": 27.0,
+          "yaw": 180
+        },
+        {
+          "zone": "east",
+          "x": 30.8,
+          "z": 24.6,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "id": "mobil-mpv-hitam",
+      "category": "detail",
+      "brief": "Parked black MPV, plate 'B 9017 AGR'.",
+      "size": [
+        1.87,
+        4.534,
+        1.762
+      ],
+      "triangles": 1270,
+      "required": true,
+      "file": "raw/mobil-mpv-hitam.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:mobil_mpv_hitam",
+      "placements": [
+        {
+          "zone": "east",
+          "x": 14.0,
+          "z": 26.4,
+          "yaw": 0
+        },
+        {
+          "zone": "east",
+          "x": 33.6,
+          "z": 24.6,
+          "yaw": 0
+        },
+        {
+          "zone": "west",
+          "x": -14.0,
+          "z": -28.0,
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "id": "taksi",
+      "category": "detail",
+      "brief": "Blue city taxi with yellow 'TAKSI' roof sign, parked at the square kerb.",
+      "size": [
+        1.88,
+        4.634,
+        1.672
+      ],
+      "triangles": 1410,
+      "required": true,
+      "file": "raw/taksi.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:taksi",
+      "placements": [
+        {
+          "zone": "center",
+          "x": -6.0,
+          "z": 6.6,
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "id": "angkot",
+      "category": "detail",
+      "brief": "Teal angkot microbus with open left sliding door, route board 'KOTA - TERMINAL', stopped at the bus stop.",
+      "size": [
+        1.635,
+        4.032,
+        2.172
+      ],
+      "triangles": 1270,
+      "required": true,
+      "file": "raw/angkot.glb",
+      "frontCorrection": 0,
+      "source": "blender-procedural",
+      "builder": "src/assets.py:angkot",
+      "placements": [
+        {
+          "zone": "south",
+          "x": 5.6,
+          "z": 10.9,
+          "yaw": -90
+        }
+      ]
+    }
+  ]
+}

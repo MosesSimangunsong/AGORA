@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MAP_THEME } from './mapTheme'
+import { MAP_THEME } from './mapTheme.ts'
 
 // Navigasi di map: grid dari map.json (rintangan rumah, pagar, sungai, pohon), pencarian jalur A*,
 // lalu jalur diluruskan supaya karakter berjalan wajar, bukan zig-zag mengikuti kotak grid.
@@ -20,7 +20,22 @@ interface MapData {
 }
 
 const CELL = 0.5 // ukuran sel grid (satuan dunia)
-const AGENT_RADIUS = 0.55 // jarak aman dari rintangan
+export const AGENT_RADIUS = 0.55 // radius badan agen (acuan QA: jarak ke rintangan >= r, antar agen >= 2r)
+// Margin di atas radius: gerak dicek tiap langkah kecil, sedangkan pengukuran QA menyampel tiap 250 ms dan
+// menarik garis lurus di antaranya; menyusuri sudut rintangan bisa memotong sedikit ke dalam garis itu.
+const CLEAR_MARGIN = 0.05
+/** Jarak bebas minimum pusat agen ke tepi rintangan (dipakai grid A* dan uji titik kontinu). */
+export const NAV_CLEARANCE = AGENT_RADIUS + CLEAR_MARGIN
+const HALF_DIAG = CELL * Math.SQRT1_2 // jarak terjauh titik di dalam sel ke pusat sel
+const BUCKET = 2 // sel indeks rintangan (satuan dunia) untuk uji jarak kontinu
+const QUERY_RANGE = 1.5 // jarak terjauh yang dihitung clearance(); lebih jauh dari ini dianggap QUERY_RANGE
+/**
+ * Ruang (room) minimum supaya dua orang bisa berpapasan: pusat agen NAV_CLEARANCE dari tepi, ditambah separuh
+ * jarak antar agen (2r + margin = 1,25 m). Lorong yang lebih sempit hanya muat satu baris; di sana orang yang
+ * berpapasan tidak bisa saling melewati tanpa menembus, jadi A* menghindarinya bila ada jalan lain dan tujuan
+ * jalan santai tidak dipilih di sana.
+ */
+export const PASS_ROOM = NAV_CLEARANCE + 0.625
 
 function distToSegment(px: number, pz: number, a: Point, b: Point): number {
   const abx = b[0] - a[0]
@@ -40,6 +55,14 @@ function insidePoly(px: number, pz: number, pts: Point[]): boolean {
   return inside
 }
 
+/** Kotak pembatas rintangan [minX, maxX, minZ, maxZ], diperlebar `pad`. */
+function obstacleBox(o: Obstacle, pad: number): [number, number, number, number] {
+  if (o.type === 'circle') return [o.x - o.r - pad, o.x + o.r + pad, o.z - o.r - pad, o.z + o.r + pad]
+  const xs = o.pts.map((p) => p[0])
+  const zs = o.pts.map((p) => p[1])
+  return [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...zs) - pad, Math.max(...zs) + pad]
+}
+
 export class NavGrid {
   readonly zones: MapData['zones']
   readonly plaza: NonNullable<MapData['plaza']>
@@ -56,7 +79,21 @@ export class NavGrid {
   private readonly z0: number
   private readonly nx: number
   private readonly nz: number
+  /** Untuk A*: 1 bila pusat sel kurang dari NAV_CLEARANCE dari rintangan. */
   private readonly blocked: Uint8Array
+  /**
+   * Untuk uji titik: 0 = seluruh sel pasti bebas, 1 = seluruh sel pasti terblokir, 2 = tepi (hitung jarak tepat).
+   * Dulu isBlocked() hanya membaca `blocked` per sel 0,5 m, sehingga titik di dalam sel "bebas" bisa sampai
+   * ~0,35 m lebih dekat ke rintangan daripada radius agen (teramati 0,22 m di QA kantor/sekolah).
+   */
+  private readonly cellState: Uint8Array
+  /** room() di pusat tiap sel, untuk biaya A*. */
+  private readonly cellRoom: Float32Array
+  private readonly bucketNx: number
+  private readonly bucketNz: number
+  private readonly buckets: number[][]
+  /** Orang yang sedang berdiri, dihindari sementara selama planAround() (null di luar itu). */
+  private avoid: { pts: Point[]; r: number; cells: Uint8Array } | null = null
 
   constructor(data: MapData) {
     this.zones = data.zones
@@ -74,36 +111,30 @@ export class NavGrid {
     this.nx = Math.ceil((data.walk.halfWidth * 2) / CELL)
     this.nz = Math.ceil((data.walk.halfDepth * 2) / CELL)
     this.blocked = new Uint8Array(this.nx * this.nz)
+    this.cellState = new Uint8Array(this.nx * this.nz)
+    this.cellRoom = new Float32Array(this.nx * this.nz)
 
-    for (const o of data.obstacles) {
-      // Kotak pembatas rintangan (sudah ditambah jarak aman) supaya tidak memeriksa seluruh grid.
-      let minX: number, maxX: number, minZ: number, maxZ: number
-      if (o.type === 'circle') {
-        const reach = o.r + AGENT_RADIUS
-        ;[minX, maxX, minZ, maxZ] = [o.x - reach, o.x + reach, o.z - reach, o.z + reach]
-      } else {
-        minX = Math.min(...o.pts.map((p) => p[0])) - AGENT_RADIUS
-        maxX = Math.max(...o.pts.map((p) => p[0])) + AGENT_RADIUS
-        minZ = Math.min(...o.pts.map((p) => p[1])) - AGENT_RADIUS
-        maxZ = Math.max(...o.pts.map((p) => p[1])) + AGENT_RADIUS
-      }
-      const [ix0, iz0] = this.cellOf(minX, minZ)
-      const [ix1, iz1] = this.cellOf(maxX, maxZ)
-      for (let iz = Math.max(0, iz0); iz <= Math.min(this.nz - 1, iz1); iz++) {
-        for (let ix = Math.max(0, ix0); ix <= Math.min(this.nx - 1, ix1); ix++) {
-          const px = this.x0 + (ix + 0.5) * CELL
-          const pz = this.z0 + (iz + 0.5) * CELL
-          let hit = false
-          if (o.type === 'circle') {
-            hit = Math.hypot(px - o.x, pz - o.z) < o.r + AGENT_RADIUS
-          } else {
-            hit = insidePoly(px, pz, o.pts)
-            for (let k = 0; !hit && k < o.pts.length; k++) {
-              hit = distToSegment(px, pz, o.pts[k], o.pts[(k + 1) % o.pts.length]) < AGENT_RADIUS
-            }
-          }
-          if (hit) this.blocked[iz * this.nx + ix] = 1
-        }
+    // Indeks rintangan per ember 2 m (kotak rintangan diperlebar QUERY_RANGE), supaya clearance() hanya
+    // memeriksa rintangan di sekitar titik.
+    this.bucketNx = Math.ceil((data.walk.halfWidth * 2) / BUCKET)
+    this.bucketNz = Math.ceil((data.walk.halfDepth * 2) / BUCKET)
+    this.buckets = Array.from({ length: this.bucketNx * this.bucketNz }, () => [])
+    data.obstacles.forEach((o, idx) => {
+      const [minX, maxX, minZ, maxZ] = obstacleBox(o, QUERY_RANGE)
+      const bx0 = Math.max(0, Math.floor((minX - this.x0) / BUCKET))
+      const bx1 = Math.min(this.bucketNx - 1, Math.floor((maxX - this.x0) / BUCKET))
+      const bz0 = Math.max(0, Math.floor((minZ - this.z0) / BUCKET))
+      const bz1 = Math.min(this.bucketNz - 1, Math.floor((maxZ - this.z0) / BUCKET))
+      for (let bz = bz0; bz <= bz1; bz++) for (let bx = bx0; bx <= bx1; bx++) this.buckets[bz * this.bucketNx + bx].push(idx)
+    })
+
+    for (let iz = 0; iz < this.nz; iz++) {
+      for (let ix = 0; ix < this.nx; ix++) {
+        const c = this.clearance(this.x0 + (ix + 0.5) * CELL, this.z0 + (iz + 0.5) * CELL)
+        const i = iz * this.nx + ix
+        if (c < NAV_CLEARANCE) this.blocked[i] = 1
+        this.cellState[i] = c >= NAV_CLEARANCE + HALF_DIAG ? 0 : c < NAV_CLEARANCE - HALF_DIAG ? 1 : 2
+        this.cellRoom[i] = this.room(this.x0 + (ix + 0.5) * CELL, this.z0 + (iz + 0.5) * CELL)
       }
     }
   }
@@ -112,10 +143,99 @@ export class NavGrid {
     return [Math.floor((x - this.x0) / CELL), Math.floor((z - this.z0) / CELL)]
   }
 
+  /**
+   * Jarak bertanda dari (x, z) ke tepi rintangan terdekat: negatif di dalam rintangan, dibatasi QUERY_RANGE.
+   * Tidak memperhitungkan batas area jalan (lihat isBlocked).
+   */
+  clearance(x: number, z: number): number {
+    const bx = Math.floor((x - this.x0) / BUCKET)
+    const bz = Math.floor((z - this.z0) / BUCKET)
+    if (bx < 0 || bz < 0 || bx >= this.bucketNx || bz >= this.bucketNz) return QUERY_RANGE
+    let best = QUERY_RANGE
+    for (const idx of this.buckets[bz * this.bucketNx + bx]) {
+      const o = this.obstacles[idx]
+      let d: number
+      if (o.type === 'circle') d = Math.hypot(x - o.x, z - o.z) - o.r
+      else {
+        d = Infinity
+        for (let k = 0; k < o.pts.length; k++) d = Math.min(d, distToSegment(x, z, o.pts[k], o.pts[(k + 1) % o.pts.length]))
+        if (insidePoly(x, z, o.pts)) d = -d
+      }
+      if (d < best) best = d
+    }
+    return best
+  }
+
+  /**
+   * Keleluasaan di (x, z): jarak ke rintangan, dengan batas area jalan dihitung seperti dinding yang bisa
+   * didekati pusat agen sampai tepat di garisnya. Bandingkan dengan PASS_ROOM.
+   */
+  room(x: number, z: number): number {
+    const edge = Math.min(x - this.x0, this.x0 + this.nx * CELL - x, z - this.z0, this.z0 + this.nz * CELL - z)
+    return Math.min(this.clearance(x, z), edge + NAV_CLEARANCE)
+  }
+
+  /** Titik tidak boleh ditempati pusat agen: di luar area jalan atau kurang dari NAV_CLEARANCE dari rintangan. */
   isBlocked(x: number, z: number): boolean {
     const [ix, iz] = this.cellOf(x, z)
     if (ix < 0 || iz < 0 || ix >= this.nx || iz >= this.nz) return true
-    return this.blocked[iz * this.nx + ix] === 1
+    const i = iz * this.nx + ix
+    const s = this.cellState[i]
+    if (s === 1 || (s === 2 && this.clearance(x, z) < NAV_CLEARANCE)) return true
+    return this.avoid !== null && this.avoid.cells[i] === 1 && this.nearAvoid(x, z)
+  }
+
+  private nearAvoid(x: number, z: number): boolean {
+    const a = this.avoid!
+    return a.pts.some((p) => Math.hypot(p[0] - x, p[1] - z) < a.r)
+  }
+
+  /** Sel tertutup untuk A*: rintangan statis, atau (selama planAround) terlalu dekat ke orang yang berdiri. */
+  private cellBlocked(i: number): boolean {
+    if (this.blocked[i]) return true
+    if (this.avoid === null || this.avoid.cells[i] === 0) return false
+    return this.nearAvoid(this.x0 + ((i % this.nx) + 0.5) * CELL, this.z0 + (Math.floor(i / this.nx) + 0.5) * CELL)
+  }
+
+  /**
+   * Jalur (sudah dihaluskan) yang juga memutari orang-orang yang sedang berdiri di `people` (jarak pusat >= r).
+   * Dipakai bila jalur biasa buntu karena orang yang tidak boleh diterobos. Kosong jika tidak ada jalan.
+   */
+  planAround(sx: number, sz: number, gx: number, gz: number, people: Point[], r: number): Point[] {
+    const cells = new Uint8Array(this.nx * this.nz)
+    const reach = r + HALF_DIAG
+    for (const [px, pz] of people) {
+      const [ix0, iz0] = this.cellOf(px - reach, pz - reach)
+      const [ix1, iz1] = this.cellOf(px + reach, pz + reach)
+      for (let iz = Math.max(0, iz0); iz <= Math.min(this.nz - 1, iz1); iz++)
+        for (let ix = Math.max(0, ix0); ix <= Math.min(this.nx - 1, ix1); ix++) cells[iz * this.nx + ix] = 1
+    }
+    this.avoid = { pts: people, r, cells }
+    try {
+      return this.smoothPath([sx, sz], this.findPath(sx, sz, gx, gz))
+    } finally {
+      this.avoid = null
+    }
+  }
+
+  /**
+   * Boleh melangkah dari (px, pz) ke (x, z)? Titik tujuan harus bebas; agen yang terlanjur terlalu dekat ke
+   * rintangan (mis. titik spawn lama) tetap boleh bergerak asal menjauh, supaya tidak terkunci di tempat.
+   */
+  canStep(px: number, pz: number, x: number, z: number): boolean {
+    if (!this.isBlocked(x, z)) return true
+    const [ix, iz] = this.cellOf(x, z)
+    if (ix < 0 || iz < 0 || ix >= this.nx || iz >= this.nz) return false
+    return this.clearance(x, z) > this.clearance(px, pz) + 1e-4
+  }
+
+  /** Arah menjauhi rintangan terdekat di (x, z) (vektor satuan), atau null bila tidak ada rintangan dekat. */
+  obstacleNormal(x: number, z: number): Point | null {
+    const e = 0.02
+    const gx = this.clearance(x + e, z) - this.clearance(x - e, z)
+    const gz = this.clearance(x, z + e) - this.clearance(x, z - e)
+    const len = Math.hypot(gx, gz)
+    return len > 1e-6 ? [gx / len, gz / len] : null
   }
 
   /** Titik bebas terdekat (pencarian melingkar). */
@@ -337,10 +457,13 @@ export class NavGrid {
           const nzi = cz + dz
           if (nxi < 0 || nzi < 0 || nxi >= this.nx || nzi >= this.nz) continue
           const ni = nzi * this.nx + nxi
-          if (this.blocked[ni] || closed[ni]) continue
+          if (closed[ni] || this.cellBlocked(ni)) continue
           // Hindari memotong sudut rintangan.
-          if (dx !== 0 && dz !== 0 && (this.blocked[cz * this.nx + nxi] || this.blocked[nzi * this.nx + cx])) continue
-          const cost = g[cur] + (dx !== 0 && dz !== 0 ? 1.414 : 1) * CELL
+          if (dx !== 0 && dz !== 0 && (this.cellBlocked(cz * this.nx + nxi) || this.cellBlocked(nzi * this.nx + cx))) continue
+          // Sel sempit (lorong satu baris, tepat di sisi dinding) lebih mahal: jalur lebih suka area yang
+          // cukup lebar untuk berpapasan.
+          const narrow = 1 + 2 * Math.min(1, Math.max(0, (PASS_ROOM - this.cellRoom[ni]) / (PASS_ROOM - NAV_CLEARANCE)))
+          const cost = g[cur] + (dx !== 0 && dz !== 0 ? 1.414 : 1) * CELL * narrow
           if (cost < g[ni]) {
             g[ni] = cost
             parent[ni] = cur

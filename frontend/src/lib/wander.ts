@@ -1,5 +1,5 @@
 import { crowd } from './crowd'
-import type { NavGrid } from './navigation'
+import { PASS_ROOM, type NavGrid } from './navigation'
 
 // Jalan santai (dekoratif) di seluruh map. Setiap orang memilih tujuan dari dua sumber:
 //  1. titik menarik (depan rumah, kios, sumur, alun-alun, kaki bukit kincir, pusat zona), dan
@@ -164,6 +164,7 @@ export function pickGoal(nav: NavGrid, agentId: string, from: Point, rng: () => 
       cover.at(p[0], p[1]) * 0.8 +
       crowdAround(agentId, p[0], p[1]) * 1.2 +
       (dist < 7 ? 3 : 0) + // terlalu dekat: bukan "pergi ke suatu tempat"
+      (nav.room(p[0], p[1]) < PASS_ROOM ? 4 : 0) + // lorong sempit: orang yang berdiri di sana menutup jalan
       rng() * 0.8 -
       (place ? 0.5 : 0)
     if (cost < bestCost) {

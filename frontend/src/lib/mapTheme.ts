@@ -15,6 +15,10 @@ const THEMES: Record<string, MapTheme> = {
   desa: { id: 'desa', glb: '/models/map.glb', json: '/models/map.json', village: true },
   // Kantor terbuka (assets/maps/kantor, dibangun lewat /build-map kantor).
   kantor: { id: 'kantor', glb: '/models/maps/kantor/map.glb', json: '/models/maps/kantor/map.json', village: false },
+  // Sekolah (SMP Negeri, assets/maps/sekolah): semua aset prosedural Blender (bkit + bkit.arch), polish.py.
+  sekolah: { id: 'sekolah', glb: '/models/maps/sekolah/map.glb', json: '/models/maps/sekolah/map.json', village: false },
+  // Pusat kota (alun-alun, balai kota, ruko, taman; assets/maps/city): aset prosedural Blender, polish.py.
+  city: { id: 'city', glb: '/models/maps/city/map.glb', json: '/models/maps/city/map.json', village: false },
 }
 
 export const DEFAULT_MAP = 'desa'

@@ -1,0 +1,617 @@
+{
+ "objects": 18,
+ "tris_total": 5616,
+ "dims": [
+  7.0,
+  2.3,
+  3.156
+ ],
+ "min": [
+  -3.5,
+  -0.20000000298023224,
+  -0.11999999731779099
+ ],
+ "max": [
+  3.5,
+  2.0999999046325684,
+  3.0360000133514404
+ ],
+ "asset_issues": [
+  [
+   "error",
+   "dasar aset tidak di z=0 (min z = -0.1200 m)"
+  ],
+  [
+   "warn",
+   "dimensi X 7.000 m vs target 6.640 m"
+  ],
+  [
+   "warn",
+   "dimensi Z 3.156 m vs target 3.000 m"
+  ]
+ ],
+ "errors": 1,
+ "per_object": [
+  {
+   "name": "ClassroomWall_Col_L",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.0,
+   "dims": [
+    0.24,
+    0.24,
+    3.0
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Col_L_Capital",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 2.964,
+   "dims": [
+    0.312,
+    0.312,
+    0.072
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Col_R",
+   "tris": 188,
+   "faces": 82,
+   "quad_ratio": 0.976,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.0,
+   "dims": [
+    0.24,
+    0.24,
+    3.0
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Col_R_Capital",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 2.964,
+   "dims": [
+    0.312,
+    0.312,
+    0.072
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Door",
+   "tris": 564,
+   "faces": 294,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_DoorWood"
+   ],
+   "modifiers": [
+    "BOOLEAN",
+    "BOOLEAN",
+    "WELD",
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.022,
+   "dims": [
+    0.94,
+    0.045,
+    2.156
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Door_Handle",
+   "tris": 140,
+   "faces": 62,
+   "quad_ratio": 0.968,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_Door_HandleMat"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 1.088,
+   "dims": [
+    0.024,
+    0.024,
+    0.11
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Floor",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_Floor"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": -0.12,
+   "dims": [
+    7.0,
+    2.0,
+    0.12
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Sign_Panel",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_SignPanel"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 2.29,
+   "dims": [
+    0.6,
+    0.02,
+    0.18
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Sign_Text",
+   "tris": 1576,
+   "faces": 1177,
+   "quad_ratio": 0.339,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [
+    "UVMap"
+   ],
+   "materials": [
+    "ClassroomWall_SignText"
+   ],
+   "modifiers": [],
+   "min_z": 2.27497,
+   "dims": [
+    0.4051,
+    0.0567,
+    0.004
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Core",
+   "tris": 704,
+   "faces": 330,
+   "quad_ratio": 0.939,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_WallPaint"
+   ],
+   "modifiers": [
+    "BOOLEAN",
+    "BOOLEAN",
+    "WELD",
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.0,
+   "dims": [
+    6.0,
+    0.2,
+    3.0008
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Frame_01_Head",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 2.4,
+   "dims": [
+    1.68,
+    0.21,
+    0.04
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Frame_01_L",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 1.0,
+   "dims": [
+    0.04,
+    0.21,
+    1.44
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Frame_01_R",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 1.0,
+   "dims": [
+    0.04,
+    0.21,
+    1.44
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Frame_02_Head",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 2.2,
+   "dims": [
+    1.08,
+    0.21,
+    0.04
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Frame_02_L",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.0,
+   "dims": [
+    0.04,
+    0.21,
+    2.24
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Frame_02_R",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.0,
+   "dims": [
+    0.04,
+    0.21,
+    2.24
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_Wall_Sill_01",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_FrameMetal"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 0.95,
+   "dims": [
+    1.72,
+    0.3,
+    0.05
+   ],
+   "issues": []
+  },
+  {
+   "name": "ClassroomWall_WindowGlass",
+   "tris": 188,
+   "faces": 98,
+   "quad_ratio": 0.918,
+   "ngons_eval": 0,
+   "non_manifold_edges": 0,
+   "boundary_edges": 0,
+   "wire_edges": 0,
+   "loose_verts": 0,
+   "zero_area_faces": 0,
+   "duplicate_verts": 0,
+   "closed": true,
+   "inverted": false,
+   "scale_applied": true,
+   "negative_scale": false,
+   "uv_layers": [],
+   "materials": [
+    "ClassroomWall_Glass"
+   ],
+   "modifiers": [
+    "BEVEL",
+    "WEIGHTED_NORMAL"
+   ],
+   "min_z": 1.028,
+   "dims": [
+    1.536,
+    0.012,
+    1.344
+   ],
+   "issues": []
+  }
+ ]
+}

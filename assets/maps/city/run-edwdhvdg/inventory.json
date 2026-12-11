@@ -1,0 +1,129 @@
+{
+  "files": {
+    "raw/balai-kota.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/menara-kantor.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/apartemen.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/kantor-pos.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/gedung-bank.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruko-a.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruko-b.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruko-c.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruko-d.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruko-e.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/ruko-f.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pendopo.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/tugu-kota.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/halte-bus.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/lampu-jalan.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/lampu-lalulintas.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/rambu-jalan.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/bangku-kota.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/tempat-sampah.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/pohon-glodokan.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pohon-trembesi.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/pot-bunga.glb": {
+      "status": "present",
+      "required": false
+    },
+    "raw/meja-kafe.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/gerobak-bakso.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/parkir-motor.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/mobil-sedan-putih.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/mobil-sedan-merah.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/mobil-mpv-silver.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/mobil-mpv-hitam.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/taksi.glb": {
+      "status": "present",
+      "required": true
+    },
+    "raw/angkot.glb": {
+      "status": "present",
+      "required": true
+    }
+  },
+  "extra": []
+}

@@ -1,0 +1,38 @@
+{
+ "map": "city",
+ "seed": 20261208,
+ "profile": "campus-medicine",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "seconds": 360,
+ "fps": 37.4,
+ "maxRound": 5,
+ "phase": "chat",
+ "anims": [
+  "idle",
+  "listen",
+  "stroll",
+  "talk",
+  "think",
+  "turn",
+  "walk"
+ ],
+ "minPair": {
+  "d": 1.228,
+  "t": 294.7,
+  "ids": "agent_05/agent_19"
+ },
+ "minObs": {
+  "d": 0.587,
+  "t": 59.1,
+  "id": "agent_20",
+  "box": "lampu-jalan_6"
+ },
+ "pairsUnder06": 0,
+ "under06": [],
+ "pairsUnder11": 0,
+ "obsUnder055": 0,
+ "obsSamples": []
+}

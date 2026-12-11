@@ -1,0 +1,38 @@
+{
+ "map": "sekolah",
+ "seed": 20261208,
+ "profile": "campus-medicine",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "seconds": 360,
+ "fps": 39.4,
+ "maxRound": 5,
+ "phase": "chat",
+ "anims": [
+  "idle",
+  "listen",
+  "stroll",
+  "talk",
+  "think",
+  "turn",
+  "walk"
+ ],
+ "minPair": {
+  "d": 1.239,
+  "t": 245.9,
+  "ids": "agent_13/agent_40"
+ },
+ "minObs": {
+  "d": 0.583,
+  "t": 196.4,
+  "id": "agent_16",
+  "box": "lampu-taman_2"
+ },
+ "pairsUnder06": 0,
+ "under06": [],
+ "pairsUnder11": 0,
+ "obsUnder055": 0,
+ "obsSamples": []
+}

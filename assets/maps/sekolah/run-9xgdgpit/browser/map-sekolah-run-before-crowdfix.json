@@ -1,0 +1,64 @@
+{
+ "map": "sekolah",
+ "seed": 20261208,
+ "profile": "campus-medicine",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "seconds": 360,
+ "fps": 45.3,
+ "maxRound": 4,
+ "phase": "chat",
+ "anims": [
+  "idle",
+  "listen",
+  "stroll",
+  "talk",
+  "think",
+  "turn",
+  "walk"
+ ],
+ "minPair": {
+  "d": 0.396,
+  "t": 280.1,
+  "ids": "agent_21/agent_40"
+ },
+ "minObs": {
+  "d": 0.237,
+  "t": 150.7,
+  "id": "agent_32",
+  "box": "pohon-ketapang_2"
+ },
+ "pairsUnder06": 108,
+ "under06": [
+  "1.6s agent_12/agent_13 0.58",
+  "3.5s agent_12/agent_13 0.52",
+  "3.8s agent_12/agent_13 0.51",
+  "7.2s agent_05/agent_17 0.60",
+  "10.3s agent_39/agent_45 0.59",
+  "10.6s agent_39/agent_45 0.58",
+  "10.8s agent_39/agent_45 0.57",
+  "14.8s agent_13/agent_46 0.59",
+  "15.1s agent_13/agent_46 0.56",
+  "15.3s agent_13/agent_34 0.56",
+  "15.3s agent_13/agent_46 0.55",
+  "15.6s agent_13/agent_34 0.49"
+ ],
+ "pairsUnder11": 307,
+ "obsUnder055": 4193,
+ "obsSamples": [
+  "7.5s agent_41~lampu-taman_0 0.54",
+  "7.7s agent_41~lampu-taman_0 0.44",
+  "8s agent_41~lampu-taman_0 0.48",
+  "8.3s agent_50~bangku-taman_5 0.51",
+  "8.5s agent_50~bangku-taman_5 0.45",
+  "8.8s agent_03~lampu-taman_5 0.48",
+  "8.8s agent_50~bangku-taman_5 0.46",
+  "9s agent_03~lampu-taman_5 0.35",
+  "9s agent_50~bangku-taman_5 0.53",
+  "9.3s agent_03~lampu-taman_5 0.34",
+  "9.5s agent_03~lampu-taman_5 0.34",
+  "9.8s agent_03~lampu-taman_5 0.34"
+ ]
+}

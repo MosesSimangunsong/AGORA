@@ -1,0 +1,50 @@
+{
+ "name": "ClassroomWall",
+ "meta": {
+  "name": "ClassroomWall",
+  "category": "school_module",
+  "size": [
+   6.64,
+   2.2,
+   3.0
+  ],
+  "tris_budget": 40000,
+  "texture": 1024
+ },
+ "status": "FAIL",
+ "seconds": 22.6,
+ "blender": "5.3.0",
+ "inspect": {
+  "objects": 18,
+  "tris_total": 5616,
+  "dims": [
+   7.0,
+   2.3,
+   3.156
+  ],
+  "errors": 1,
+  "asset_issues": [
+   [
+    "error",
+    "dasar aset tidak di z=0 (min z = -0.1200 m)"
+   ],
+   [
+    "warn",
+    "dimensi X 7.000 m vs target 6.640 m"
+   ],
+   [
+    "warn",
+    "dimensi Z 3.156 m vs target 3.000 m"
+   ]
+  ]
+ },
+ "renders": [
+  "E:\\Semester 7\\synapse\\agora\\assets\\blender\\_validation\\classroom_wall\\out\\renders\\src_beauty_front.png",
+  "E:\\Semester 7\\synapse\\agora\\assets\\blender\\_validation\\classroom_wall\\out\\renders\\src_beauty_three_quarter.png",
+  "E:\\Semester 7\\synapse\\agora\\assets\\blender\\_validation\\classroom_wall\\out\\renders\\src_clay_three_quarter.png",
+  "E:\\Semester 7\\synapse\\agora\\assets\\blender\\_validation\\classroom_wall\\out\\renders\\src_clay_side.png",
+  "E:\\Semester 7\\synapse\\agora\\assets\\blender\\_validation\\classroom_wall\\out\\renders\\src_wire_three_quarter.png",
+  "E:\\Semester 7\\synapse\\agora\\assets\\blender\\_validation\\classroom_wall\\out\\renders\\src_wire_side.png"
+ ],
+ "glb": []
+}
