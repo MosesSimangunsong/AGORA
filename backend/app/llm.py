@@ -10,13 +10,17 @@ import time
 from collections import deque
 from pathlib import Path
 
-from openai import OpenAI, RateLimitError
+from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitError
 
 from . import config
 from .population import validate_profile
 from .scene import PROCEDURAL, layout_rules_for_prompt, with_scene
 
 REQUEST_TIMEOUT_SECONDS = 30
+# Galat sementara (server 5xx, timeout, koneksi putus) dicoba ulang sekali setelah jeda singkat. Galat kuota
+# (429) tidak dicoba ulang: mengulang hanya menghabiskan kuota yang sama.
+RETRY_DELAY_SECONDS = 2.0
+TRANSIENT_ERRORS = (InternalServerError, APIConnectionError)  # APITimeoutError turunan APIConnectionError
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 # Mode tiruan: kata kunci prompt -> profil contoh (dengan scene plan-nya). Urutan = prioritas.
 MOCK_TOPICS = (
@@ -103,16 +107,25 @@ class ChatLLM:
         self.name = config.LLM_PROVIDER
 
     def ask(self, system: str, user: str, schema: dict | None = None, image: str | None = None) -> str:
-        """Satu panggilan chat. `image` (data URL) dikirim sebagai bagian pesan pengguna untuk model multimodal."""
-        self.limit.wait()
+        """Satu panggilan chat. `image` (data URL) dikirim sebagai bagian pesan pengguna untuk model multimodal.
+
+        Galat sementara (TRANSIENT_ERRORS) dicoba ulang sekali; percobaan ulang ikut dihitung batas per menit.
+        """
         extra = {"response_format": {"type": "json_schema", "json_schema": {"name": "keputusan", "strict": True, "schema": schema}}} if schema else {}
         content = user if image is None else [{"type": "text", "text": user}, {"type": "image_url", "image_url": {"url": image}}]
-        response = self.client.chat.completions.create(
-            model=config.LLM_MODEL,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
-            reasoning_effort="minimal", **extra,
-        )
-        return response.choices[0].message.content or ""
+        for attempt in range(2):
+            self.limit.wait()
+            try:
+                response = self.client.chat.completions.create(
+                    model=config.LLM_MODEL,
+                    messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
+                    reasoning_effort="minimal", **extra,
+                )
+                return response.choices[0].message.content or ""
+            except TRANSIENT_ERRORS:
+                if attempt == 1:
+                    raise
+                time.sleep(RETRY_DELAY_SECONDS)
 
     def compile_scenario(self, prompt: str, image: str | None = None) -> tuple[dict, list[str]]:
         system = (

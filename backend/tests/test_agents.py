@@ -7,7 +7,7 @@ import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
-from openai import RateLimitError
+from openai import APITimeoutError, InternalServerError, RateLimitError
 
 from app import history
 from app.agents import ACTIVE_PER_ROUND, Decision, ROUNDS, friedkin_johnsen, simulate_agents
@@ -287,14 +287,45 @@ class ChatLLMTests(unittest.TestCase):
         with self.assertRaises(LLMUnavailable):
             only_catalog.compile_scenario("motor dilarang")
 
-    def test_compile_quota_error_is_explained_without_retrying(self):
-        calls = []
+    @staticmethod
+    def api_error(kind, message):
+        error = kind.__new__(kind)  # tanpa respons HTTP; cukup jenis galatnya
+        Exception.__init__(error, message)
+        return error
+
+    def flaky_client(self, *outcomes):
+        """Klien palsu: tiap panggilan mengambil hasil berikutnya; galat dilempar, teks dikembalikan."""
+        outcomes, calls = list(outcomes), []
         def create(**_):
             calls.append(1)
-            error = RateLimitError.__new__(RateLimitError)  # tanpa respons HTTP; cukup jenis galatnya
-            Exception.__init__(error, "Error code: 429")
-            raise error
-        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+            outcome = outcomes.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=outcome))])
+        return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))), calls
+
+    @unittest.mock.patch("app.llm.RETRY_DELAY_SECONDS", 0)
+    def test_server_error_is_retried_once(self):
+        client, calls = self.flaky_client(self.api_error(InternalServerError, "Error code: 503"), '{"action": "idle"}')
+        self.assertEqual(ChatLLM(client, RateLimit(1000)).ask("s", "u"), '{"action": "idle"}')
+        self.assertEqual(len(calls), 2)
+
+    @unittest.mock.patch("app.llm.RETRY_DELAY_SECONDS", 0)
+    def test_repeated_timeout_gives_up_after_one_retry(self):
+        timeout = self.api_error(APITimeoutError, "Request timed out.")
+        client, calls = self.flaky_client(timeout, timeout, '{"action": "idle"}')
+        with self.assertRaises(APITimeoutError):
+            ChatLLM(client, RateLimit(1000)).ask("s", "u")
+        self.assertEqual(len(calls), 2)
+
+    def test_quota_error_is_not_retried(self):
+        client, calls = self.flaky_client(self.api_error(RateLimitError, "Error code: 429"), '{"action": "idle"}')
+        with self.assertRaises(RateLimitError):
+            ChatLLM(client, RateLimit(1000)).ask("s", "u")
+        self.assertEqual(len(calls), 1)
+
+    def test_compile_quota_error_is_explained_without_retrying(self):
+        client, calls = self.flaky_client(self.api_error(RateLimitError, "Error code: 429"))
         with self.assertRaisesRegex(LLMUnavailable, "Kuota API Gemini"):
             ChatLLM(client, RateLimit(1000)).compile_scenario("motor dilarang")
         self.assertEqual(len(calls), 1)
