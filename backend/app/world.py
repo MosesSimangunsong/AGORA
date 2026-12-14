@@ -9,6 +9,7 @@ menghalangi agen.
 """
 
 import math
+import re
 from random import Random
 
 ZONE_IDS = ("center", "north", "south", "east", "west")
@@ -27,6 +28,37 @@ KINDS = {
     "parking": "lapangan parkir berisi mobil",
 }
 GROUNDS = ("grass", "dirt", "sand", "paved")
+# Ruangan dalam gedung: aula, kantor, kelas, bangsal, pusat data. Lantai dan jenis isinya berbeda dari luar ruangan.
+ENVIRONMENTS = ("outdoor", "indoor")
+INDOOR_KINDS = {
+    "desks": "meja kerja berderet dengan komputer (kantor terbuka, lab)",
+    "meeting": "meja rapat panjang dengan kursi",
+    "seating": "kursi berderet menghadap ke depan (aula, kelas, ruang tunggu)",
+    "lounge": "sofa dan meja kopi (lobi, ruang santai)",
+    "counter": "meja layanan panjang (resepsionis, kasir, pantry, bar)",
+    "shelves": "rak tinggi (perpustakaan, gudang, toko)",
+    "servers": "rak server (pusat data, ruang IT)",
+    "beds": "ranjang (rumah sakit, asrama)",
+    "plants": "taman dalam ruangan dengan pot tanaman",
+    "open": "area lapang tanpa perabot (lobi, lantai dansa)",
+}
+FLOORS = ("tile", "wood", "carpet", "concrete")
+# Landmark di pusat zona tengah: agen berkumpul mengelilinginya. Nilai = (deskripsi, radius rintangan).
+LANDMARKS = {
+    "none": ("tanpa landmark", 0.0),
+    "monument": ("tugu atau monumen", 1.2),
+    "statue": ("patung di atas alas", 1.0),
+    "fountain": ("air mancur", 1.9),
+    "flagpole": ("tiang bendera", 0.8),
+    "banyan": ("pohon beringin besar", 1.1),
+    "gazebo": ("pendopo atau gazebo", 2.0),
+    "clocktower": ("menara jam", 1.4),
+    "stage": ("panggung kecil", 2.1),
+    "gate": ("gapura (agen bisa lewat di tengahnya)", 0.5),
+    "podium": ("mimbar atau podium (cocok di dalam ruangan)", 0.8),
+}
+PALETTE_KEYS = ("ground", "wall", "accent")
+HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 LABEL_MAX = 40
 
 HALF_W, HALF_D = 34.0, 28.0
@@ -45,14 +77,35 @@ def _text(value, field: str, limit: int = LABEL_MAX) -> str:
 
 
 def validate_layout(raw) -> tuple[dict, list[str]]:
-    """Denah tervalidasi: nama, tanah, dan kelima zona masing-masing dengan label dan jenis dari KINDS."""
+    """Denah tervalidasi: nama, lingkungan, tanah/lantai, landmark, palet, dan kelima zona (label + jenis)."""
     if not isinstance(raw, dict):
         raise ValueError("layout harus berupa objek.")
     corrections = []
+    environment = raw.get("environment", "outdoor")
+    if environment not in ENVIRONMENTS:
+        corrections.append("layout.environment memakai nilai cadangan outdoor.")
+        environment = "outdoor"
+    indoor = environment == "indoor"
+    kinds, grounds = (INDOOR_KINDS, FLOORS) if indoor else (KINDS, GROUNDS)
     ground = raw.get("ground")
-    if ground not in GROUNDS:
-        corrections.append(f"layout.ground memakai nilai cadangan {GROUNDS[0]}.")
-        ground = GROUNDS[0]
+    if ground not in grounds:
+        corrections.append(f"layout.ground memakai nilai cadangan {grounds[0]}.")
+        ground = grounds[0]
+    landmark = raw.get("landmark", "none")
+    if landmark not in LANDMARKS:
+        corrections.append("layout.landmark tidak dikenal dan diganti none.")
+        landmark = "none"
+    palette = {}
+    palette_raw = raw.get("palette")
+    if isinstance(palette_raw, dict):
+        for key in PALETTE_KEYS:
+            value = palette_raw.get(key)
+            if value is None:
+                continue
+            if isinstance(value, str) and HEX_COLOR.match(value):
+                palette[key] = value.lower()
+            else:
+                corrections.append(f"layout.palette.{key} bukan warna #rrggbb dan diabaikan.")
     zones_raw = raw.get("zones")
     if not isinstance(zones_raw, dict):
         raise ValueError("layout.zones harus berupa objek berisi center, north, south, east, west.")
@@ -62,10 +115,14 @@ def validate_layout(raw) -> tuple[dict, list[str]]:
         if not isinstance(row, dict):
             raise ValueError(f"layout.zones.{zone} wajib diisi.")
         kind = row.get("kind")
-        if kind not in KINDS:
-            raise ValueError(f"layout.zones.{zone}.kind harus salah satu dari {', '.join(KINDS)}.")
+        if kind not in kinds:
+            raise ValueError(f"layout.zones.{zone}.kind untuk {environment} harus salah satu dari {', '.join(kinds)}.")
         zones[zone] = {"label": _text(row.get("label"), f"layout.zones.{zone}.label"), "kind": kind}
-    return {"name": _text(raw.get("name"), "layout.name", 60), "ground": ground, "zones": zones}, corrections
+    result = {"name": _text(raw.get("name"), "layout.name", 60), "environment": environment, "ground": ground,
+              "landmark": landmark, "zones": zones}
+    if palette:
+        result["palette"] = palette
+    return result, corrections
 
 
 def _dist_to_segment(px, pz, a, b) -> float:
@@ -88,6 +145,7 @@ class _Builder:
     def __init__(self, layout: dict, seed: int):
         self.rng = Random(seed)
         self.layout = layout
+        self.indoor = layout.get("environment") == "indoor"
         self.zones = {z: {"center": [x, zz], "radius": r, "label": layout["zones"][z]["label"],
                           "kind": layout["zones"][z]["kind"]} for z, (x, zz, r) in ZONE_POS.items()}
         self.paths = [((0.0, 0.0), tuple(self.zones[z]["center"])) for z in ZONE_IDS if z != "center"]
@@ -153,7 +211,84 @@ class _Builder:
             yield cx + math.cos(angle) * dist, cz + math.sin(angle) * dist
 
     # Isi per jenis zona. Zona tengah hanya diberi aksen kecil supaya lapangan pengumuman tetap lapang.
+    def place_landmark(self):
+        """Landmark di pusat zona tengah; rintangannya kecil supaya agen bisa berkumpul mengelilinginya."""
+        kind = self.layout.get("landmark", "none")
+        r = LANDMARKS[kind][1]
+        if not r:
+            return
+        cx, cz = self.zones["center"]["center"]
+        self.props.append({"kind": "landmark", "type": kind, "x": cx, "z": cz, "r": r})
+        if kind == "gate":  # dua tiang gapura; jalan di tengahnya tetap terbuka
+            for side in (-1, 1):
+                self.obstacles.append({"type": "circle", "x": cx + side * 2.2, "z": cz, "r": r})
+        elif kind == "stage":
+            self.obstacles.append({"type": "poly", "pts": _rect(cx, cz, 4.2, 3.0, 0.0)})
+        else:
+            self.obstacles.append({"type": "circle", "x": cx, "z": cz, "r": r})
+
+    def arc(self, zone, kind, unit, rows, per_row, h, **extra):
+        """Perabot berderet melengkung di sisi luar zona, menghadap pusat zona (pola deret kursi aula)."""
+        (cx, cz), radius = zone["center"], zone["radius"]
+        w, d = unit
+        out = math.atan2(cz, cx) if (cx or cz) else -math.pi / 2
+        gap = math.hypot(w, d) + 0.35  # jarak antarpusat yang lolos pemeriksaan lingkaran pembatas
+        for row in range(rows):
+            dist = radius + ZONE_MARGIN + gap / 2 + 0.1 + row * gap
+            step = gap / dist
+            for i in range(per_row):
+                angle = out + (i - (per_row - 1) / 2) * step
+                if abs(angle - out) > 2.5:
+                    continue
+                x, z = cx + math.cos(angle) * dist, cz + math.sin(angle) * dist
+                self.put_box(kind, x, z, w, d, self.facing(x, z, cx, cz), h, **extra)
+
+    def fill_indoor(self, name, zone):
+        kind, (cx, cz), radius, rng = zone["kind"], zone["center"], zone["radius"], self.rng
+        self.areas.append({"kind": "rug", "shape": "circle", "x": cx, "z": cz, "r": radius + 0.6})
+        accent = self.layout.get("palette", {}).get("accent")
+        color = accent or rng.choice(FURNITURE_COLORS)
+        spec = INDOOR_UNITS.get(kind)
+        if name == "center":
+            # Perabot melingkari zona tengah menghadap landmark, dua per kuadran di sekitar diagonal (lorong
+            # jalan ke empat zona lain berada di sumbu). Tanpa perabot berderet, sudutnya diberi pot tanaman.
+            if spec:
+                unit, (w, d), rows, _, h = spec
+                gap = math.hypot(w, d) + 0.35
+                for row in range(min(rows, 2)):
+                    dist = radius + ZONE_MARGIN + gap / 2 + 0.1 + row * gap
+                    spread = gap / dist / 2
+                    for q in range(4):
+                        for side in (-1, 1):
+                            angle = math.pi / 4 + q * math.pi / 2 + side * spread
+                            x, z = cx + math.cos(angle) * dist, cz + math.sin(angle) * dist
+                            self.put_box(unit, x, z, w, d, self.facing(x, z, cx, cz), h, color=color)
+                return
+            for i in range(4):
+                angle = math.pi / 4 + i * math.pi / 2
+                dist = radius + 2.8
+                self.put_round("planter", cx + math.cos(angle) * dist, cz + math.sin(angle) * dist, 0.5)
+            return
+        if spec:
+            self.arc(zone, *spec, color=color)
+        elif kind in ("meeting", "counter"):
+            w, d, h = (7.0, 2.4, 0.78) if kind == "meeting" else (8.0, 1.2, 1.1)
+            unit = "meeting_table" if kind == "meeting" else "counter"
+            for scale in (1.0, 0.75, 0.55):
+                sw = round(w * scale, 1)
+                if any(self.put_box(unit, x, z, sw, d, self.facing(x, z, cx, cz), h, color=color)
+                       for x, z in self.spots(zone, math.hypot(sw, d) / 2)):
+                    break
+        elif kind == "plants":
+            for x, z in self.ring(zone, 1.0, 6.0, 90):
+                self.put_round("planter", x, z, round(rng.uniform(0.45, 0.7), 2))
+        else:  # open
+            for x, z in self.ring(zone, 1.5, 3.0, 20):
+                self.put_round("planter", x, z, 0.5)
+
     def fill(self, name, zone):
+        if self.indoor:
+            return self.fill_indoor(name, zone)
         kind, (cx, cz), radius, rng = zone["kind"], zone["center"], zone["radius"], self.rng
         ground = "plaza" if kind in ("plaza", "market", "building", "factory") else "clearing"
         self.areas.append({"kind": ground, "shape": "circle", "x": cx, "z": cz, "r": radius + 0.6})
@@ -286,6 +421,8 @@ class _Builder:
     def scatter(self):
         """Rumput, bunga, batu, dan semak di sela-sela; kepadatan rumput mengikuti jenis tanah."""
         rng, ground = self.rng, self.layout["ground"]
+        if self.indoor:
+            return
         grass = {"grass": 1.0, "dirt": 0.6, "sand": 0.25, "paved": 0.15}[ground]
         counts = {"tuft": int(420 * grass), "flower": int(90 * grass), "rock": 45, "bush": int(60 * grass) + 10}
         for kind, count in counts.items():
@@ -298,7 +435,17 @@ class _Builder:
                 count -= self.add_decor(kind, x, z, round(rng.uniform(*size), 2), **extra)
 
     def filler(self):
-        """Pepohonan di sisa pulau supaya tidak kosong; jenis pohon mengikuti suasana map."""
+        """Pepohonan di sisa pulau supaya tidak kosong; jenis pohon mengikuti suasana map.
+
+        Di dalam ruangan: tiang penyangga berpola grid dan beberapa pot tanaman.
+        """
+        if self.indoor:
+            for gx in range(-30, 31, 12):
+                for gz in range(-24, 25, 12):
+                    self.put_round("pillar", float(gx), float(gz), 0.45)
+            for _ in range(30):
+                self.put_round("planter", self.rng.uniform(-HALF_W, HALF_W), self.rng.uniform(-HALF_D, HALF_D), 0.45)
+            return
         plantation = sum(z["kind"] == "plantation" for z in self.zones.values())
         # Kawasan berlantai keras (kota) lebih lapang daripada desa berumput.
         tries = {"grass": 260, "dirt": 220, "sand": 140, "paved": 110}[self.layout["ground"]]
@@ -311,10 +458,13 @@ class _Builder:
 
     def build(self) -> dict:
         for a, b in self.paths:
-            self.areas.append({"kind": "path", "shape": "segment", "a": list(a), "b": list(b), "width": 2.6})
+            self.areas.append({"kind": "walkway" if self.indoor else "path", "shape": "segment", "a": list(a),
+                               "b": list(b), "width": 2.6})
+        self.place_landmark()
         # Benda besar dulu (kolam, gedung, rumah), lalu kebun dan hutan mengisi sisa ruang.
+        fill_order = INDOOR_FILL_ORDER if self.indoor else FILL_ORDER
         order = ("center", *sorted((z for z in ZONE_IDS if z != "center"),
-                                   key=lambda z: FILL_ORDER.index(self.zones[z]["kind"])))
+                                   key=lambda z: fill_order.index(self.zones[z]["kind"])))
         for name in order:
             self.fill(name, self.zones[name])
         self.filler()
@@ -322,7 +472,10 @@ class _Builder:
         center = self.zones["center"]
         return {
             "name": self.layout["name"],
+            "environment": "indoor" if self.indoor else "outdoor",
             "ground": self.layout["ground"],
+            "landmark": self.layout.get("landmark", "none"),
+            "palette": self.layout.get("palette", {}),
             "walk": {"halfWidth": HALF_W, "halfDepth": HALF_D},
             "zones": {name: {"center": z["center"], "radius": z["radius"], "label": z["label"], "kind": z["kind"]}
                       for name, z in self.zones.items()},
@@ -340,6 +493,17 @@ FILL_ORDER = ("water", "parking", "factory", "office", "building", "market", "ho
 WALL_COLORS = ("#efe6d2", "#e8d5b0", "#d9c3a0", "#f1e3c4", "#cfd8dc", "#e6cfc0")
 ROOF_COLORS = ("#b5523b", "#8d4a2f", "#4e6a8e", "#6d4c41", "#9e3b2c")
 STALL_COLORS = ("#d84315", "#1e88e5", "#43a047", "#fdd835", "#8e24aa")
+# Perabot berderet per jenis zona ruangan: (jenis benda, (lebar, dalam), jumlah deret, per deret, tinggi).
+INDOOR_UNITS = {
+    "desks": ("desk", (2.2, 1.3), 2, 9, 0.8),
+    "seating": ("chairs", (2.2, 0.8), 3, 9, 0.9),
+    "lounge": ("sofa", (2.4, 1.0), 2, 7, 0.8),
+    "shelves": ("shelf", (3.2, 0.7), 2, 7, 2.2),
+    "servers": ("server", (1.2, 1.2), 3, 10, 2.2),
+    "beds": ("bed", (1.3, 2.3), 2, 8, 0.6),
+}
+INDOOR_FILL_ORDER = ("meeting", "counter", "servers", "shelves", "beds", "desks", "seating", "lounge", "plants", "open")
+FURNITURE_COLORS = ("#5c6bc0", "#26a69a", "#8d6e63", "#78909c", "#ef6c00", "#455a64")
 GLASS_COLORS = ("#5d8fb8", "#4f7ea8", "#6fa3c7", "#7aa6a1", "#56789a")
 CAR_COLORS = ("#c62828", "#1565c0", "#f5f5f5", "#424242", "#9e9e9e", "#2e7d32", "#f9a825")
 FLOWER_COLORS = ("#f06292", "#ffd54f", "#ffffff", "#ba68c8", "#ff8a65")

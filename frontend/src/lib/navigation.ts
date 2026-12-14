@@ -273,12 +273,15 @@ export class NavGrid {
   }
 
   randomPointNear(x: number, z: number, radius: number, rng: () => number = Math.random): Point {
+    // Pusat yang tertutup benda (landmark di tengah lapangan map prosedural) tidak bisa jadi acuan garis lurus;
+    // cukup titik bebas di cincin sekitarnya, yang tetap terhubung karena cincinnya terbuka.
+    const centerOpen = !this.isBlocked(x, z)
     for (let i = 0; i < 20; i++) {
       const ang = rng() * Math.PI * 2
       const r = radius * (0.3 + 0.7 * rng())
       const px = x + Math.cos(ang) * r
       const pz = z + Math.sin(ang) * r
-      if (!this.isBlocked(px, pz) && this.segmentClear(x, z, px, pz)) return [px, pz]
+      if (!this.isBlocked(px, pz) && (!centerOpen || this.segmentClear(x, z, px, pz))) return [px, pz]
     }
     return this.randomFreePoint(rng)
   }

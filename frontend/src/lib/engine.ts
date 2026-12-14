@@ -43,13 +43,16 @@ interface PendingPlan {
  * agen memutuskan lewat LLM. Bila tempat pilihan berbeda dari map yang terbuka, halaman dimuat ulang ke
  * `?map=<tempat>` dan simulasi dilanjutkan oleh resumePendingPlan().
  */
-export async function startAgents(prompt: string, seed: number = Math.floor(Math.random() * 1_000_000)) {
+/** `image`: foto tempat (data URL) yang dibaca AI untuk menyusun denah map; dikirim lewat POST karena ukurannya. */
+export async function startAgents(prompt: string, image: string | null = null, seed: number = Math.floor(Math.random() * 1_000_000)) {
   stopEngine()
   const state = useSimulation.getState()
-  state.setStatus('Menyusun skenario dan memilih tempat...')
+  state.setStatus(image ? 'Membaca foto dan menyusun skenario...' : 'Menyusun skenario dan memilih tempat...')
   let plan: AgentPlan
   try {
-    const res = await fetch(`/api/agents/plan?prompt=${encodeURIComponent(prompt)}`)
+    const res = image
+      ? await fetch('/api/agents/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, image }) })
+      : await fetch(`/api/agents/plan?prompt=${encodeURIComponent(prompt)}`)
     const body = await res.json().catch(() => null)
     if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Gagal menyusun skenario (${res.status}).`)
     plan = body as AgentPlan

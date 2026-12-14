@@ -12,14 +12,17 @@ from app.main import app
 from app.population import validate_profile
 from app.llm import example_with_scene
 from app.scene import PROCEDURAL, PROCEDURAL_EXAMPLE, place_of
-from app.world import HALF_D, HALF_W, KINDS, ZONE_IDS, _dist_to_segment, build_world, validate_layout
+from app.world import (HALF_D, HALF_W, INDOOR_KINDS, KINDS, LANDMARKS, ZONE_IDS, _dist_to_segment, build_world,
+                       validate_layout)
 
 AGENT_CLEARANCE = 0.6  # radius agen (0,55) + margin navigasi frontend
 CELL = 0.5
 
 
-def layout(**kinds) -> dict:
-    data = {"name": "Uji", "ground": "grass", "zones": {z: {"label": z.title(), "kind": "plaza"} for z in ZONE_IDS}}
+def layout(environment="outdoor", landmark="none", **kinds) -> dict:
+    default = "plaza" if environment == "outdoor" else "open"
+    data = {"name": "Uji", "environment": environment, "ground": "grass" if environment == "outdoor" else "tile",
+            "landmark": landmark, "zones": {z: {"label": z.title(), "kind": default} for z in ZONE_IDS}}
     for zone, kind in kinds.items():
         data["zones"][zone]["kind"] = kind
     return validate_layout(data)[0]
@@ -60,7 +63,11 @@ def reachable_zones(world) -> dict[str, bool]:
                     blocked.add((i, k))
     free = {(i, k) for i in range(nx) for k in range(nz)} - blocked
     cell = lambda p: (int((p[0] + HALF_W) / CELL), int((p[1] + HALF_D) / CELL))
-    start = cell(world["zones"]["center"]["center"])
+    # Pusat zona tengah bisa berisi landmark; agen berkumpul di cincin sekitarnya.
+    center = world["zones"]["center"]
+    start = cell((center["center"][0], center["center"][1] + center["radius"] * 0.75))
+    if start not in free:
+        return {z: False for z in ZONE_IDS}
     seen, queue = {start}, collections.deque([start])
     while queue:
         i, k = queue.popleft()
@@ -68,7 +75,7 @@ def reachable_zones(world) -> dict[str, bool]:
             if n in free and n not in seen:
                 seen.add(n)
                 queue.append(n)
-    return {z: cell(world["zones"][z]["center"]) in seen for z in ZONE_IDS}
+    return {z: z == "center" or cell(world["zones"][z]["center"]) in seen for z in ZONE_IDS}
 
 
 class LayoutValidationTests(unittest.TestCase):
@@ -93,6 +100,18 @@ class LayoutValidationTests(unittest.TestCase):
         self.assertEqual(len(result["zones"]["center"]["label"]), 40)
         self.assertTrue(corrections)
 
+    def test_indoor_landmark_and_palette_are_validated(self):
+        raw = {"name": "Aula", "environment": "indoor", "ground": "grass", "landmark": "ufo",
+               "palette": {"ground": "#AABBCC", "wall": "putih", "accent": "#123456"},
+               "zones": {z: {"label": z, "kind": "seating"} for z in ZONE_IDS}}
+        result, corrections = validate_layout(raw)
+        self.assertEqual(result["ground"], "tile")  # rumput bukan lantai ruangan
+        self.assertEqual(result["landmark"], "none")
+        self.assertEqual(result["palette"], {"ground": "#aabbcc", "accent": "#123456"})
+        self.assertEqual(len(corrections), 3)
+        with self.assertRaises(ValueError):  # jenis luar ruangan tidak berlaku di dalam ruangan
+            validate_layout({**raw, "zones": {z: {"label": z, "kind": "forest"} for z in ZONE_IDS}})
+
     def test_procedural_profile_keeps_its_layout(self):
         profile, _ = validate_profile(example_with_scene("kebun-sawit"))
         self.assertEqual(profile["setting"], PROCEDURAL)
@@ -114,6 +133,25 @@ class WorldBuildTests(unittest.TestCase):
             world = build_world(layout(**assigned), seed)
             with self.subTest(kinds=assigned, seed=seed):
                 self.assertTrue(all(reachable_zones(world).values()), reachable_zones(world))
+
+    def test_indoor_rooms_with_landmarks_keep_every_zone_reachable(self):
+        kinds, landmarks = list(INDOOR_KINDS), [k for k in LANDMARKS if k != "none"]
+        for shift in range(len(kinds)):
+            assigned = {zone: kinds[(i + shift) % len(kinds)] for i, zone in enumerate(ZONE_IDS)}
+            landmark = landmarks[shift % len(landmarks)]
+            world = build_world(layout("indoor", landmark, **assigned), shift)
+            with self.subTest(kinds=assigned, landmark=landmark):
+                self.assertEqual(world["environment"], "indoor")
+                self.assertTrue(all(reachable_zones(world).values()), reachable_zones(world))
+                furniture = collections.Counter(p["kind"] for p in world["props"])
+                self.assertEqual(furniture["landmark"], 1)
+                self.assertFalse(furniture["tree"] or furniture["palm"] or world["decor"])
+
+    def test_every_landmark_leaves_the_plaza_reachable(self):
+        for landmark in LANDMARKS:
+            world = build_world(layout("outdoor", landmark, north="houses", east="market"), 1)
+            with self.subTest(landmark=landmark):
+                self.assertTrue(all(reachable_zones(world).values()))
 
     def test_every_zone_gets_its_main_feature(self):
         main = {"building": "building", "factory": "factory", "office": "office", "houses": "house",
@@ -141,6 +179,8 @@ class WorldBuildTests(unittest.TestCase):
     def test_props_stay_on_the_island_and_out_of_zones(self):
         world = build_world(validate_layout(PROCEDURAL_EXAMPLE)[0], 3)
         for prop in world["props"]:
+            if prop["kind"] == "landmark":  # satu-satunya benda yang sengaja berdiri di pusat zona tengah
+                continue
             self.assertLessEqual(abs(prop["x"]), HALF_W)
             self.assertLessEqual(abs(prop["z"]), HALF_D)
             for zone in world["zones"].values():
@@ -174,6 +214,21 @@ class ProceduralPlanTests(unittest.TestCase):
         self.assertEqual(body["zones"]["north"]["label"], "Kebun sawit tua")
         self.assertTrue(body["obstacles"])
         self.assertEqual(body, self.client.get(f"/api/agents/world/{plan['plan_id']}").json())  # dibangun sekali
+
+    def test_photo_plan_builds_an_indoor_world(self):
+        res = self.client.post("/api/agents/plan", json={"prompt": "Bagaimana jika rapat wajib tiap pagi?",
+                                                         "image": "data:image/jpeg;base64,/9j/AAAA"})
+        self.assertEqual(res.status_code, 200)
+        plan = res.json()
+        self.assertTrue(plan["photo"])
+        world = self.client.get(f"/api/agents/world/{plan['plan_id']}").json()
+        self.assertEqual(world["environment"], "indoor")
+        self.assertEqual(world["landmark"], "podium")
+
+    def test_photo_must_be_an_image_data_url(self):
+        res = self.client.post("/api/agents/plan", json={"prompt": "Bagaimana jika rapat wajib tiap pagi?",
+                                                         "image": "https://contoh.test/foto.jpg"})
+        self.assertEqual(res.status_code, 422)
 
     def test_catalog_plan_and_unknown_plan_have_no_world(self):
         plan = live.compile_plan("Bagaimana jika karyawan wajib WFO?", Mock())

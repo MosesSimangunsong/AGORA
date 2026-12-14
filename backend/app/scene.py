@@ -9,13 +9,13 @@ import json
 from functools import cache
 
 from . import config
-from .world import GROUNDS, KINDS, validate_layout
+from .world import FLOORS, GROUNDS, INDOOR_KINDS, KINDS, LANDMARKS, validate_layout
 
 ZONE_IDS = ("center", "north", "south", "east", "west")
 # Tempat tanpa map Blender: dunia dibangun dari denah (`layout`) oleh backend/app/world.py.
 PROCEDURAL = "prosedural"
 PROCEDURAL_EXAMPLE = {
-    "name": "Perkebunan sawit Desa Sukamaju", "ground": "grass",
+    "name": "Perkebunan sawit Desa Sukamaju", "environment": "outdoor", "ground": "grass", "landmark": "banyan",
     "zones": {
         "center": {"label": "Balai desa", "kind": "plaza"},
         "north": {"label": "Kebun sawit tua", "kind": "plantation"},
@@ -104,12 +104,19 @@ def catalog_for_prompt() -> str:
         zones = ", ".join(f"{zone} = {label}" for zone, label in zone_labels(setting).items())
         lines.append(f'- "{setting}": {entry["description"]} Zona: {zones}.')
     kinds = "; ".join(f"{kind} = {text}" for kind, text in KINDS.items())
+    indoor_kinds = "; ".join(f"{kind} = {text}" for kind, text in INDOOR_KINDS.items())
+    landmarks = "; ".join(f"{kind} = {text}" for kind, (text, _) in LANDMARKS.items())
     lines.append(
-        f'- "{PROCEDURAL}": dipakai HANYA bila tidak ada map di atas yang cocok dengan tempat di prompt '
-        "(misalnya kebun sawit, pelabuhan, pasar, pabrik, hutan). Wajib tambahkan `layout`: "
-        '{"name": "<nama tempat, maks 60 karakter>", "ground": "' + "|".join(GROUNDS) + '", '
+        f'- "{PROCEDURAL}": dipakai bila tidak ada map di atas yang cocok dengan tempat di prompt '
+        "(misalnya kebun sawit, pelabuhan, pabrik, ruang rapat, aula, pusat data, bangsal rumah sakit). Wajib tambahkan "
+        '`layout`: {"name": "<nama tempat, maks 60 karakter>", "environment": "outdoor|indoor", '
+        '"ground": "<jenis tanah/lantai>", "landmark": "<landmark>", '
+        '"palette": {"ground": "#rrggbb", "wall": "#rrggbb", "accent": "#rrggbb"}, '
         '"zones": {"center"|"north"|"south"|"east"|"west": {"label": "<maks 40 karakter>", "kind": "<jenis>"}}} '
-        f"dengan kelima zona terisi. Jenis zona: {kinds}. Zona center adalah tempat berkumpul utama. "
+        "dengan kelima zona terisi. Zona center adalah tempat berkumpul utama, landmark berdiri di tengahnya. "
+        f"environment outdoor (lapangan terbuka): ground {'|'.join(GROUNDS)}; jenis zona: {kinds}. "
+        f"environment indoor (di dalam satu ruangan atau gedung): ground {'|'.join(FLOORS)}; jenis zona: {indoor_kinds}. "
+        f"Landmark: {landmarks}. palette opsional: warna dominan lantai/tanah, dinding, dan aksen (perabot, karpet). "
         f"Contoh layout: {json.dumps(PROCEDURAL_EXAMPLE, ensure_ascii=False)}"
     )
     return "\n".join(lines)

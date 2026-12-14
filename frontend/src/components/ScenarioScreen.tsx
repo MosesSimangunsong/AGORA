@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSimulation } from '../store'
 import { fetchProfiles, startAgents, startEngine } from '../lib/engine'
 import type { DemoProfile } from '../types'
@@ -6,6 +6,29 @@ import type { DemoProfile } from '../types'
 // Layar awal. Prompt -> engine agen (LLM menyusun skenario dan memilih tempat dari katalog map, agen memutuskan sendiri).
 // Profil siap pakai (backend/examples/*.json) tetap bisa dijalankan dengan engine aturan.
 const DEFAULT_PROMPT = 'Bagaimana jika sepeda motor dilarang masuk area kampus mulai semester depan?'
+const PHOTO_MAX_SIDE = 1024
+
+/** Foto dikecilkan di browser (sisi terpanjang 1024 px, JPEG) sebelum dikirim, supaya ringan untuk backend dan AI. */
+function shrinkPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.width * scale)
+      canvas.height = Math.round(img.height * scale)
+      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.82))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('File itu bukan gambar yang bisa dibaca.'))
+    }
+    img.src = url
+  })
+}
 
 export function ScenarioScreen() {
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT)
@@ -13,6 +36,8 @@ export function ScenarioScreen() {
   const [profiles, setProfiles] = useState<DemoProfile[]>([])
   const [selected, setSelected] = useState('')
   const [loadError, setLoadError] = useState('')
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState('')
 
   useEffect(() => {
     fetchProfiles()
@@ -31,7 +56,17 @@ export function ScenarioScreen() {
       return
     }
     useSimulation.getState().begin(text)
-    void startAgents(text)
+    void startAgents(text, photo)
+  }
+
+  const pickPhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setPhotoError('')
+    shrinkPhoto(file)
+      .then(setPhoto)
+      .catch((err: Error) => setPhotoError(err.message))
   }
 
   const submit = (e: FormEvent) => {
@@ -60,8 +95,26 @@ export function ScenarioScreen() {
         />
         <button type="submit">Buat skenario</button>
       </form>
+      <div className="photo-row">
+        <label className="photo-pick">
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} />
+          {photo ? 'Ganti foto tempat' : 'Lampirkan foto tempat (opsional)'}
+        </label>
+        {photo && (
+          <>
+            <img className="photo-thumb" src={photo} alt="Foto tempat yang akan dibaca AI" />
+            <button type="button" className="photo-remove" onClick={() => setPhoto(null)}>
+              Hapus foto
+            </button>
+          </>
+        )}
+      </div>
+      {photoError && <p className="error">{photoError}</p>}
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
-        {promptError || 'Tulis kebijakan atau kejadian apa saja. AI memakai map desa, kantor, sekolah, atau pusat kota bila cocok; kalau tidak, AI menulis denah dan map dibangun otomatis.'}
+        {promptError ||
+          (photo
+            ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'
+            : 'Tulis kebijakan atau kejadian apa saja. AI memakai map desa, kantor, sekolah, atau pusat kota bila cocok; kalau tidak, AI menulis denah dan map dibangun otomatis.')}
       </p>
       <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
       <form onSubmit={submit} className="chat-form">

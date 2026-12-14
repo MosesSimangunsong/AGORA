@@ -21,6 +21,7 @@ EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 # Mode tiruan: kata kunci prompt -> profil contoh (dengan scene plan-nya). Urutan = prioritas.
 MOCK_TOPICS = (
     ("kebun-sawit", ("sawit", "perkebunan")),
+    ("ruang-rapat", ("ruang rapat", "ruangan", "aula")),
     ("campus-motor", ("motor",)),
     ("campus-medicine", ("obat", "resep", "klinik")),
     ("kantor-wfo", ("kantor", "wfo", "wfh", "karyawan")),
@@ -101,21 +102,28 @@ class ChatLLM:
         self.limit = limit
         self.name = config.LLM_PROVIDER
 
-    def ask(self, system: str, user: str, schema: dict | None = None) -> str:
+    def ask(self, system: str, user: str, schema: dict | None = None, image: str | None = None) -> str:
+        """Satu panggilan chat. `image` (data URL) dikirim sebagai bagian pesan pengguna untuk model multimodal."""
         self.limit.wait()
         extra = {"response_format": {"type": "json_schema", "json_schema": {"name": "keputusan", "strict": True, "schema": schema}}} if schema else {}
+        content = user if image is None else [{"type": "text", "text": user}, {"type": "image_url", "image_url": {"url": image}}]
         response = self.client.chat.completions.create(
             model=config.LLM_MODEL,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
             reasoning_effort="minimal", **extra,
         )
         return response.choices[0].message.content or ""
 
-    def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
+    def compile_scenario(self, prompt: str, image: str | None = None) -> tuple[dict, list[str]]:
         system = (
             "Kamu menyusun profil skenario untuk simulasi masyarakat sintetis: satu kebijakan atau kejadian yang "
             "membuat orang setuju atau menolak. "
-            'Jika prompt bukan skenario kebijakan atau kejadian yang bisa diperdebatkan sekelompok orang, balas {"error": "<alasan singkat>"}. '
+            "Prompt yang berupa kejadian, tren, atau isu (misalnya harga barang naik, teknologi baru, bencana, berita) "
+            "JANGAN ditolak: ubah menjadi satu pertanyaan sikap yang bisa diperdebatkan sekelompok orang yang terdampak, "
+            "lalu tulis di main_question (misalnya harga RAM naik -> \"Apakah kantor sebaiknya menunda pembelian laptop "
+            "baru sampai harga RAM turun?\"). "
+            'Balas {"error": "<alasan singkat>"} HANYA bila prompt sama sekali bukan situasi sosial (salam, soal hitungan, '
+            "permintaan kode) atau meminta konten yang berbahaya. "
             "Selain itu balas HANYA JSON dengan struktur dan aturan yang sama persis seperti contoh: "
             "3-5 kepentingan, 3-7 peran dengan total count 50, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
             "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
@@ -125,12 +133,17 @@ class ChatLLM:
             "yang menggambarkan tempat itu. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
             "berada, salah satu dari center/north/south/east/west sesuai label zona tempat yang dipilih.\n"
             f"Katalog tempat:\n{catalog_for_prompt()}\n"
+            "Bila pengguna melampirkan FOTO tempat, tempat diambil dari foto itu: pakai \"prosedural\", tentukan "
+            "environment indoor bila foto di dalam ruangan, pilih jenis zona sesuai benda yang terlihat (meja, kursi, rak, "
+            "sofa, ranjang, pohon, gedung), isi palette dengan warna dominan lantai/tanah, dinding, dan aksen di foto, "
+            "pilih landmark bila ada benda pusat (podium, patung, air mancur), dan beri label zona sesuai bagian foto. "
+            "Skenario tetap mengikuti teks prompt.\n"
             f"Contoh:\n{json.dumps(example_with_scene('campus-motor'), ensure_ascii=False, indent=1)}"
         )
-        user, last_error = f"Prompt: {prompt}", None
+        user, last_error = f"Prompt: {prompt}" + ("\n(Foto tempat terlampir.)" if image else ""), None
         for _ in range(2):  # satu kali minta ulang jika profil ditolak validasi
             try:
-                data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}"))
+                data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}", image=image))
                 if "error" in data:
                     raise LLMUnavailable(f"Prompt ditolak: {data['error']}")
                 return validate_profile(data)
@@ -168,12 +181,13 @@ class Mock:
 
     name = "mock"
 
-    def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
-        text = prompt.lower()
+    def compile_scenario(self, prompt: str, image: str | None = None) -> tuple[dict, list[str]]:
+        # Mode tiruan tidak bisa melihat foto: foto apa pun dianggap ruangan (profil ruang-rapat).
+        text = prompt.lower() + (" ruangan" if image else "")
         for name, keywords in MOCK_TOPICS:
             if any(word in text for word in keywords):
                 return validate_profile(example_with_scene(name))
-        raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario sawit, motor, obat/klinik, dan kantor/WFO.")
+        raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario sawit, ruangan/aula, motor, obat/klinik, dan kantor/WFO.")
 
     def decide(self, context: dict) -> dict:
         me, contacts = context["self"], context["contacts"]

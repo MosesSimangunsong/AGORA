@@ -26,25 +26,13 @@ import {
 import { MAP_THEME } from '../lib/mapTheme'
 import { reportMapError } from '../lib/navigation'
 import { useSimulation } from '../store'
+import { FURNITURE_KINDS, Furniture, Landmark, RoomWalls, type Palette, type Prop } from './ProceduralParts'
 
 // Map prosedural: dunia dibangun dari denah AI yang sudah divalidasi backend (backend/app/world.py).
 // Semua bentuk berasal dari geometri dasar Three.js dan tekstur kanvas, tanpa file .glb. Letak benda dan
 // rintangannya berasal dari JSON yang sama dengan navigasi, jadi agen tidak menembus benda yang terlihat.
 
 type Point = [number, number]
-
-interface Prop {
-  kind: 'palm' | 'tree' | 'house' | 'building' | 'factory' | 'office' | 'stall' | 'bale' | 'lamp' | 'bench' | 'car'
-  x: number
-  z: number
-  r?: number
-  h?: number
-  w?: number
-  d?: number
-  rot?: number
-  color?: string
-  roof?: string
-}
 
 interface Decor {
   kind: 'tuft' | 'flower' | 'rock' | 'bush'
@@ -62,7 +50,10 @@ type Area =
 
 interface World {
   name: string
-  ground: 'grass' | 'dirt' | 'sand' | 'paved'
+  environment?: 'outdoor' | 'indoor'
+  ground: string
+  landmark?: string
+  palette?: Palette
   walk: { halfWidth: number; halfDepth: number }
   zones: Record<string, { center: Point; radius: number; label: string; kind: string }>
   areas: Area[]
@@ -70,7 +61,18 @@ interface World {
   decor?: Decor[]
 }
 
-const GROUND_COLOR = { grass: '#7fae5a', dirt: '#a8865c', sand: '#d9c48f', paved: '#c4c0b6' }
+const GROUND_COLOR: Record<string, string> = {
+  grass: '#7fae5a',
+  dirt: '#a8865c',
+  sand: '#d9c48f',
+  paved: '#c4c0b6',
+  // Lantai ruangan.
+  tile: '#dcd8d0',
+  wood: '#b48a5e',
+  carpet: '#7d8899',
+  concrete: '#aaa9a3',
+}
+const groundColor = (world: World) => world.palette?.ground ?? GROUND_COLOR[world.ground] ?? GROUND_COLOR.grass
 const AREA_COLOR: Record<string, string> = {
   plantation: '#8f9c52',
   field: '#c9b26a',
@@ -93,6 +95,8 @@ const AREA_Y: Record<string, number> = {
   plaza: 0.022,
   shore: 0.026,
   water: 0.03,
+  walkway: 0.018,
+  rug: 0.022,
 }
 const ISLAND_DEPTH = 3
 const BEVEL = 0.35
@@ -218,7 +222,7 @@ function groundTexture(world: World, w: number, d: number): CanvasTexture {
   canvas.width = 1024
   canvas.height = Math.round((1024 * d) / w)
   const ctx = canvas.getContext('2d')!
-  const base = new Color(GROUND_COLOR[world.ground] ?? GROUND_COLOR.grass)
+  const base = new Color(groundColor(world))
   const rand = seededRandom(world.name)
   ctx.fillStyle = `#${base.getHexString()}`
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -230,17 +234,31 @@ function groundTexture(world: World, w: number, d: number): CanvasTexture {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r)
     g.addColorStop(0, tone((rand() - 0.5) * 0.12))
     g.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.globalAlpha = world.ground === 'paved' ? 0.15 : 0.35
+    ctx.globalAlpha = ['paved', 'tile', 'wood', 'concrete'].includes(world.ground) ? 0.12 : 0.35
     ctx.fillStyle = g
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
   }
-  if (world.ground === 'paved') {
-    // Lantai ubin 2 m: garis nat tipis yang sedikit lebih gelap.
-    const pxPerMeter = canvas.width / w
+  const pxPerMeter = canvas.width / w
+  const seam = `#${base.clone().offsetHSL(0, 0, -0.12).getHexString()}`
+  if (world.ground === 'paved' || world.ground === 'tile') {
+    // Ubin (2 m di luar, 1 m di dalam ruangan): garis nat tipis yang sedikit lebih gelap.
+    const size = (world.ground === 'tile' ? 1 : 2) * pxPerMeter
     ctx.globalAlpha = 0.45
-    ctx.fillStyle = `#${base.clone().offsetHSL(0, 0, -0.12).getHexString()}`
-    for (let x = 0; x < canvas.width; x += 2 * pxPerMeter) ctx.fillRect(x, 0, 1.2, canvas.height)
-    for (let y = 0; y < canvas.height; y += 2 * pxPerMeter) ctx.fillRect(0, y, canvas.width, 1.2)
+    ctx.fillStyle = seam
+    for (let x = 0; x < canvas.width; x += size) ctx.fillRect(x, 0, 1.2, canvas.height)
+    for (let y = 0; y < canvas.height; y += size) ctx.fillRect(0, y, canvas.width, 1.2)
+  } else if (world.ground === 'wood') {
+    // Papan kayu 0,5 m memanjang timur-barat dengan sambungan berselang.
+    const plank = 0.5 * pxPerMeter
+    for (let y = 0, row = 0; y < canvas.height; y += plank, row++) {
+      ctx.globalAlpha = 0.35
+      ctx.fillStyle = tone((rand() - 0.5) * 0.08)
+      ctx.fillRect(0, y, canvas.width, plank)
+      ctx.globalAlpha = 0.6
+      ctx.fillStyle = seam
+      ctx.fillRect(0, y, canvas.width, 1)
+      for (let x = (row % 2) * 2 * pxPerMeter; x < canvas.width; x += 4 * pxPerMeter) ctx.fillRect(x, y, 1, plank)
+    }
   }
   ctx.globalAlpha = 0.5
   for (let i = 0; i < 9000; i++) {
@@ -263,7 +281,7 @@ function sideTexture(world: World): CanvasTexture {
   canvas.height = 128
   const ctx = canvas.getContext('2d')!
   const layers: [number, string][] = [
-    [0.1, GROUND_COLOR[world.ground] ?? GROUND_COLOR.grass],
+    [0.1, groundColor(world)],
     [0.22, '#8a5a3b'],
     [0.5, '#7a4e33'],
     [0.75, '#6b452e'],
@@ -285,12 +303,12 @@ function sideTexture(world: World): CanvasTexture {
   return texture
 }
 
-function Island({ world }: { world: World }) {
+function Island({ world, corner }: { world: World; corner: number }) {
   const w = world.walk.halfWidth * 2 + 6
   const d = world.walk.halfDepth * 2 + 6
   const { shape, top, side } = useMemo(
-    () => ({ shape: roundedRect(w, d, 6), top: groundTexture(world, w, d), side: sideTexture(world) }),
-    [world, w, d],
+    () => ({ shape: roundedRect(w, d, corner), top: groundTexture(world, w, d), side: sideTexture(world) }),
+    [world, w, d, corner],
   )
   useEffect(
     () => () => {
@@ -709,8 +727,8 @@ function SmallProps({ props }: { props: Prop[] }) {
 
 // ---------- Bidang datar: lapangan, jalan, parkir, air ----------
 
-function flatMaterial(kind: string) {
-  return <meshStandardMaterial color={AREA_COLOR[kind] ?? '#999'} roughness={1} polygonOffset polygonOffsetFactor={-1} />
+function flatMaterial(kind: string, color?: string) {
+  return <meshStandardMaterial color={color ?? AREA_COLOR[kind] ?? '#999'} roughness={1} polygonOffset polygonOffsetFactor={-1} />
 }
 
 function Water({ pts }: { pts: Point[] }) {
@@ -759,13 +777,13 @@ function Parking({ area }: { area: Extract<Area, { shape: 'rect' }> }) {
   )
 }
 
-function AreaMesh({ area }: { area: Area }) {
+function AreaMesh({ area, colors }: { area: Area; colors: Record<string, string> }) {
   const y = AREA_Y[area.kind] ?? 0.01
   if (area.shape === 'circle') {
     return (
       <mesh position={[area.x, y, area.z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[area.r, 48]} />
-        {flatMaterial(area.kind)}
+        {flatMaterial(area.kind, colors[area.kind])}
       </mesh>
     )
   }
@@ -788,11 +806,11 @@ function AreaMesh({ area }: { area: Area }) {
       <group position={position}>
         <mesh position={[0, AREA_Y.pathEdge, 0]} rotation={rotation} receiveShadow>
           <planeGeometry args={[len, area.width + 0.5]} />
-          {flatMaterial('pathEdge')}
+          {flatMaterial('pathEdge', colors.pathEdge)}
         </mesh>
         <mesh position={[0, y, 0]} rotation={rotation} receiveShadow>
           <planeGeometry args={[len, area.width]} />
-          {flatMaterial(area.kind)}
+          {flatMaterial(area.kind, colors[area.kind])}
         </mesh>
       </group>
     )
@@ -845,14 +863,36 @@ export function ProceduralMap() {
       stalls: by(['stall']),
       cars: by(['car']),
       small: by(['bale', 'lamp', 'bench']),
+      landmarks: by(['landmark']),
+      furniture: (world?.props ?? []).filter((p) => FURNITURE_KINDS.has(p.kind)),
     }
   }, [world])
+  // Warna bidang di dalam ruangan mengikuti palet (dari foto bila ada): karpet zona = aksen, jalur = lantai lebih gelap.
+  const colors = useMemo(() => {
+    if (!world || world.environment !== 'indoor') return {}
+    const floor = new Color(groundColor(world))
+    const accent = new Color(world.palette?.accent ?? '#7e6bb5')
+    return {
+      rug: `#${accent.clone().lerp(floor, 0.45).getHexString()}`,
+      walkway: `#${floor.clone().offsetHSL(0, 0, -0.07).getHexString()}`,
+      pathEdge: `#${floor.clone().offsetHSL(0, 0, -0.12).getHexString()}`,
+    } as Record<string, string>
+  }, [world])
   if (!world) return null
+  const indoor = world.environment === 'indoor'
+  const accent = world.palette?.accent ?? '#5c6bc0'
   return (
     <group>
-      <Island world={world} />
+      <Island world={world} corner={indoor ? 0.6 : 6} />
+      {indoor && <RoomWalls w={world.walk.halfWidth * 2 + 6} d={world.walk.halfDepth * 2 + 6} color={world.palette?.wall ?? '#ece6da'} />}
       {world.areas.map((area, i) => (
-        <AreaMesh key={i} area={area} />
+        <AreaMesh key={i} area={area} colors={colors} />
+      ))}
+      {groups.landmarks.map((p, i) => (
+        <Landmark key={i} p={p} palette={world.palette ?? {}} />
+      ))}
+      {groups.furniture.map((p, i) => (
+        <Furniture key={i} p={p} accent={accent} />
       ))}
       <Palms palms={groups.palms} />
       <Trees trees={groups.trees} />

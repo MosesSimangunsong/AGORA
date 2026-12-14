@@ -9,6 +9,7 @@ import json
 from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from . import config, history, simulation
 from .engine import casting
@@ -83,6 +84,27 @@ def agents_plan(prompt: str = Query(..., min_length=5, max_length=500)) -> dict:
     """
     try:
         return compile_plan(prompt.strip(), make_llm())
+    except LLMUnavailable as error:
+        raise HTTPException(422, str(error)) from error
+
+
+# Foto tempat dikirim sebagai data URL; frontend sudah mengecilkannya (sisi terpanjang 1024 px, JPEG).
+PHOTO_PREFIXES = ("data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,")
+PHOTO_MAX_CHARS = 4_000_000
+
+
+class PlanRequest(BaseModel):
+    prompt: str = Field(min_length=5, max_length=500)
+    image: str | None = Field(None, max_length=PHOTO_MAX_CHARS)
+
+
+@app.post("/api/agents/plan")
+def agents_plan_with_photo(body: PlanRequest) -> dict:
+    """Sama seperti GET /api/agents/plan, ditambah foto tempat opsional yang dibaca AI untuk menyusun denah."""
+    if body.image is not None and not body.image.startswith(PHOTO_PREFIXES):
+        raise HTTPException(422, "Foto harus berupa gambar JPEG, PNG, atau WebP.")
+    try:
+        return compile_plan(body.prompt.strip(), make_llm(), body.image)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
 

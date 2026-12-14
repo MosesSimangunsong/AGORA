@@ -65,3 +65,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .hud .speed button { padding: 3px 9px; border-radius: 6px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 12px; cursor: pointer; }
 .hud .speed button:hover { border-color: #5b6372; }
 .hud .speed button.on { background: #fff; color: #111; border-color: #fff; font-weight: 600; }
+.photo-row { display: flex; align-items: center; gap: 10px; width: min(640px, 100%); margin-top: 8px; font-size: 13px; }
+.photo-pick { cursor: pointer; color: #9cc3ff; text-decoration: underline; text-underline-offset: 3px; }
+.photo-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo-pick:focus-within { outline: 2px solid #4c8dff; outline-offset: 2px; border-radius: 4px; }
+.photo-thumb { width: 56px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid #2c313a; }
+.photo-remove { background: none; border: none; color: #ff8a8a; cursor: pointer; font-size: 13px; padding: 2px 4px; }
