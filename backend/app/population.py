@@ -6,7 +6,13 @@ from random import Random
 from .scene import ZONE_IDS, validate_scene
 
 
-POPULATION_SIZE = 50
+POPULATION_SIZE = 50  # jumlah agen bawaan (profil tanpa `population`)
+POPULATION_MIN, POPULATION_MAX = 10, 50  # ruang kecil (kafe) cukup 10-20 agen; nama tetap (NAMES) ada 50
+
+
+def population_of(profile: dict) -> int:
+    """Jumlah agen sebuah profil tervalidasi."""
+    return profile.get("population", POPULATION_SIZE)
 ZONES = ZONE_IDS
 # Bobot zona asal peran (scene plan) terhadap empat zona lain: sekitar 60% agen mulai di zona asalnya.
 HOME_ZONE_WEIGHT = 6
@@ -74,7 +80,7 @@ def _references(value, field, valid, corrections):
     return kept
 
 
-def _role_counts(roles: dict, corrections: list[str]) -> dict[str, int]:
+def _role_counts(roles: dict, corrections: list[str], size: int = POPULATION_SIZE) -> dict[str, int]:
     counts = {}
     for role_id, role in roles.items():
         count = role.get("count")
@@ -86,12 +92,12 @@ def _role_counts(roles: dict, corrections: list[str]) -> dict[str, int]:
     total = sum(counts.values())
     if total == 0:
         raise ValueError("Total count peran harus positif.")
-    if total != POPULATION_SIZE or 0 in counts.values():
+    if total != size or 0 in counts.values():
         largest = max(counts, key=counts.get)
         # Semua peran tetap terwakili saat proporsi kecil dibulatkan ke jumlah agen utuh.
-        counts = {key: max(1, value * POPULATION_SIZE // total) for key, value in counts.items()}
-        counts[largest] += POPULATION_SIZE - sum(counts.values())
-        corrections.append(f"Jumlah peran disesuaikan menjadi total {POPULATION_SIZE}, minimal satu agen per peran.")
+        counts = {key: max(1, value * size // total) for key, value in counts.items()}
+        counts[largest] += size - sum(counts.values())
+        corrections.append(f"Jumlah peran disesuaikan menjadi total {size}, minimal satu agen per peran.")
     return counts
 
 
@@ -112,7 +118,14 @@ def validate_profile(raw: dict) -> tuple[dict, list[str]]:
         "arguments": [],
         "assumptions": [_text(item, "assumptions") for item in _list(raw.get("assumptions"), "assumptions")],
     }
-    counts = _role_counts(roles, corrections)
+    size = raw.get("population", POPULATION_SIZE)
+    if type(size) is not int or not POPULATION_MIN <= size <= POPULATION_MAX:
+        fixed = max(POPULATION_MIN, min(POPULATION_MAX, size)) if type(size) is int else POPULATION_SIZE
+        corrections.append(f"population harus bilangan bulat {POPULATION_MIN}-{POPULATION_MAX}; dipakai {fixed}.")
+        size = fixed
+    if size != POPULATION_SIZE:  # profil lama (50 agen) tetap sama persis, tanpa kunci baru
+        profile["population"] = size
+    counts = _role_counts(roles, corrections, size)
     for key, row in roles.items():
         weights = row.get("interest_weights")
         if not isinstance(weights, dict):
@@ -166,7 +179,7 @@ def validate_profile(raw: dict) -> tuple[dict, list[str]]:
 
 def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[str, dict]]:
     """Bentuk casting visual dan state ronde nol dari profil tervalidasi dan PRNG milik run."""
-    names = rng.sample(NAMES, POPULATION_SIZE)
+    names = rng.sample(NAMES, population_of(profile))
     casting, states = [], {}
     for role in profile["roles"]:
         initial_knowledge = sorted(

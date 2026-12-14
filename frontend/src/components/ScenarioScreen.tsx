@@ -31,6 +31,10 @@ function shrinkPhoto(file: File): Promise<string> {
   })
 }
 
+// Sama dengan backend/app/population.py POPULATION_MIN dan POPULATION_MAX.
+const AGENTS_MIN = 10
+const AGENTS_MAX = 50
+
 export function ScenarioScreen() {
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT)
   const [promptError, setPromptError] = useState('')
@@ -42,6 +46,7 @@ export function ScenarioScreen() {
   const [scan, setScan] = useState<ScanResult | null>(null)
   const [layout, setLayout] = useState<Layout | null>(null)
   const [scanning, setScanning] = useState(false)
+  const [agents, setAgents] = useState('') // kosong: AI memilih jumlah agen
 
   useEffect(() => {
     fetchProfiles()
@@ -67,9 +72,14 @@ export function ScenarioScreen() {
       setPromptError('Tunggu sebentar, foto masih dipindai.')
       return
     }
+    const count = agents.trim() ? Number(agents) : null
+    if (count !== null && !(Number.isInteger(count) && count >= AGENTS_MIN && count <= AGENTS_MAX)) {
+      setPromptError(`Jumlah agen harus bilangan bulat ${AGENTS_MIN} sampai ${AGENTS_MAX}, atau kosongkan agar AI memilih.`)
+      return
+    }
     useSimulation.getState().begin(text)
     // Denah hasil scan (yang mungkin sudah diedit) lebih tepat daripada foto mentah; foto dipakai bila scan gagal.
-    void startAgents(text, layout ? { layout } : { image: photo })
+    void startAgents(text, layout ? { layout, agents: count } : { image: photo, agents: count })
   }
 
   const runScan = (image: string) => {
@@ -81,6 +91,8 @@ export function ScenarioScreen() {
       .then((result) => {
         setScan(result)
         setLayout(result.layout)
+        // Saran jumlah orang dari foto hanya mengisi kolom yang masih kosong, tidak menimpa ketikan pengguna.
+        if (result.population) setAgents((current) => current || String(result.population))
       })
       .catch((err: Error) => setPhotoError(`${err.message} Foto tetap bisa dipakai langsung saat membuat skenario.`))
       .finally(() => setScanning(false))
@@ -117,7 +129,7 @@ export function ScenarioScreen() {
   return (
     <div className="chat-screen">
       <h1>AGORA</h1>
-      <p className="subtitle">Tulis skenario, lalu tonton 50 agen sintetis memutuskan sendiri, berdiskusi, dan berubah sikap selama 5 ronde.</p>
+      <p className="subtitle">Tulis skenario, lalu tonton 10-50 agen sintetis memutuskan sendiri, berdiskusi, dan berubah sikap selama 5 ronde.</p>
       <form onSubmit={submitPrompt} className="chat-form">
         <input
           aria-label="Skenario dalam bahasa biasa"
@@ -127,6 +139,21 @@ export function ScenarioScreen() {
           maxLength={500}
           onChange={(e) => {
             setPrompt(e.target.value)
+            setPromptError('')
+          }}
+        />
+        <input
+          className="agents-input"
+          type="number"
+          inputMode="numeric"
+          min={AGENTS_MIN}
+          max={AGENTS_MAX}
+          placeholder="Agen: AI"
+          title={`Jumlah agen ${AGENTS_MIN}-${AGENTS_MAX}. Kosongkan agar AI memilih sesuai besar tempat.`}
+          aria-label={`Jumlah agen (${AGENTS_MIN}-${AGENTS_MAX}), kosongkan agar AI memilih`}
+          value={agents}
+          onChange={(e) => {
+            setAgents(e.target.value)
             setPromptError('')
           }}
         />
@@ -162,7 +189,8 @@ export function ScenarioScreen() {
             ? 'Map dibangun dari denah hasil scan di bawah (betulkan dulu bila ada yang keliru), lalu AI menyusun skenario dari teks.'
             : photo
             ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'
-            : 'Tulis kebijakan atau kejadian apa saja. AI merancang tempatnya sendiri sesuai situasi (luar ruangan atau di dalam ruangan), lalu map dibangun otomatis.')}
+            : 'Tulis kebijakan atau kejadian apa saja. AI merancang tempatnya sendiri sesuai situasi (luar ruangan atau di dalam ruangan), lalu map dibangun otomatis.') +
+            ` Jumlah agen: ketik ${AGENTS_MIN}-${AGENTS_MAX} di kotak samping, atau kosongkan agar AI memilih (kafe kecil sekitar 10-20, kantor 20-35, desa 40-50). Ruangan ikut mengecil untuk sedikit agen.`}
       </p>
       <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
       <form onSubmit={submit} className="chat-form">

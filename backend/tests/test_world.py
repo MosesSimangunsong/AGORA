@@ -301,6 +301,52 @@ class RoomTests(unittest.TestCase):
                     self.assertTrue(all(reached.values()), reached)
 
 
+class CrowdSizeTests(unittest.TestCase):
+    """Ruangan untuk sedikit agen (kafe 10-20 orang) mengecil, tetapi tetap terisi dan bisa dilalui."""
+
+    @staticmethod
+    def cafe():
+        return layout("indoor", landmark="bar", north="counter", west="desks", east="lounge", south="seating")
+
+    def test_room_shrinks_with_fewer_agents(self):
+        sizes = [build_world(self.cafe(), "kafe", n)["walk"]["halfWidth"] for n in (10, 20, 35, 50)]
+        self.assertEqual(sizes, sorted(sizes))
+        self.assertLess(sizes[0], sizes[-1] * 0.7)
+
+    def test_outdoor_island_keeps_its_size(self):
+        self.assertEqual(build_world(layout(), "luar", 10)["walk"], build_world(layout(), "luar", 50)["walk"])
+
+    def test_small_cafe_is_furnished_and_reachable(self):
+        world = build_world(self.cafe(), "kafe", 15)
+        kinds = collections.Counter(p["kind"] for p in world["props"])
+        for unit in ("desk", "chairs", "sofa", "counter"):
+            self.assertGreaterEqual(kinds[unit], 1 if unit == "counter" else 4, kinds)
+        self.assertEqual(world["props"][0]["type"], "bar")
+        reached = reachable_zones(world)
+        self.assertTrue(all(reached.values()), reached)
+
+    def test_every_room_kind_is_reachable_with_few_agents(self):
+        for kind in INDOOR_KINDS:
+            for amount in ("few", "many"):
+                with self.subTest(kind=kind, amount=amount):
+                    data = layout("indoor", landmark="bar", **{z: kind for z in ZONE_IDS if z != "center"})
+                    for zone in ZONE_IDS[1:]:
+                        data["zones"][zone]["amount"] = amount
+                    reached = reachable_zones(build_world(data, f"kecil-{kind}", 10))
+                    self.assertTrue(all(reached.values()), reached)
+
+    def test_plan_with_an_agent_count_builds_a_smaller_room(self):
+        client = TestClient(app)
+        small = client.get("/api/agents/plan", params={"prompt": "Bagaimana jika rapat wajib tiap pagi di ruangan?", "agents": 12})
+        self.assertEqual(small.status_code, 200)
+        self.assertEqual(small.json()["population"], 12)
+        full = client.get("/api/agents/plan", params={"prompt": "Bagaimana jika rapat wajib tiap pagi di ruangan?"})
+        walk = lambda plan: client.get(f"/api/agents/world/{plan['plan_id']}").json()["walk"]["halfWidth"]
+        self.assertLess(walk(small.json()), walk(full.json()))
+        self.assertEqual(client.get("/api/agents/plan", params={"prompt": "Bagaimana jika rapat wajib?", "agents": 5}).status_code, 422)
+        self.assertEqual(client.post("/api/agents/plan", json={"prompt": "Bagaimana jika rapat wajib?", "agents": 60}).status_code, 422)
+
+
 class ScanEndpointTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)

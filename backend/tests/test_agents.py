@@ -10,13 +10,15 @@ from types import SimpleNamespace
 from openai import APITimeoutError, InternalServerError, RateLimitError
 
 from app import history
-from app.agents import ACTIVE_PER_ROUND, Decision, ROUNDS, friedkin_johnsen, simulate_agents
+from app.agents import ACTIVE_SHARE, Decision, ROUNDS, friedkin_johnsen, simulate_agents
 from app.engine import casting
 from app.live import stream_agents, unsupported_numbers
 from app.llm import ChatLLM, LLMUnavailable, Mock, RateLimit, parse_json
 from app.replay import replay
 from app.scene import PROCEDURAL_EXAMPLE
 from app.world import validate_layout
+
+ACTIVE_PER_ROUND = 50 // ACTIVE_SHARE  # profil uji berisi 50 agen
 
 PROFILE = json.loads((Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json").read_text(encoding="utf-8"))
 
@@ -69,6 +71,12 @@ class AgentRunTests(unittest.TestCase):
         self.assertEqual(len(llm.contexts), ROUNDS * ACTIVE_PER_ROUND)
         self.assertEqual(len(record["snapshots"]), ROUNDS + 1)
         self.assertIn("final_variance", record["report"])
+
+    def test_small_population_keeps_one_turn_per_agent(self):
+        llm = Recorder()
+        record = simulate_agents(PROFILE | {"population": 15}, 42, llm)
+        self.assertEqual(len(record["agents"]), 15)
+        self.assertEqual(record["llm_call_count"], ROUNDS * 3)  # 15 agen / 5 ronde
 
     def test_report_comes_from_engine_data(self):
         record = simulate_agents(PROFILE, 42, Recorder())
@@ -304,6 +312,20 @@ class ChatLLMTests(unittest.TestCase):
         self.assertEqual(result["summary"], "Ruang kelas dengan deret meja.")
         self.assertEqual(result["layout"]["zones"]["north"]["seen"], "papan tulis dan meja guru di belakang")
         self.assertEqual(result["layout"]["zones"]["north"]["amount"], "few")
+
+    def test_compile_uses_the_agent_count_chosen_by_the_user(self):
+        designed = PROFILE | {"setting": "prosedural", "layout": PROCEDURAL_EXAMPLE, "population": 40}
+        profile, _ = ChatLLM(self.client(json.dumps(designed)), RateLimit(1000)).compile_scenario("motor dilarang", agents=12)
+        self.assertEqual(profile["population"], 12)
+        self.assertEqual(sum(r["count"] for r in profile["roles"]), 12)
+
+    def test_scan_suggests_a_clamped_agent_count(self):
+        reply = json.dumps({"summary": "Kafe kecil.", "population": 4, "layout": PROCEDURAL_EXAMPLE})
+        result, _ = ChatLLM(self.client(reply), RateLimit(1000)).scan_photo("data:image/jpeg;base64,AAAA")
+        self.assertEqual(result["population"], 10)
+        no_guess = json.dumps({"summary": "Kafe kecil.", "population": "banyak", "layout": PROCEDURAL_EXAMPLE})
+        result, _ = ChatLLM(self.client(no_guess), RateLimit(1000)).scan_photo("data:image/jpeg;base64,AAAA")
+        self.assertNotIn("population", result)
 
     def test_scan_of_a_non_place_photo_is_refused(self):
         gemini = ChatLLM(self.client('{"error": "foto wajah, bukan tempat"}'), RateLimit(1000))

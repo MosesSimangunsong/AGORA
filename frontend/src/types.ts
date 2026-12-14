@@ -84,6 +84,7 @@ export interface LayoutOptions {
 }
 export interface ScanResult {
   summary: string
+  population?: number // perkiraan jumlah orang yang wajar di tempat pada foto (10-50)
   layout: Layout
   corrections: string[]
   options: LayoutOptions
@@ -91,6 +92,7 @@ export interface ScanResult {
 
 export interface AgentPlan {
   plan_id: string
+  population?: number
   prompt: string
   setting: string | null
   place: string | null

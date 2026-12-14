@@ -27,7 +27,8 @@ from .replay import release_arguments
 from .scene import place_of
 
 ROUNDS = 5
-ACTIVE_PER_ROUND = 10  # 50 agen x 5 ronde: setiap agen rata-rata mendapat satu giliran memutuskan
+ACTIVE_SHARE = 5  # seperlima agen aktif tiap ronde: dalam 5 ronde setiap agen rata-rata mendapat satu giliran
+ACTIVE_MIN = 3
 SELF_WEIGHT = 1.0
 DEFAULT_TRUST = 0.25  # pendengar yang tidak punya edge ke pembicara (kenalan satu arah)
 MEMORY_IN_PROMPT = 5
@@ -96,7 +97,7 @@ class AgentRun(_Run):
 
     def pick_active(self) -> list[str]:
         order = sorted(self.states, key=lambda a: (self.participation[a], a not in self.spoken_to, self.rng.random()))
-        active = order[:ACTIVE_PER_ROUND]
+        active = order[:max(ACTIVE_MIN, -(-len(self.states) // ACTIVE_SHARE))]
         self.participation.update(active)
         return active
 

@@ -313,7 +313,7 @@ def simulate(profile: dict, seed: int = 42, write_dialogue=None) -> dict:
 
 
 def casting(profile: dict, seed: int = 42) -> list[dict]:
-    """50 agen awal sebuah run, sama dengan `agents` di rekamannya.
+    """Agen awal sebuah run (10-50, sesuai `population` profil), sama dengan `agents` di rekamannya.
 
     Dipakai stream live agar dunia 3D bisa disiapkan sebelum event pertama.
     Harus memakai PRNG dengan urutan yang sama seperti `_Run.__init__`.

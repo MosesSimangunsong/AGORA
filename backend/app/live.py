@@ -13,7 +13,7 @@ from .dialogue import make_writer
 from .engine import casting, iter_simulate
 from . import history
 from .llm import LLMUnavailable
-from .population import validate_profile
+from .population import population_of, validate_profile
 from .scene import PROCEDURAL, place_name
 from .world import build_world
 
@@ -25,17 +25,18 @@ PLAN_LIMIT = 32
 _plans: OrderedDict[str, dict] = OrderedDict()
 
 
-def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None = None) -> dict:
+def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None = None,
+                 agents: int | None = None) -> dict:
     """Prompt (dan foto tempat opsional) -> profil + scene plan (satu panggilan LLM). Dipakai ulang lewat `plan_id`.
 
     Fotonya tidak disimpan; yang disimpan hanya denah hasil bacaan AI.
     """
-    extra = {key: value for key, value in (("image", image), ("layout", layout)) if value is not None}
+    extra = {key: value for key, value in (("image", image), ("layout", layout), ("agents", agents)) if value is not None}
     profile, corrections = llm.compile_scenario(prompt, **extra)
     plan = {
         "plan_id": secrets.token_urlsafe(9), "prompt": prompt, "llm": llm.name, "photo": image is not None,
         "scanned": layout is not None,
-        "setting": profile.get("setting"), "place": place_name(profile),
+        "setting": profile.get("setting"), "place": place_name(profile), "population": population_of(profile),
         "profile": profile, "profile_corrections": corrections,
     }
     _plans[plan["plan_id"]] = plan
@@ -55,7 +56,7 @@ def plan_world(plan: dict) -> dict | None:
         return None
     if "world" not in plan:
         seed = int.from_bytes(plan["plan_id"].encode(), "little") % MAX_SEED
-        plan["world"] = build_world(profile["layout"], seed)
+        plan["world"] = build_world(profile["layout"], seed, population_of(profile))
     return plan["world"]
 
 
@@ -70,7 +71,7 @@ def sse(kind: str, data: dict, event_id: int | None = None) -> str:
 
 
 def stream_run(profile: dict, seed: int, after: int = 0) -> Iterator[str]:
-    """`run` (profil + 50 agen), lalu satu `sim` per event, lalu `done` (laporan).
+    """`run` (profil + agen), lalu satu `sim` per event, lalu `done` (laporan).
 
     `after` adalah sequence_no terakhir yang sudah diterima browser (Last-Event-ID).
     shortcut: sambung ulang menghitung ulang run dengan seed yang sama lalu melewati event

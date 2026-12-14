@@ -56,7 +56,9 @@ LANDMARKS = {
     "stage": ("panggung kecil", 2.1),
     "gate": ("gapura (agen bisa lewat di tengahnya)", 0.5),
     "podium": ("mimbar atau podium (cocok di dalam ruangan)", 0.8),
+    "bar": ("meja bar pulau dengan kasir, mesin kopi, dan etalase kue (kafe, kedai kopi)", 2.4),
 }
+BAR_SIZE = (5.2, 3.0)  # meja bar pulau: persegi panjang, agen mengelilinginya
 PALETTE_KEYS = ("ground", "wall", "accent")
 # Kepadatan isi zona (dari foto: sedikit/sedang/banyak benda) -> pengali jumlah benda.
 AMOUNTS = {"few": 0.5, "some": 1.0, "many": 1.6}
@@ -84,7 +86,14 @@ ZONE_POS = {"center": (0.0, 0.0, 5.0), "north": (0.0, -15.0, 4.6), "south": (0.0
 # (setengah lebar, setengah dalam, jarak zona utara/selatan, jarak zona timur/barat) per ukuran ruangan.
 ROOM_SIZES = {"compact": (20.0, 16.5, 10.5, 14.0), "normal": (23.0, 19.0, 11.5, 16.0), "roomy": (26.5, 21.5, 13.0, 18.5)}
 ROOM_RADIUS = {"center": 4.2, "other": 3.4}
+# Ruangan untuk sedikit agen ikut mengecil: skala = akar(agen / 50), dengan batas bawah supaya zona tetap muat.
+FULL_CROWD = 50  # sama dengan population.POPULATION_SIZE (diimpor dari sana akan memutar impor)
+CROWD_SCALE_MIN = 0.62
+ZONE_SCALE_MIN = 0.75  # lingkaran zona tidak mengecil sebanyak ruangan: agen tetap perlu tempat berkumpul
 EDGE = 1.5  # jarak benda dari tepi pulau
+ROOM_PATH_CLEAR = 1.2  # lorong di ruangan lebih sempit: cukup untuk dua agen berpapasan
+ROOM_EDGE = 0.6  # di ruangan dinding berdiri 3 m di luar area jalan, jadi perabot boleh lebih ke tepi
+ZONE_CORE = 0.45  # perabot berderet boleh masuk zonanya sendiri, kecuali inti ini (x radius): tempat agen berkumpul
 PATH_CLEAR = 1.9  # setengah lebar lorong zona tengah -> zona lain yang tidak boleh berisi benda
 ZONE_MARGIN = 1.0  # jarak benda dari lingkaran zona
 
@@ -186,22 +195,29 @@ def room_size(layout: dict) -> str:
     return "compact" if score <= -2 else "roomy" if score >= 1 else "normal"
 
 
-def zone_positions(layout: dict) -> tuple[float, float, dict]:
-    """(setengah lebar, setengah dalam, posisi zona) untuk denah ini."""
+def crowd_scale(population: int) -> float:
+    return max(CROWD_SCALE_MIN, min(1.0, math.sqrt(population / FULL_CROWD)))
+
+
+def zone_positions(layout: dict, population: int = FULL_CROWD) -> tuple[float, float, dict]:
+    """(setengah lebar, setengah dalam, posisi zona) untuk denah ini dan jumlah agennya."""
     if layout.get("environment") != "indoor":
         return HALF_W, HALF_D, ZONE_POS
-    half_w, half_d, ns, ew = ROOM_SIZES[room_size(layout)]
-    c, o = ROOM_RADIUS["center"], ROOM_RADIUS["other"]
+    k = crowd_scale(population)
+    half_w, half_d, ns, ew = (round(v * k, 2) for v in ROOM_SIZES[room_size(layout)])
+    zk = max(k, ZONE_SCALE_MIN)
+    c, o = round(ROOM_RADIUS["center"] * zk, 2), round(ROOM_RADIUS["other"] * zk, 2)
     return half_w, half_d, {"center": (0.0, 0.0, c), "north": (0.0, -ns, o), "south": (0.0, ns, o),
                             "east": (ew, 0.0, o), "west": (-ew, 0.0, o)}
 
 
 class _Builder:
-    def __init__(self, layout: dict, seed: int):
+    def __init__(self, layout: dict, seed: int, population: int = FULL_CROWD):
         self.rng = Random(seed)
         self.layout = layout
         self.indoor = layout.get("environment") == "indoor"
-        self.half_w, self.half_d, positions = zone_positions(layout)
+        self.crowd = crowd_scale(population) if self.indoor else 1.0
+        self.half_w, self.half_d, positions = zone_positions(layout, population)
         self.zones = {z: {"center": [x, zz], "radius": r, "label": layout["zones"][z]["label"],
                           "kind": layout["zones"][z]["kind"], "amount": layout["zones"][z].get("amount", "some")}
                       for z, (x, zz, r) in positions.items()}
@@ -212,14 +228,18 @@ class _Builder:
         self.obstacles: list[dict] = []
         self.decor: list[dict] = []
 
-    def free(self, x, z, r) -> bool:
-        if abs(x) > self.half_w - EDGE - r or abs(z) > self.half_d - EDGE - r:
+    def free(self, x, z, r, own=None) -> bool:
+        """Titik (x, z) berjari-jari r kosong. `own`: zona pemilik perabot, yang boleh dimasuki kecuali intinya."""
+        edge = ROOM_EDGE if self.indoor else EDGE
+        if abs(x) > self.half_w - edge - r or abs(z) > self.half_d - edge - r:
             return False
-        for zone in self.zones.values():
+        for name, zone in self.zones.items():
             cx, cz = zone["center"]
-            if math.hypot(x - cx, z - cz) < zone["radius"] + ZONE_MARGIN + r:
+            keep = zone["radius"] * ZONE_CORE if name == own else zone["radius"] + ZONE_MARGIN
+            if math.hypot(x - cx, z - cz) < keep + r:
                 return False
-        if any(_dist_to_segment(x, z, a, b) < PATH_CLEAR + r for a, b in self.paths):
+        clear = ROOM_PATH_CLEAR if self.indoor else PATH_CLEAR
+        if any(_dist_to_segment(x, z, a, b) < clear + r for a, b in self.paths):
             return False
         return all(math.hypot(x - tx, z - tz) >= r + tr + 0.3 for tx, tz, tr in self.taken)
 
@@ -231,10 +251,10 @@ class _Builder:
         self.obstacles.append({"type": "circle", "x": round(x, 3), "z": round(z, 3), "r": round(r, 3)})
         return True
 
-    def put_box(self, kind, x, z, w, d, rot, h, bound=None, **extra) -> bool:
+    def put_box(self, kind, x, z, w, d, rot, h, bound=None, own=None, **extra) -> bool:
         """`bound`: radius lingkaran pembatas; bawaannya lingkaran luar kotak (aman untuk segala arah)."""
         r = bound if bound is not None else math.hypot(w, d) / 2
-        if not self.free(x, z, r):
+        if not self.free(x, z, r, own):
             return False
         self.taken.append((x, z, r))
         self.props.append({"kind": kind, "x": round(x, 3), "z": round(z, 3), "w": w, "d": d, "h": h,
@@ -282,6 +302,8 @@ class _Builder:
                 self.obstacles.append({"type": "circle", "x": cx + side * 2.2, "z": cz, "r": r})
         elif kind == "stage":
             self.obstacles.append({"type": "poly", "pts": _rect(cx, cz, 4.2, 3.0, 0.0)})
+        elif kind == "bar":
+            self.obstacles.append({"type": "poly", "pts": _rect(cx, cz, *BAR_SIZE, 0.0)})
         else:
             self.obstacles.append({"type": "circle", "x": cx, "z": cz, "r": r})
 
@@ -329,9 +351,11 @@ class _Builder:
         # benturan dengan isinya cukup dicegah oleh free().
         others = [z for n, z in self.zones.items() if n not in (name, "center") and z["kind"] in INDOOR_UNITS]
         spots = []
-        for i in range(-12, 13):
+        # Deret dimulai tepat di luar lorong dari zona tengah (lorong membelah wilayah zona lewat sumbunya).
+        start = (ROOM_PATH_CLEAR if self.indoor else PATH_CLEAR) + bound + 0.05
+        for i in range(-12, 12):
             for j in range(-8, 9):
-                u, v = (i + 0.5) * along, j * across
+                u, v = (1 if i >= 0 else -1) * (start + (i if i >= 0 else -i - 1) * along), j * across
                 x, z = (cx + v, cz + u) if sideways else (cx + u, cz + v)
                 gap = math.hypot(x - cx, z - cz) - radius
                 if gap > 12 or any(math.hypot(x - o["center"][0], z - o["center"][1]) - o["radius"] < gap for o in others):
@@ -342,11 +366,11 @@ class _Builder:
                     facing = 0.0 if (cz if not sideways else cx) < 0 else math.pi
                 rot = facing + (math.pi / 2 if sideways else 0.0)
                 spots.append((gap, x, z, rot))
-        want, placed = self.count(zone, rows * per_row), 0
+        want, placed = max(1, round(self.count(zone, rows * per_row) * self.crowd)), 0
         for _, x, z, rot in sorted(spots):
             if placed >= want:
                 break
-            placed += self.put_box(unit, x, z, w, d, rot, h, bound=bound, **extra)
+            placed += self.put_box(unit, x, z, w, d, rot, h, bound=bound, own=name, **extra)
 
     def fill_indoor(self, name, zone):
         kind, (cx, cz), radius, rng = zone["kind"], zone["center"], zone["radius"], self.rng
@@ -621,9 +645,9 @@ CAR_COLORS = ("#c62828", "#1565c0", "#f5f5f5", "#424242", "#9e9e9e", "#2e7d32", 
 FLOWER_COLORS = ("#f06292", "#ffd54f", "#ffffff", "#ba68c8", "#ff8a65")
 
 
-def build_world(layout: dict, seed: int) -> dict:
-    """Dunia deterministik dari denah tervalidasi dan seed."""
-    return _Builder(layout, seed).build()
+def build_world(layout: dict, seed: int, population: int = FULL_CROWD) -> dict:
+    """Dunia deterministik dari denah tervalidasi, seed, dan jumlah agen (ruangan mengecil untuk sedikit agen)."""
+    return _Builder(layout, seed, population).build()
 
 
 def layout_options() -> dict:

@@ -96,4 +96,4 @@ button:disabled { opacity: 0.4; cursor: default; }
 .scan-zone-center { grid-area: center; border-color: #4c6fb0; }
 .scan-seen { color: #8f96a3; font-size: 11.5px; margin: 0; line-height: 1.35; }
 @media (max-width: 640px) { .scan-compass { grid-template-columns: 1fr; grid-template-areas: 'north' 'west' 'center' 'east' 'south'; } .scan-head { flex-direction: column; } }
-
+.chat-form .agents-input { flex: 0 0 104px; width: 104px; text-align: center; }

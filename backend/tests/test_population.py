@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from random import Random
 
-from app.population import generate_population, stance_label, validate_profile
+from app.population import POPULATION_MAX, POPULATION_MIN, generate_population, stance_label, validate_profile
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json"
@@ -13,6 +13,28 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json"
 class ProfileAndPopulationTests(unittest.TestCase):
     def setUp(self):
         self.raw = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+
+    def test_population_can_be_smaller_and_every_role_keeps_an_agent(self):
+        profile, corrections = validate_profile(self.raw | {"population": 12})
+        self.assertEqual(profile["population"], 12)
+        self.assertEqual(sum(r["count"] for r in profile["roles"]), 12)
+        self.assertTrue(all(r["count"] >= 1 for r in profile["roles"]))
+        self.assertTrue(any("total 12" in c for c in corrections))
+        casting, states = generate_population(profile, Random(3))
+        self.assertEqual(len(casting), 12)
+        self.assertEqual(len({a["display_name"] for a in casting}), 12)
+
+    def test_population_outside_the_range_is_clamped(self):
+        for raw, expected in ((5, POPULATION_MIN), (80, POPULATION_MAX), ("dua puluh", 50), (12.5, 50)):
+            with self.subTest(raw=raw):
+                profile, corrections = validate_profile(self.raw | {"population": raw})
+                self.assertEqual(sum(r["count"] for r in profile["roles"]), expected)
+                self.assertTrue(any(c.startswith("population") for c in corrections))
+
+    def test_default_profile_is_unchanged_without_population(self):
+        profile, _ = validate_profile(self.raw)
+        self.assertNotIn("population", profile)  # profil dan rekaman lama tetap sama persis
+        self.assertEqual(sum(r["count"] for r in profile["roles"]), 50)
 
     def test_corrects_numbers_counts_vocabulary_and_references_without_mutating_input(self):
         role = self.raw["roles"][0]

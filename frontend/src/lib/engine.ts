@@ -62,19 +62,25 @@ export async function scanPhoto(image: string): Promise<ScanResult> {
  */
 export async function startAgents(
   prompt: string,
-  place: { image?: string | null; layout?: Layout | null } = {},
+  place: { image?: string | null; layout?: Layout | null; agents?: number | null } = {},
   seed: number = Math.floor(Math.random() * 1_000_000),
 ) {
   stopEngine()
   const state = useSimulation.getState()
-  const { image = null, layout = null } = place
+  const { image = null, layout = null, agents = null } = place
   state.setStatus(layout ? 'Menyusun skenario di tempat hasil scan...' : image ? 'Membaca foto dan menyusun skenario...' : 'Menyusun skenario dan merancang tempat...')
   let plan: AgentPlan
   try {
+    // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
+    const count = agents ? { agents } : {}
     const res =
       image || layout
-        ? await fetch('/api/agents/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(layout ? { prompt, layout } : { prompt, image }) })
-        : await fetch(`/api/agents/plan?prompt=${encodeURIComponent(prompt)}`)
+        ? await fetch('/api/agents/plan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(layout ? { prompt, layout, ...count } : { prompt, image, ...count }),
+          })
+        : await fetch(`/api/agents/plan?${new URLSearchParams({ prompt, ...(agents ? { agents: String(agents) } : {}) })}`)
     const body = await res.json().catch(() => null)
     if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Gagal menyusun skenario (${res.status}).`)
     plan = body as AgentPlan

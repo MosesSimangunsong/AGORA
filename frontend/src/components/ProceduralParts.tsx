@@ -223,6 +223,37 @@ function LandmarkBody({ type, accent }: { type: string; accent: string }) {
           <Cyl args={[0.015, 0.015, 0.45, 6]} position={[0, 1.6, 0.15]} rotation={[0.4, 0, 0]} color="#222" />
         </>
       )
+    case 'bar':
+      // Meja bar pulau kafe (backend BAR_SIZE 5,2 x 3,0): badan kayu gelap dengan lampu kaki, kasir dan etalase kue
+      // di sisi depan, mesin kopi di belakang, dan lampu gantung rotan di atasnya.
+      return (
+        <>
+          <Box size={[5.2, 1.0, 3.0]} position={[0, 0.55, 0]} color="#2b2420" />
+          <Box size={[5.0, 0.06, 2.8]} position={[0, 0.06, 0]} color="#ffc94d" emissive="#ffb300" cast={false} />
+          <Box size={[5.4, 0.08, 3.2]} position={[0, 1.09, 0]} color="#3b302a" />
+          <Box size={[3.6, 0.1, 1.6]} position={[0, 0.98, 0]} color="#1c1714" cast={false} />
+          <Box size={[1.5, 0.55, 0.7]} position={[-1.6, 1.4, 1.05]} color="#d9e8ee" emissive="#fff3d6" />
+          {[-2.05, -1.75, -1.45, -1.15].map((x, i) => (
+            <Box key={i} size={[0.2, 0.12, 0.2]} position={[x, 1.25, 1.05]} color={i % 2 ? '#c98b4a' : '#f3d9a4'} cast={false} />
+          ))}
+          <Box size={[0.5, 0.35, 0.4]} position={[0.2, 1.3, 1.1]} color="#222" />
+          <Box size={[0.45, 0.04, 0.3]} position={[0.2, 1.52, 1.0]} rotation={[-0.5, 0, 0]} color="#4fc3f7" emissive="#29b6f6" cast={false} />
+          <Box size={[1.1, 0.6, 0.55]} position={[1.4, 1.43, -0.9]} color="#c0c4c8" />
+          <Box size={[0.9, 0.1, 0.4]} position={[1.4, 1.2, -0.6]} color="#2a2a2a" cast={false} />
+          <Cyl args={[0.18, 0.15, 0.5, 10]} position={[-0.6, 1.38, -1.0]} color="#7b5a3c" />
+          <Cyl args={[0.22, 0.18, 0.45, 12]} position={[0.9, 1.36, 0.9]} color={accent} />
+          {[-1.6, 0, 1.6].map((x) => (
+            <group key={x} position={[x, 0, 0]}>
+              <Cyl args={[0.01, 0.01, 1.4, 4]} position={[0, 3.6, 0]} color="#333" />
+              <Cyl args={[0.32, 0.22, 0.5, 10]} position={[0, 2.7, 0]} color="#d9a25b" />
+              <mesh position={[0, 2.45, 0]}>
+                <sphereGeometry args={[0.12, 10, 8]} />
+                <meshStandardMaterial color="#fff2c4" emissive="#ffcf70" emissiveIntensity={1.2} />
+              </mesh>
+            </group>
+          ))}
+        </>
+      )
     default:
       return null
   }

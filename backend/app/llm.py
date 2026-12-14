@@ -13,7 +13,7 @@ from pathlib import Path
 from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitError
 
 from . import config
-from .population import validate_profile
+from .population import POPULATION_MAX, POPULATION_MIN, validate_profile
 from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, with_scene
 from .world import validate_layout
 
@@ -54,6 +54,18 @@ def quota_error(error: Exception) -> LLMUnavailable:
 
 
 SCAN_SUMMARY_MAX = 300
+POPULATION_GUIDE = (
+    "`population` = jumlah agen {lo}-{hi} sesuai besar tempat dan berapa orang yang wajar ada di sana sekaligus: "
+    "kafe, kedai, atau ruang kecil 10-20; kelas, kantor, atau aula 20-35; kampus, desa, pasar, atau kota 40-50. "
+    "Bila prompt menyebut jumlah orang atau agen (misalnya \"15 orang\"), pakai jumlah itu"
+).format(lo=POPULATION_MIN, hi=POPULATION_MAX)
+
+
+def scan_population(value) -> int | None:
+    """Perkiraan jumlah orang dari scan foto, dibatasi ke rentang populasi; None bila tidak masuk akal."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return max(POPULATION_MIN, min(POPULATION_MAX, round(value)))
+    return None
 
 
 class RateLimit:
@@ -138,8 +150,10 @@ class ChatLLM:
                     raise
                 time.sleep(RETRY_DELAY_SECONDS)
 
-    def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None) -> tuple[dict, list[str]]:
-        """Prompt -> profil skenario. `layout` (denah hasil scan yang sudah disetujui pengguna) dipakai apa adanya."""
+    def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
+                         agents: int | None = None) -> tuple[dict, list[str]]:
+        """Prompt -> profil skenario. `layout` (denah hasil scan yang sudah disetujui pengguna) dipakai apa adanya;
+        `agents` (jumlah agen pilihan pengguna) juga."""
         system = (
             "Kamu menyusun profil skenario untuk simulasi masyarakat sintetis: satu kebijakan atau kejadian yang "
             "membuat orang setuju atau menolak. "
@@ -150,10 +164,11 @@ class ChatLLM:
             'Balas {"error": "<alasan singkat>"} HANYA bila prompt sama sekali bukan situasi sosial (salam, soal hitungan, '
             "permintaan kode) atau meminta konten yang berbahaya. "
             "Selain itu balas HANYA JSON dengan struktur dan aturan yang sama persis seperti contoh: "
-            "3-5 kepentingan, 3-7 peran dengan total count 50, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
+            "3-5 kepentingan, 3-7 peran dengan total count sama dengan population, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
             "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
             "speech_style formal/informal. Tulis dalam bahasa Indonesia.\n"
-            "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
+            + (f"`population` WAJIB {agents} (pilihan pengguna).\n" if agents else f"{POPULATION_GUIDE}.\n")
+            + "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
             "situasi di prompt (bukan tempat umum), dengan nama tempat, landmark, label zona, jenis isi, dan warna yang "
             "khas. Misalnya kantor vendor software berbeda dari kantor bank atau kantor pemerintahan; tunjukkan itu "
             "lewat jenis zona dan labelnya. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
@@ -169,7 +184,7 @@ class ChatLLM:
                 "persis, jangan diubah; pilih home_zone tiap peran sesuai label zonanya: "
                 f"{json.dumps(layout, ensure_ascii=False)}\n" if layout else ""
             )
-            + f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit'), ensure_ascii=False, indent=1)}"
+            + f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit') | {'population': 50}, ensure_ascii=False, indent=1)}"
         )
         user, last_error = f"Prompt: {prompt}" + ("\n(Foto tempat terlampir.)" if image else ""), None
         for _ in range(2):  # satu kali minta ulang jika profil ditolak validasi
@@ -179,6 +194,8 @@ class ChatLLM:
                     raise LLMUnavailable(f"Prompt ditolak: {data['error']}")
                 if layout is not None:  # denah pengguna menang atas apa pun yang ditulis AI
                     data["setting"], data["layout"] = PROCEDURAL, layout
+                if agents is not None:  # begitu juga jumlah agennya
+                    data["population"] = agents
                 if data.get("setting") != PROCEDURAL:
                     raise ValueError(f'setting harus "{PROCEDURAL}" dengan layout buatanmu sendiri.')
                 return validate_profile(data)
@@ -194,12 +211,17 @@ class ChatLLM:
         """Foto tempat -> ringkasan + denah (layout) dengan catatan `seen` per zona, untuk ditinjau pengguna."""
         system = (
             "Kamu memindai FOTO sebuah tempat untuk dibangun ulang sebagai map 3D sederhana. Balas HANYA JSON "
-            '{"summary": "<2-3 kalimat bahasa Indonesia: tempat apa ini dan apa saja yang terlihat>", "layout": {...}}. '
+            '{"summary": "<2-3 kalimat bahasa Indonesia: tempat apa ini dan apa saja yang terlihat>", '
+            '"population": <perkiraan jumlah orang yang wajar ada di tempat ini sekaligus>, "layout": {...}}. '
+            f"{POPULATION_GUIDE}; ruangan kecil tertutup cukup 10-15. "
             f"Bagi foto menjadi lima zona menurut letaknya: {PHOTO_ORIENTATION}. Untuk tiap zona tulis `label` "
             "(nama bagian itu), `kind` (jenis isi yang paling mirip dengan benda di bagian itu), `amount` (banyaknya "
             "benda di bagian itu), dan `seen` (benda apa yang terlihat di bagian foto itu). environment indoor bila foto "
             "di dalam ruangan. palette = warna dominan lantai/tanah, dinding, dan aksen yang benar-benar terlihat. "
-            "wall_items = benda yang menempel di dinding. landmark = benda menonjol di tengah, atau none. "
+            "wall_items = benda yang menempel di dinding. landmark = benda menonjol di tengah (misalnya meja bar "
+            "pulau di kafe = bar), atau none. JANGAN mengarang benda yang tidak terlihat: bagian foto yang kosong, "
+            "terpotong, atau tidak terlihat beri kind open (indoor) atau plaza (outdoor) dengan amount few, dan tulis "
+            "di seen bahwa bagian itu tidak terlihat. "
             'Bila foto bukan foto tempat (wajah close-up, dokumen, tangkapan layar teks), balas {"error": "<alasan singkat>"}.\n'
             f"Aturan layout: {layout_rules_for_prompt()}"
         )
@@ -211,7 +233,11 @@ class ChatLLM:
                     raise LLMUnavailable(f"Foto tidak bisa dipindai: {data['error']}")
                 layout, corrections = validate_layout(data.get("layout"))
                 summary = data.get("summary") if isinstance(data.get("summary"), str) else ""
-                return {"summary": summary.strip()[:SCAN_SUMMARY_MAX], "layout": layout}, corrections
+                result = {"summary": summary.strip()[:SCAN_SUMMARY_MAX], "layout": layout}
+                population = scan_population(data.get("population"))
+                if population is not None:
+                    result["population"] = population
+                return result, corrections
             except LLMUnavailable:
                 raise
             except RateLimitError as error:
@@ -248,7 +274,8 @@ class Mock:
 
     name = "mock"
 
-    def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None) -> tuple[dict, list[str]]:
+    def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
+                         agents: int | None = None) -> tuple[dict, list[str]]:
         # Mode tiruan tidak bisa melihat foto: foto (atau denah hasil scan) apa pun dianggap ruangan.
         text = prompt.lower() + (" ruangan" if image or layout else "")
         for name, keywords in MOCK_TOPICS:
@@ -256,6 +283,8 @@ class Mock:
                 raw = example_with_scene(name)
                 if layout is not None:
                     raw = raw | {"setting": PROCEDURAL, "layout": layout}
+                if agents is not None:
+                    raw = raw | {"population": agents}
                 return validate_profile(raw)
         raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario sawit, ruangan/aula, motor, obat/klinik, dan kantor/WFO.")
 
@@ -265,7 +294,8 @@ class Mock:
             zone["seen"] = f"[tiruan] {zone['label']}"
         layout["wall_items"] = ["whiteboard", "clock", "screen"]
         result, corrections = validate_layout(layout)
-        return {"summary": "[tiruan] Mode tiruan tidak melihat foto; denah contoh ruang rapat dipakai.", "layout": result}, corrections
+        return {"summary": "[tiruan] Mode tiruan tidak melihat foto; denah contoh ruang rapat dipakai.", "layout": result,
+                "population": 20}, corrections
 
     def decide(self, context: dict) -> dict:
         me, contacts = context["self"], context["contacts"]
