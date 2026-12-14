@@ -65,6 +65,13 @@ export interface LayoutZone {
   amount?: 'few' | 'some' | 'many'
   seen?: string
 }
+/** Benda denah bebas dari foto: x 0 = kiri .. 1 = kanan, z 0 = belakang .. 1 = depan (dekat kamera). */
+export interface RoomObject {
+  type: string
+  x: number
+  z: number
+  facing: 'down' | 'up' | 'left' | 'right'
+}
 export interface Layout {
   name: string
   environment: 'outdoor' | 'indoor'
@@ -72,6 +79,9 @@ export interface Layout {
   landmark: string
   palette?: { ground?: string; wall?: string; accent?: string }
   wall_items?: string[]
+  walls?: string
+  objects?: RoomObject[]
+  size_m?: [number, number]
   zones: Record<ZoneId, LayoutZone>
 }
 export interface LayoutOptions {
@@ -81,6 +91,9 @@ export interface LayoutOptions {
   landmarks: Record<string, string>
   amounts: string[]
   wall_items: Record<string, string>
+  objects: Record<string, string>
+  facings: RoomObject['facing'][]
+  walls: Record<string, string>
 }
 export interface ScanResult {
   summary: string

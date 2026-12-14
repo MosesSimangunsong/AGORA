@@ -13,6 +13,7 @@ const FOLLOW_SPEED = 4 // seberapa cepat kamera menyusul orang yang diikuti
 // Ukuran pulau map prosedural luar ruangan (backend/app/world.py HALF_W, HALF_D), patokan jarak kamera awal.
 const ISLAND_HALF_WIDTH = 34
 const ISLAND_HALF_DEPTH = 28
+const CLOSEST_FIT = 0.22 // ruangan kecil dari foto (sekitar 10 m): kamera sekitar 22 m dari titik pandang
 
 /**
  * Kamera ala strategi (seperti Clash of Clans): geser bebas ke seluruh map, bukan berputar mengelilingi satu titik.
@@ -61,7 +62,7 @@ export function CameraRig() {
     fitted.current = true
     const k = Math.max(nav.halfWidth / ISLAND_HALF_WIDTH, nav.halfDepth / ISLAND_HALF_DEPTH)
     if (k >= 1) return
-    camera.position.sub(c.target).multiplyScalar(Math.max(k * 1.1, 0.45)).add(c.target)
+    camera.position.sub(c.target).multiplyScalar(Math.max(k * 1.25, CLOSEST_FIT)).add(c.target)
     c.update()
   }, [nav, camera])
 

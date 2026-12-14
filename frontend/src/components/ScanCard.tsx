@@ -1,4 +1,4 @@
-import type { Layout, LayoutOptions, LayoutZone, ZoneId } from '../types'
+import type { Layout, LayoutOptions, LayoutZone, RoomObject, ZoneId } from '../types'
 
 // Hasil scan foto: AI membagi foto menjadi lima zona menurut letaknya (atas/belakang = utara, bawah/depan = selatan,
 // kiri = barat, kanan = timur). Pengguna bisa membetulkan label, jenis isi, dan kepadatan tiap zona sebelum map dibangun.
@@ -27,12 +27,86 @@ const PALETTE_LABEL = { ground: 'Lantai/tanah', wall: 'Dinding', accent: 'Aksen'
 /** Teks pendek pilihan: bagian sebelum tanda kurung dari deskripsi backend. */
 const short = (text: string) => text.split(' (')[0]
 
-function ZoneEditor({ id, zone, kinds, onChange }: { id: ZoneId; zone: LayoutZone; kinds: Record<string, string>; onChange: (zone: LayoutZone) => void }) {
+const FACING_LABEL: Record<RoomObject['facing'], string> = { down: 'Menghadap kamera', up: 'Membelakangi kamera', left: 'Menghadap kiri', right: 'Menghadap kanan' }
+const MAX_OBJECTS = 40 // sama dengan backend OBJECTS_MAX
+
+/** Letak benda dalam kata-kata (sepertiga foto): "kiri belakang", "tengah depan", dst. */
+function where(o: RoomObject): string {
+  const h = o.x < 0.34 ? 'kiri' : o.x > 0.66 ? 'kanan' : 'tengah'
+  const v = o.z < 0.34 ? 'belakang' : o.z > 0.66 ? 'depan' : 'tengah'
+  return h === v ? 'tengah' : `${h} ${v}`
+}
+
+/** Denah bebas dari foto: daftar benda dan letaknya, dengan denah mini dari atas (atas = bagian belakang foto). */
+function ObjectList({ objects, options, onChange }: { objects: RoomObject[]; options: LayoutOptions; onChange: (objects: RoomObject[]) => void }) {
+  const set = (i: number, next: Partial<RoomObject>) => onChange(objects.map((o, k) => (k === i ? { ...o, ...next } : o)))
+  return (
+    <fieldset className="scan-objects">
+      <legend>Benda di foto ({objects.length}): map hanya berisi benda ini, di letaknya</legend>
+      <svg className="scan-plan" viewBox="0 0 100 75" role="img" aria-label="Denah mini dari atas: bagian atas = belakang foto, bawah = dekat kamera">
+        <rect x="1" y="1" width="98" height="73" rx="2" />
+        {objects.map((o, i) => (
+          <g key={i}>
+            <circle cx={4 + o.x * 92} cy={4 + o.z * 67} r="2.2" />
+            <text x={4 + o.x * 92} y={4 + o.z * 67 - 3.2} textAnchor="middle">
+              {short(options.objects[o.type] ?? o.type).slice(0, 14)}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <ul>
+        {objects.map((o, i) => (
+          <li key={i}>
+            <select aria-label={`Jenis benda ${i + 1}`} value={o.type} onChange={(e) => set(i, { type: e.target.value })}>
+              {Object.entries(options.objects).map(([kind, text]) => (
+                <option key={kind} value={kind}>
+                  {short(text)}
+                </option>
+              ))}
+            </select>
+            <label className="scan-slider">
+              Kiri-kanan
+              <input type="range" min={0} max={1} step={0.05} value={o.x} onChange={(e) => set(i, { x: Number(e.target.value) })} />
+            </label>
+            <label className="scan-slider">
+              Belakang-depan
+              <input type="range" min={0} max={1} step={0.05} value={o.z} onChange={(e) => set(i, { z: Number(e.target.value) })} />
+            </label>
+            <select aria-label={`Arah benda ${i + 1}`} value={o.facing} onChange={(e) => set(i, { facing: e.target.value as RoomObject['facing'] })}>
+              {options.facings.map((f) => (
+                <option key={f} value={f}>
+                  {FACING_LABEL[f]}
+                </option>
+              ))}
+            </select>
+            <span className="scan-where">{where(o)}</span>
+            <button type="button" className="danger" aria-label={`Hapus benda ${i + 1}`} onClick={() => onChange(objects.filter((_, k) => k !== i))}>
+              Hapus
+            </button>
+          </li>
+        ))}
+      </ul>
+      {objects.length < MAX_OBJECTS && (
+        <button type="button" onClick={() => onChange([...objects, { type: 'plant', x: 0.5, z: 0.5, facing: 'down' }])}>
+          + Tambah benda
+        </button>
+      )}
+    </fieldset>
+  )
+}
+
+function ZoneEditor({ id, zone, kinds, free, onChange }: {
+  id: ZoneId
+  zone: LayoutZone
+  kinds: Record<string, string>
+  free: boolean // denah bebas: zona hanya titik kumpul berlabel, tanpa isi
+  onChange: (zone: LayoutZone) => void
+}) {
   return (
     <fieldset className={`scan-zone scan-zone-${id}`}>
       <legend>{ZONE_NAMES[id]}</legend>
       <input aria-label={`Label zona ${ZONE_NAMES[id]}`} value={zone.label} maxLength={40} onChange={(e) => onChange({ ...zone, label: e.target.value })} />
-      <div className="scan-zone-row">
+      {!free && <div className="scan-zone-row">
         <select aria-label={`Jenis isi zona ${ZONE_NAMES[id]}`} value={zone.kind} onChange={(e) => onChange({ ...zone, kind: e.target.value })}>
           {Object.entries(kinds).map(([kind, text]) => (
             <option key={kind} value={kind} title={text}>
@@ -47,7 +121,7 @@ function ZoneEditor({ id, zone, kinds, onChange }: { id: ZoneId; zone: LayoutZon
             </option>
           ))}
         </select>
-      </div>
+      </div>}
       {zone.seen && <p className="scan-seen">Dari foto: {zone.seen}</p>}
     </fieldset>
   )
@@ -64,6 +138,7 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
 }) {
   const env = layout.environment
   const kinds = options.kinds[env]
+  const free = env === 'indoor' && (layout.objects?.length ?? 0) > 0
   const setZone = (id: ZoneId, zone: LayoutZone) => onChange({ ...layout, zones: { ...layout.zones, [id]: zone } })
   // Ganti ruangan <-> luar ruangan: jenis isi dan lantai yang tidak berlaku diganti pilihan pertama lingkungan baru.
   const setEnvironment = (next: Layout['environment']) => {
@@ -78,6 +153,8 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
       zones,
       ground: grounds.includes(layout.ground) ? layout.ground : grounds[0],
       wall_items: next === 'indoor' ? layout.wall_items : [],
+      objects: next === 'indoor' ? layout.objects : undefined,
+      walls: next === 'indoor' ? layout.walls : undefined,
     })
   }
   const toggleWallItem = (item: string) => {
@@ -119,7 +196,19 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
             ))}
           </select>
         </label>
-        <label>
+        {env === 'indoor' && (
+          <label>
+            Dinding
+            <select value={layout.walls ?? 'solid'} onChange={(e) => onChange({ ...layout, walls: e.target.value })}>
+              {Object.entries(options.walls).map(([style, text]) => (
+                <option key={style} value={style}>
+                  {short(text)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!free && <label>
           Landmark di tengah
           <select value={layout.landmark} onChange={(e) => onChange({ ...layout, landmark: e.target.value })}>
             {Object.entries(options.landmarks).map(([kind, text]) => (
@@ -128,7 +217,7 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
               </option>
             ))}
           </select>
-        </label>
+        </label>}
         {(Object.keys(PALETTE_LABEL) as (keyof typeof PALETTE_LABEL)[]).map((key) => (
           <label key={key} className="scan-color">
             {PALETTE_LABEL[key]}
@@ -147,9 +236,13 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
           ))}
         </fieldset>
       )}
+      {env === 'indoor' && (
+        <ObjectList objects={layout.objects ?? []} options={options} onChange={(objects) => onChange({ ...layout, objects })} />
+      )}
+      {free && <p className="scan-seen">Zona di bawah hanya titik kumpul agen (berlabel), tidak menambah benda ke map.</p>}
       <div className="scan-compass">
         {ZONE_ORDER.map((id) => (
-          <ZoneEditor key={id} id={id} zone={layout.zones[id]} kinds={kinds} onChange={(zone) => setZone(id, zone)} />
+          <ZoneEditor key={id} id={id} zone={layout.zones[id]} kinds={kinds} free={free} onChange={(zone) => setZone(id, zone)} />
         ))}
       </div>
     </section>

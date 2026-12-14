@@ -75,6 +75,41 @@ WALL_ITEMS = {
     "ac": "AC dinding",
 }
 WALL_ITEMS_MAX = 6
+WALL_STYLES = {"solid": "tembok biasa berjendela", "glass": "dinding kaca dari lantai ke langit-langit"}
+# Denah bebas dari foto: tiap benda yang terlihat ditaruh di letaknya sendiri, tanpa zona melingkar.
+# jenis -> (keterangan, lebar, dalam, tinggi, jadi rintangan). Ukuran dalam meter, sisi depan = lebar.
+ROOM_OBJECTS = {
+    "sofa": ("sofa lurus", 2.4, 1.0, 0.8, True),
+    "sofa_l": ("sofa sudut bentuk L", 3.2, 2.6, 0.8, True),
+    "armchair": ("kursi santai satu orang", 1.0, 1.0, 0.8, True),
+    "coffee_table": ("meja kopi atau meja tamu rendah", 1.2, 1.2, 0.45, True),
+    "tv": ("TV di atas rak atau meja TV", 2.0, 0.5, 1.4, True),
+    "desk": ("meja kerja dengan komputer dan kursi", 2.2, 1.3, 0.8, True),
+    "chairs": ("deret tiga kursi", 2.2, 0.8, 0.9, True),
+    "table": ("meja makan atau meja kafe kecil dengan kursi", 1.6, 1.6, 0.75, True),
+    "meeting_table": ("meja rapat panjang dengan kursi", 4.4, 2.0, 0.78, True),
+    "counter": ("meja layanan, kasir, atau dapur panjang", 4.0, 1.0, 1.1, True),
+    "bar_table": ("meja bar tinggi dengan kursi bar", 2.0, 0.7, 1.05, True),
+    "bar": ("meja bar pulau kafe dengan mesin kopi", 5.2, 3.0, 1.1, True),
+    "shelf": ("rak atau lemari", 2.4, 0.6, 2.0, True),
+    "server": ("rak server", 1.2, 1.2, 2.2, True),
+    "bed": ("ranjang", 1.4, 2.2, 0.6, True),
+    "plant": ("tanaman pot", 0.8, 0.8, 1.0, True),
+    "tall_plant": ("tanaman atau pohon hias tinggi dalam pot", 1.0, 1.0, 2.6, True),
+    "xmas_tree": ("pohon natal", 1.3, 1.3, 2.4, True),
+    "floor_lamp": ("lampu berdiri", 0.5, 0.5, 1.7, True),
+    "boxes": ("tumpukan kardus atau barang", 0.9, 0.7, 0.6, True),
+    "dispenser": ("dispenser air atau kulkas kecil", 0.6, 0.6, 1.2, True),
+    "printer": ("printer atau mesin fotokopi", 1.0, 0.7, 1.0, True),
+    "whiteboard": ("papan tulis beroda", 2.0, 0.5, 1.9, True),
+    "rug": ("karpet", 3.0, 2.2, 0.0, False),
+    "pendant_lamps": ("lampu gantung di langit-langit", 1.6, 0.4, 0.0, False),
+}
+OBJECTS_MAX = 40
+ROOM_METERS = (6.0, 60.0)  # rentang perkiraan lebar/dalam ruangan dari foto (`size_m`)
+AREA_PER_AGENT = 6.0  # luas lantai minimum per agen pada denah bebas (m2), supaya agen bisa bergerak
+# Arah sisi depan benda menurut foto -> rotasi y (sisi depan = +z lokal; +z dunia = ke arah kamera foto).
+FACINGS = {"down": 0.0, "up": math.pi, "right": math.pi / 2, "left": -math.pi / 2}
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 LABEL_MAX = 40
 
@@ -169,7 +204,59 @@ def validate_layout(raw) -> tuple[dict, list[str]]:
             corrections.append(f"layout.wall_items: {item!r} tidak dikenal atau ganda dan diabaikan.")
     if items:
         result["wall_items"] = items[:WALL_ITEMS_MAX]
+    walls = raw.get("walls", "solid")
+    if walls not in WALL_STYLES:
+        corrections.append("layout.walls memakai nilai cadangan solid.")
+        walls = "solid"
+    if indoor and walls != "solid":
+        result["walls"] = walls
+    objects = _objects(raw.get("objects"), indoor, corrections)
+    if objects:
+        result["objects"] = objects
+        size = raw.get("size_m")
+        if size is not None:
+            if (isinstance(size, list) and len(size) == 2
+                    and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in size)):
+                lo, hi = ROOM_METERS
+                result["size_m"] = [round(max(lo, min(hi, float(v))), 1) for v in size]
+            else:
+                corrections.append("layout.size_m harus [lebar, dalam] dalam meter dan diabaikan.")
     return result, corrections
+
+
+def _objects(raw, indoor: bool, corrections: list[str]) -> list[dict]:
+    """Daftar benda denah bebas: jenis, letak (x kiri->kanan, z belakang->depan foto, 0..1), arah hadap."""
+    if raw is None:
+        return []
+    if not indoor:
+        corrections.append("layout.objects hanya untuk indoor dan diabaikan.")
+        return []
+    if not isinstance(raw, list):
+        corrections.append("layout.objects harus berupa daftar dan diabaikan.")
+        return []
+    objects = []
+    for i, row in enumerate(raw):
+        if len(objects) >= OBJECTS_MAX:
+            corrections.append(f"layout.objects dipotong menjadi {OBJECTS_MAX} benda.")
+            break
+        if not isinstance(row, dict) or row.get("type") not in ROOM_OBJECTS:
+            corrections.append(f"layout.objects[{i}] jenisnya tidak dikenal dan diabaikan.")
+            continue
+        spot = {}
+        for axis in ("x", "z"):
+            value = row.get(axis)
+            if not isinstance(value, (int, float)) or isinstance(value, bool):
+                corrections.append(f"layout.objects[{i}].{axis} bukan angka; dipakai 0.5.")
+                value = 0.5
+            elif not 0 <= value <= 1:
+                corrections.append(f"layout.objects[{i}].{axis} di luar 0..1 dan dibatasi.")
+            spot[axis] = round(max(0.0, min(1.0, float(value))), 3)
+        facing = row.get("facing", "down")
+        if facing not in FACINGS:
+            corrections.append(f"layout.objects[{i}].facing memakai nilai cadangan down.")
+            facing = "down"
+        objects.append({"type": row["type"], **spot, "facing": facing})
+    return objects
 
 
 def _dist_to_segment(px, pz, a, b) -> float:
@@ -177,6 +264,32 @@ def _dist_to_segment(px, pz, a, b) -> float:
     len2 = abx * abx + abz * abz
     t = max(0.0, min(1.0, ((px - a[0]) * abx + (pz - a[1]) * abz) / len2)) if len2 else 0.0
     return math.hypot(px - (a[0] + t * abx), pz - (a[1] + t * abz))
+
+
+def _rects_overlap(a, b, pad: float = 0.0) -> bool:
+    """Dua persegi panjang (titik sudut, searah atau berlawanan jarum jam) bertumpuk? Uji sumbu pemisah."""
+    for poly in (a, b):
+        for i in range(4):
+            (x1, z1), (x2, z2) = poly[i], poly[(i + 1) % 4]
+            nx, nz = z2 - z1, x1 - x2
+            length = math.hypot(nx, nz) or 1.0
+            nx, nz = nx / length, nz / length
+            pa = [px * nx + pz * nz for px, pz in a]
+            pb = [px * nx + pz * nz for px, pz in b]
+            if max(pa) + pad <= min(pb) or max(pb) + pad <= min(pa):
+                return False
+    return True
+
+
+def _poly_distance(x, z, pts) -> float:
+    """Jarak titik ke poligon (0 bila di dalamnya)."""
+    inside = False
+    for (xi, zi), (xj, zj) in zip(pts, pts[-1:] + pts[:-1]):
+        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
+            inside = not inside
+    if inside:
+        return 0.0
+    return min(_dist_to_segment(x, z, a, b) for a, b in zip(pts, pts[1:] + pts[:1]))
 
 
 def _rect(x, z, w, d, rot) -> list[list[float]]:
@@ -199,10 +312,30 @@ def crowd_scale(population: int) -> float:
     return max(CROWD_SCALE_MIN, min(1.0, math.sqrt(population / FULL_CROWD)))
 
 
+def free_plan_size(layout: dict, population: int) -> tuple[float, float]:
+    """Setengah lebar dan dalam ruangan denah bebas: perkiraan dari foto, diperbesar bila terlalu sempit untuk
+    agennya dan perabotnya (tanpa perkiraan: luas itu dengan perbandingan 4:3)."""
+    furniture = sum(ROOM_OBJECTS[o["type"]][1] * ROOM_OBJECTS[o["type"]][2]
+                    for o in layout["objects"] if ROOM_OBJECTS[o["type"]][4])
+    need = population * AREA_PER_AGENT + furniture
+    width, depth = layout.get("size_m") or (math.sqrt(need * 4 / 3), math.sqrt(need * 3 / 4))
+    if width * depth < need:
+        k = math.sqrt(need / (width * depth))
+        width, depth = width * k, depth * k
+    return round(width / 2, 2), round(depth / 2, 2)
+
+
 def zone_positions(layout: dict, population: int = FULL_CROWD) -> tuple[float, float, dict]:
     """(setengah lebar, setengah dalam, posisi zona) untuk denah ini dan jumlah agennya."""
     if layout.get("environment") != "indoor":
         return HALF_W, HALF_D, ZONE_POS
+    if layout.get("objects"):  # denah bebas: zona hanya titik kumpul tak terlihat di lima bagian ruangan
+        half_w, half_d = free_plan_size(layout, population)
+        c = round(max(1.6, min(ROOM_RADIUS["center"], math.sqrt(population) * 0.45)), 2)
+        o = round(c * 0.85, 2)
+        ns, ew = round(half_d * 0.6, 2), round(half_w * 0.6, 2)
+        return half_w, half_d, {"center": (0.0, 0.0, c), "north": (0.0, -ns, o), "south": (0.0, ns, o),
+                                "east": (ew, 0.0, o), "west": (-ew, 0.0, o)}
     k = crowd_scale(population)
     half_w, half_d, ns, ew = (round(v * k, 2) for v in ROOM_SIZES[room_size(layout)])
     zk = max(k, ZONE_SCALE_MIN)
@@ -216,6 +349,8 @@ class _Builder:
         self.rng = Random(seed)
         self.layout = layout
         self.indoor = layout.get("environment") == "indoor"
+        # Denah bebas (dari foto): hanya benda di `objects`, di letaknya; zona jadi titik kumpul tak terlihat.
+        self.free_plan = self.indoor and bool(layout.get("objects"))
         self.crowd = crowd_scale(population) if self.indoor else 1.0
         self.half_w, self.half_d, positions = zone_positions(layout, population)
         self.zones = {z: {"center": [x, zz], "radius": r, "label": layout["zones"][z]["label"],
@@ -374,7 +509,6 @@ class _Builder:
 
     def fill_indoor(self, name, zone):
         kind, (cx, cz), radius, rng = zone["kind"], zone["center"], zone["radius"], self.rng
-        self.areas.append({"kind": "rug", "shape": "circle", "x": cx, "z": cz, "r": radius + 0.6})
         accent = self.layout.get("palette", {}).get("accent")
         color = accent or rng.choice(FURNITURE_COLORS)
         spec = INDOOR_UNITS.get(kind)
@@ -572,14 +706,12 @@ class _Builder:
         Di dalam ruangan: tiang penyangga berpola grid dan beberapa pot tanaman.
         """
         if self.indoor:
-            # Tiang di sudut-sudut petak 3 x 3 (ruangan besar ditopang, bukan hutan tiang) dan beberapa pot.
-            for gx in (-1, 1):
-                for gz in (-1, 1):
-                    for k in (1, 2):
-                        self.put_round("pillar", gx * self.half_w * k / 3, gz * self.half_d * k / 3, 0.45)
-            for _ in range(12):
-                self.put_round("planter", self.rng.uniform(-self.half_w, self.half_w),
-                               self.rng.uniform(-self.half_d, self.half_d), 0.45)
+            # Hanya aula besar yang diberi tiang (sudut petak 3 x 3); ruangan biasa tidak ditambah apa-apa.
+            if self.half_w >= HALL_HALF_WIDTH:
+                for gx in (-1, 1):
+                    for gz in (-1, 1):
+                        for k in (1, 2):
+                            self.put_round("pillar", gx * self.half_w * k / 3, gz * self.half_d * k / 3, 0.45)
             return
         plantation = sum(z["kind"] == "plantation" for z in self.zones.values())
         # Kawasan berlantai keras (kota) lebih lapang daripada desa berumput.
@@ -591,10 +723,61 @@ class _Builder:
             else:
                 self.put_round("tree", x, z, round(self.rng.uniform(0.8, 1.3), 2))
 
+    def place_objects(self):
+        """Denah bebas: tiap benda di letaknya pada foto (diskalakan ke ruangan), tanpa tambahan apa pun.
+
+        Benda yang bertumpuk dengan benda sebelumnya digeser sedikit; bila tetap tidak muat, dilewati.
+        """
+        accent = self.layout.get("palette", {}).get("accent")
+        placed: list[list[list[float]]] = []
+        for obj in self.layout["objects"]:
+            _, w, d, h, solid = ROOM_OBJECTS[obj["type"]]
+            rot = FACINGS[obj["facing"]]
+            ex, ez = (d, w) if obj["facing"] in ("left", "right") else (w, d)  # tapak di sumbu dunia
+            room_w, room_d = self.half_w - OBJECT_INSET - ex / 2, self.half_d - OBJECT_INSET - ez / 2
+            x0, z0 = (obj["x"] - 0.5) * 2 * room_w, (obj["z"] - 0.5) * 2 * room_d
+            extra = {"color": accent} if accent and obj["type"] in SOFT_OBJECTS else {}
+            prop = {"kind": obj["type"], "w": w, "d": d, "h": h, "rot": round(rot, 4), **extra}
+            if not solid:  # karpet dan lampu gantung: tidak menghalangi agen
+                self.props.append({**prop, "x": round(x0, 3), "z": round(z0, 3)})
+                continue
+            for dist, angle in NUDGES:
+                x = max(-room_w, min(room_w, x0 + dist * math.cos(angle)))
+                z = max(-room_d, min(room_d, z0 + dist * math.sin(angle)))
+                pts = _rect(x, z, w, d, rot)
+                if not any(_rects_overlap(pts, other, OBJECT_GAP) for other in placed):
+                    placed.append(pts)
+                    self.taken.append((x, z, max(w, d) / 2))
+                    self.props.append({**prop, "x": round(x, 3), "z": round(z, 3)})
+                    self.obstacles.append({"type": "poly", "pts": pts})
+                    break
+
+    def open_zone_anchors(self):
+        """Denah bebas: titik kumpul zona yang tertutup benda digeser ke lantai kosong terdekat di ruangan."""
+        polys = [o["pts"] for o in self.obstacles if o["type"] == "poly"]
+        lim_w, lim_d = self.half_w - ANCHOR_CLEAR, self.half_d - ANCHOR_CLEAR
+        clear = lambda x, z: all(_poly_distance(x, z, pts) >= ANCHOR_CLEAR for pts in polys)
+        for zone in self.zones.values():
+            cx, cz = zone["center"]
+            if clear(cx, cz):
+                continue
+            for step in range(1, 40):
+                dist = step * 0.25
+                spots = [(cx + dist * math.cos(a), cz + dist * math.sin(a)) for a in (k * math.pi / 8 for k in range(16))]
+                spots = [(x, z) for x, z in spots if abs(x) <= lim_w and abs(z) <= lim_d and clear(x, z)]
+                if spots:
+                    x, z = min(spots, key=lambda p: math.hypot(p[0] - cx, p[1] - cz))
+                    zone["center"] = [round(x, 2), round(z, 2)]
+                    break
+
     def build(self) -> dict:
-        for a, b in self.paths:
-            self.areas.append({"kind": "walkway" if self.indoor else "path", "shape": "segment", "a": list(a),
-                               "b": list(b), "width": 2.6})
+        if not self.indoor:  # di ruangan tidak ada jalur atau lingkaran di lantai yang tidak ada di tempat aslinya
+            for a, b in self.paths:
+                self.areas.append({"kind": "path", "shape": "segment", "a": list(a), "b": list(b), "width": 2.6})
+        if self.free_plan:
+            self.place_objects()
+            self.open_zone_anchors()
+            return self.result()
         self.place_landmark()
         # Benda besar dulu (kolam, gedung, rumah), lalu kebun dan hutan mengisi sisa ruang.
         fill_order = INDOOR_FILL_ORDER if self.indoor else FILL_ORDER
@@ -604,12 +787,16 @@ class _Builder:
             self.fill(name, self.zones[name])
         self.filler()
         self.scatter()
+        return self.result()
+
+    def result(self) -> dict:
         center = self.zones["center"]
         return {
             "name": self.layout["name"],
             "environment": "indoor" if self.indoor else "outdoor",
             "ground": self.layout["ground"],
-            "landmark": self.layout.get("landmark", "none"),
+            "landmark": "none" if self.free_plan else self.layout.get("landmark", "none"),
+            "walls": self.layout.get("walls", "solid"),
             "palette": self.layout.get("palette", {}),
             "wall_items": self.layout.get("wall_items", []),
             "walk": {"halfWidth": self.half_w, "halfDepth": self.half_d},
@@ -623,6 +810,14 @@ class _Builder:
             "decor": self.decor,
         }
 
+
+# Denah bebas: jarak dari dinding, jarak minimum antarbenda, dan geseran bila benda bertumpuk.
+OBJECT_INSET = 0.5
+OBJECT_GAP = 0.1
+NUDGES = [(0.0, 0.0)] + [(dist, k * math.pi / 4) for dist in (0.5, 1.0, 1.5, 2.2, 3.0) for k in range(8)]
+SOFT_OBJECTS = ("armchair",)  # benda yang diwarnai aksen palet (sofa memakai warna sendiri dari foto)
+HALL_HALF_WIDTH = 22.0
+ANCHOR_CLEAR = 1.2  # titik kumpul zona di denah bebas minimal sejauh ini dari benda  # ruangan selebar ini ke atas dianggap aula dan diberi tiang
 
 FILL_ORDER = ("water", "parking", "factory", "office", "building", "market", "houses", "park", "field", "plaza",
               "plantation", "forest")
@@ -659,4 +854,7 @@ def layout_options() -> dict:
         "landmarks": {kind: text for kind, (text, _) in LANDMARKS.items()},
         "amounts": list(AMOUNTS),
         "wall_items": WALL_ITEMS,
+        "objects": {kind: text for kind, (text, *_) in ROOM_OBJECTS.items()},
+        "facings": list(FACINGS),
+        "walls": WALL_STYLES,
     }

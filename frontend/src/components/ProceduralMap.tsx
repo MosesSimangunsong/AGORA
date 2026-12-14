@@ -55,6 +55,7 @@ interface World {
   landmark?: string
   palette?: Palette
   wall_items?: string[]
+  walls?: string
   walk: { halfWidth: number; halfDepth: number }
   zones: Record<string, { center: Point; radius: number; label: string; kind: string }>
   areas: Area[]
@@ -892,6 +893,7 @@ export function ProceduralMap() {
           color={world.palette?.wall ?? '#ece6da'}
           items={world.wall_items ?? []}
           accent={accent}
+          style={world.walls}
         />
       )}
       {world.areas.map((area, i) => (

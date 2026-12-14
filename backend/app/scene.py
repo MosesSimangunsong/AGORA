@@ -9,7 +9,8 @@ import json
 from functools import cache
 
 from . import config
-from .world import AMOUNTS, FLOORS, GROUNDS, INDOOR_KINDS, KINDS, LANDMARKS, WALL_ITEMS, validate_layout
+from .world import (AMOUNTS, FACINGS, FLOORS, GROUNDS, INDOOR_KINDS, KINDS, LANDMARKS, OBJECTS_MAX, ROOM_OBJECTS,
+                    WALL_ITEMS, WALL_STYLES, validate_layout)
 
 ZONE_IDS = ("center", "north", "south", "east", "west")
 # Arah zona di map = arah di foto (dilihat dari kamera), supaya denah hasil scan sama letaknya dengan fotonya.
@@ -130,6 +131,15 @@ def layout_rules_for_prompt() -> str:
         "karakter: dari mana zona itu diambil, misalnya bagian foto dan benda yang terlihat). "
         f"Untuk indoor boleh ada `wall_items` (maks 6): {'; '.join(f'{k} = {v}' for k, v in WALL_ITEMS.items())}. "
         f"Bila tempat diambil dari foto, letak zona mengikuti letak di foto: {PHOTO_ORIENTATION}. "
+        "Untuk indoor dari FOTO, tulis denah bebas `objects` (maks "
+        f"{OBJECTS_MAX}): daftar benda yang terlihat, masing-masing "
+        '{"type": "<jenis>", "x": <0 = tepi kiri foto .. 1 = tepi kanan>, "z": <0 = paling belakang/jauh .. 1 = paling '
+        f'depan/dekat kamera>, "facing": "{"|".join(FACINGS)}"}} (arah sisi depan benda di foto: down = menghadap '
+        "kamera, up = membelakangi kamera). Jenis benda: "
+        f"{'; '.join(f'{k} = {v[0]}' for k, v in ROOM_OBJECTS.items())}. Dengan `objects`, map hanya berisi benda "
+        "itu di letaknya (tanpa landmark, tanpa isi zona), dan zona hanya titik kumpul. "
+        f"`walls` indoor: {'; '.join(f'{k} = {v}' for k, v in WALL_STYLES.items())}. "
+        "`size_m` opsional: [lebar, dalam] ruangan dalam meter. "
         f"Contoh layout: {json.dumps(PROCEDURAL_EXAMPLE, ensure_ascii=False)}"
     )
 

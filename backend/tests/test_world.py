@@ -67,6 +67,8 @@ def reachable_zones(world) -> dict[str, bool]:
     # Pusat zona tengah bisa berisi landmark; agen berkumpul di cincin sekitarnya.
     center = world["zones"]["center"]
     start = cell((center["center"][0], center["center"][1] + center["radius"] * 0.75))
+    if start not in free:  # denah bebas: titik kumpul sendiri sudah dijamin kosong
+        start = cell(center["center"])
     if start not in free:
         return {z: False for z in ZONE_IDS}
     seen, queue = {start}, collections.deque([start])
@@ -345,6 +347,84 @@ class CrowdSizeTests(unittest.TestCase):
         self.assertLess(walk(small.json()), walk(full.json()))
         self.assertEqual(client.get("/api/agents/plan", params={"prompt": "Bagaimana jika rapat wajib?", "agents": 5}).status_code, 422)
         self.assertEqual(client.post("/api/agents/plan", json={"prompt": "Bagaimana jika rapat wajib?", "agents": 60}).status_code, 422)
+
+
+class FreePlanTests(unittest.TestCase):
+    """Denah bebas dari foto: hanya benda yang terlihat, di letaknya; tanpa bundaran, landmark, atau tambahan."""
+
+    OBJECTS = [{"type": "sofa_l", "x": 0.3, "z": 0.72, "facing": "up"}, {"type": "rug", "x": 0.42, "z": 0.52},
+               {"type": "coffee_table", "x": 0.45, "z": 0.5}, {"type": "tv", "x": 0.62, "z": 0.3},
+               {"type": "xmas_tree", "x": 0.82, "z": 0.35}, {"type": "bar_table", "x": 0.08, "z": 0.35, "facing": "right"},
+               {"type": "pendant_lamps", "x": 0.06, "z": 0.12}]
+
+    def room(self, objects=None, landmark="podium", **extra):
+        data = layout("indoor", landmark=landmark) | {"objects": objects or self.OBJECTS, **extra}
+        return validate_layout(data)
+
+    def test_only_the_listed_objects_are_built(self):
+        world = build_world(self.room()[0], "foto", 15)
+        self.assertEqual(sorted(p["kind"] for p in world["props"]), sorted(o["type"] for o in self.OBJECTS))
+        self.assertEqual(world["landmark"], "none")  # tidak ada podium paksaan
+        self.assertEqual(world["areas"], [])  # tanpa lingkaran zona atau jalur di lantai
+        self.assertEqual(world["decor"], [])
+
+    def test_objects_keep_their_place_from_the_photo(self):
+        world = build_world(self.room()[0], "foto", 15)
+        by = {p["kind"]: p for p in world["props"]}
+        self.assertLess(by["bar_table"]["x"], by["tv"]["x"])  # kiri di foto = barat
+        self.assertLess(by["tv"]["x"], by["xmas_tree"]["x"])
+        self.assertGreater(by["sofa_l"]["z"], by["tv"]["z"])  # depan foto = dekat kamera = +z
+        self.assertAlmostEqual(by["sofa_l"]["rot"], round(math.pi, 4))  # membelakangi kamera
+
+    def test_rug_and_pendant_lamps_do_not_block_agents(self):
+        world = build_world(self.room()[0], "foto", 15)
+        solid = sum(1 for o in self.OBJECTS if o["type"] not in ("rug", "pendant_lamps"))
+        self.assertEqual(len(world["obstacles"]), solid)
+
+    def test_overlapping_objects_are_nudged_apart(self):
+        stacked = [{"type": "desk", "x": 0.5, "z": 0.5}] * 3
+        world = build_world(self.room(stacked)[0], "tumpuk", 15)
+        desks = [(p["x"], p["z"]) for p in world["props"]]
+        self.assertEqual(len(desks), 3)
+        self.assertEqual(len(set(desks)), 3)
+
+    def test_room_follows_the_photo_size_but_fits_the_agents(self):
+        small = build_world(self.room(size_m=[8, 6])[0], "foto", 10)["walk"]
+        crowded = build_world(self.room(size_m=[8, 6])[0], "foto", 50)["walk"]
+        self.assertLess(small["halfWidth"] * 2, 12)
+        self.assertGreater(crowded["halfWidth"] * crowded["halfDepth"] * 4, 50 * 6)
+
+    def test_zone_anchors_stay_on_open_floor_and_are_reachable(self):
+        for population in (10, 15, 30, 50):
+            with self.subTest(population=population):
+                world = build_world(self.room()[0], "foto", population)
+                reached = reachable_zones(world)
+                self.assertTrue(all(reached.values()), reached)
+                for zone in world["zones"].values():
+                    for o in world["obstacles"]:
+                        self.assertGreater(obstacle_distance(*zone["center"], o), 1.0)
+
+    def test_objects_are_validated(self):
+        data = layout("indoor") | {"objects": [{"type": "kursi_terbang", "x": 0.5, "z": 0.5},
+                                               {"type": "tv", "x": 1.4, "z": "depan", "facing": "miring"}],
+                                   "walls": "kertas", "size_m": [3, 100]}
+        result, corrections = validate_layout(data)
+        self.assertEqual(result["objects"], [{"type": "tv", "x": 1.0, "z": 0.5, "facing": "down"}])
+        self.assertEqual(result["size_m"], [6.0, 60.0])
+        self.assertNotIn("walls", result)
+        self.assertEqual(len(corrections), 5)
+
+    def test_outdoor_ignores_objects_and_glass_walls_reach_the_world(self):
+        outdoor, corrections = validate_layout(layout() | {"objects": self.OBJECTS})
+        self.assertNotIn("objects", outdoor)
+        self.assertTrue(corrections)
+        self.assertEqual(build_world(self.room(walls="glass")[0], "kaca", 15)["walls"], "glass")
+
+    def test_scan_offers_the_object_vocabulary(self):
+        body = TestClient(app).post("/api/agents/scan", json={"image": "data:image/png;base64,iVBORw0K"}).json()
+        self.assertIn("sofa_l", body["options"]["objects"])
+        self.assertTrue(body["layout"]["objects"])
+        self.assertEqual(body["layout"]["landmark"], "none")
 
 
 class ScanEndpointTests(unittest.TestCase):

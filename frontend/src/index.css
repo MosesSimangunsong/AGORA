@@ -97,3 +97,18 @@ button:disabled { opacity: 0.4; cursor: default; }
 .scan-seen { color: #8f96a3; font-size: 11.5px; margin: 0; line-height: 1.35; }
 @media (max-width: 640px) { .scan-compass { grid-template-columns: 1fr; grid-template-areas: 'north' 'west' 'center' 'east' 'south'; } .scan-head { flex-direction: column; } }
 .chat-form .agents-input { flex: 0 0 104px; width: 104px; text-align: center; }
+.scan-objects { margin-top: 10px; border: 1px solid #2c313a; border-radius: 8px; padding: 8px 10px; color: #c3c8d1; display: flex; flex-direction: column; gap: 8px; }
+.scan-objects legend { color: #a7adb8; font-size: 12px; padding: 0 4px; }
+.scan-objects ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.scan-objects li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scan-objects select { padding: 4px 6px; border-radius: 6px; border: 1px solid #2c313a; background: #181b21; color: #e8eaee; font-size: 12.5px; }
+.scan-objects button { background: #222731; color: inherit; border: 1px solid #343a46; border-radius: 6px; padding: 3px 9px; cursor: pointer; font-size: 12px; align-self: flex-start; }
+.scan-objects button.danger { color: #ff8a8a; }
+.scan-slider { display: flex; flex-direction: column; font-size: 10.5px; color: #8f96a3; }
+.scan-slider input { width: 96px; }
+.scan-where { font-size: 11.5px; color: #8f96a3; min-width: 84px; }
+.scan-plan { width: 220px; height: 165px; align-self: center; }
+.scan-plan rect { fill: #181b21; stroke: #3a4150; }
+.scan-plan circle { fill: #6fa8ff; }
+.scan-plan text { fill: #c3c8d1; font-size: 3.6px; }
+

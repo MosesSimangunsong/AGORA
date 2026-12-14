@@ -54,6 +54,16 @@ def quota_error(error: Exception) -> LLMUnavailable:
 
 
 SCAN_SUMMARY_MAX = 300
+# Denah bebas tiruan (mode tanpa API): ruang santai kantor dengan sofa L, TV, dan pohon natal.
+MOCK_ROOM_OBJECTS = [
+    {"type": "sofa_l", "x": 0.3, "z": 0.72, "facing": "up"},
+    {"type": "rug", "x": 0.42, "z": 0.52},
+    {"type": "coffee_table", "x": 0.45, "z": 0.5},
+    {"type": "tv", "x": 0.62, "z": 0.3},
+    {"type": "xmas_tree", "x": 0.82, "z": 0.35},
+    {"type": "bar_table", "x": 0.08, "z": 0.35, "facing": "right"},
+    {"type": "pendant_lamps", "x": 0.06, "z": 0.12},
+]
 POPULATION_GUIDE = (
     "`population` = jumlah agen {lo}-{hi} sesuai besar tempat dan berapa orang yang wajar ada di sana sekaligus: "
     "kafe, kedai, atau ruang kecil 10-20; kelas, kantor, atau aula 20-35; kampus, desa, pasar, atau kota 40-50. "
@@ -218,10 +228,14 @@ class ChatLLM:
             "(nama bagian itu), `kind` (jenis isi yang paling mirip dengan benda di bagian itu), `amount` (banyaknya "
             "benda di bagian itu), dan `seen` (benda apa yang terlihat di bagian foto itu). environment indoor bila foto "
             "di dalam ruangan. palette = warna dominan lantai/tanah, dinding, dan aksen yang benar-benar terlihat. "
-            "wall_items = benda yang menempel di dinding. landmark = benda menonjol di tengah (misalnya meja bar "
-            "pulau di kafe = bar), atau none. JANGAN mengarang benda yang tidak terlihat: bagian foto yang kosong, "
-            "terpotong, atau tidak terlihat beri kind open (indoor) atau plaza (outdoor) dengan amount few, dan tulis "
-            "di seen bahwa bagian itu tidak terlihat. "
+            "wall_items = benda yang menempel di dinding. JANGAN mengarang benda yang tidak terlihat: bagian foto yang "
+            "kosong, terpotong, atau tidak terlihat beri kind open (indoor) atau plaza (outdoor) dengan amount few, dan "
+            "tulis di seen bahwa bagian itu tidak terlihat.\n"
+            "Untuk foto DI DALAM RUANGAN, tulis juga denah bebas: `objects` = SETIAP benda besar yang terlihat, satu "
+            "entri per benda (sofa L = satu sofa_l, dua sofa = dua entri), di letaknya pada LANTAI menurut foto. "
+            "`landmark` WAJIB none (tidak ada benda tambahan di tengah); meja bar pulau ditulis sebagai objek bar. "
+            "Isi `walls` (glass bila dinding/jendela kaca dari lantai ke langit-langit) dan `size_m` = perkiraan "
+            "[lebar, dalam] bagian ruangan yang terlihat dalam meter. "
             'Bila foto bukan foto tempat (wajah close-up, dokumen, tangkapan layar teks), balas {"error": "<alasan singkat>"}.\n'
             f"Aturan layout: {layout_rules_for_prompt()}"
         )
@@ -293,6 +307,7 @@ class Mock:
         for zone in layout["zones"].values():
             zone["seen"] = f"[tiruan] {zone['label']}"
         layout["wall_items"] = ["whiteboard", "clock", "screen"]
+        layout |= {"landmark": "none", "walls": "glass", "size_m": [12, 9], "objects": MOCK_ROOM_OBJECTS}
         result, corrections = validate_layout(layout)
         return {"summary": "[tiruan] Mode tiruan tidak melihat foto; denah contoh ruang rapat dipakai.", "layout": result,
                 "population": 20}, corrections

@@ -29,6 +29,13 @@ const WOOD = '#8d6e63'
 const DARK_WOOD = '#5d4037'
 const STONE = '#bdb6a8'
 const METAL = '#455a64'
+const WOOD_LIGHT = '#c8a679'
+const SOFT = '#f1e7d6' // bantal sofa
+// Lampu pohon natal: [sudut, tinggi, jarak dari batang, warna].
+const XMAS_LIGHTS: [number, number, number, string][] = Array.from({ length: 18 }, (_, i) => {
+  const y = 0.45 + (i % 6) * 0.3
+  return [i * 2.4, y, Math.max(0.12, 0.62 - (y - 0.45) * 0.33), ['#ff1744', '#00e676', '#2979ff', '#ffea00'][i % 4]]
+})
 
 function Box({ size, position, color, rotation, emissive, cast = true }: {
   size: [number, number, number]
@@ -365,13 +372,58 @@ function wallSlots(items: string[]): [string, number, number][] {
 }
 
 /** Dinding ruangan: utara dan barat tinggi berjendela, selatan dan timur rendah supaya kamera bisa melihat ke dalam. */
-export function RoomWalls({ w, d, color, items = [], accent = '#3f5f8f' }: { w: number; d: number; color: string; items?: string[]; accent?: string }) {
+/** Dinding kaca dari lantai ke langit-langit: kusen tipis, kaca bening, tiang tiap 1,6 m. Panjang di sumbu x lokal. */
+function GlassWall({ len, height, frame }: { len: number; height: number; frame: string }) {
+  const posts = Math.max(1, Math.round(len / 1.6))
+  return (
+    <group>
+      <Box size={[len, 0.12, 0.25]} position={[0, 0.06, 0]} color={frame} />
+      <Box size={[len, 0.15, 0.25]} position={[0, height - 0.075, 0]} color={frame} />
+      <mesh position={[0, height / 2, 0]}>
+        <boxGeometry args={[len, height - 0.27, 0.04]} />
+        <meshStandardMaterial color="#cfe8f2" transparent opacity={0.22} roughness={0.05} metalness={0.1} depthWrite={false} />
+      </mesh>
+      {Array.from({ length: posts + 1 }, (_, i) => (
+        <Box key={i} size={[0.06, height, 0.1]} position={[-len / 2 + (i * len) / posts, height / 2, 0]} color={frame} cast={false} />
+      ))}
+    </group>
+  )
+}
+
+export function RoomWalls({ w, d, color, items = [], accent = '#3f5f8f', style = 'solid' }: {
+  w: number
+  d: number
+  color: string
+  items?: string[]
+  accent?: string
+  style?: string
+}) {
   const tall = 4.6
   const low = 1.1
   const t = 0.4
   const trim = useMemo(() => `#${new Color(color).offsetHSL(0, 0, -0.18).getHexString()}`, [color])
   const slots = useMemo(() => wallSlots(items), [items])
   const windows = (len: number) => Array.from({ length: Math.floor(len / 6) }, (_, i) => (i - (Math.floor(len / 6) - 1) / 2) * 6)
+  if (style === 'glass') {
+    // Dinding utara dan barat dari kaca (pemandangan seperti di foto); selatan dan timur tetap rendah.
+    return (
+      <group>
+        <group position={[0, 0, -d / 2]}>
+          <GlassWall len={w} height={tall} frame={trim} />
+        </group>
+        <group position={[-w / 2, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <GlassWall len={d} height={tall} frame={trim} />
+        </group>
+        {slots.map(([item, x]) => (
+          <group key={item} position={[x, WALL_ITEM_DROP, -d / 2 + 0.15]} scale={WALL_ITEM_SCALE}>
+            <WallItem item={item} accent={accent} />
+          </group>
+        ))}
+        <Box size={[w + t, low, t]} position={[0, low / 2, d / 2]} color={color} />
+        <Box size={[t, low, d + t]} position={[w / 2, low / 2, 0]} color={color} />
+      </group>
+    )
+  }
   return (
     <group>
       <Box size={[w + t, tall, t]} position={[0, tall / 2, -d / 2]} color={color} />
@@ -446,7 +498,173 @@ function FurnitureBody({ p, accent }: { p: Prop; accent: string }) {
           <Box size={[w, 0.6, 0.28]} position={[0, 0.65, -d / 2 + 0.14]} color={color} />
           <Box size={[0.25, 0.55, d]} position={[-w / 2 + 0.12, 0.45, 0]} color={color} />
           <Box size={[0.25, 0.55, d]} position={[w / 2 - 0.12, 0.45, 0]} color={color} />
-          <Box size={[w * 0.4, 0.06, 0.5]} position={[0, 0.42, d / 2 + 0.45]} color={DARK_WOOD} />
+        </>
+      )
+    case 'sofa_l': {
+      // Sofa sudut: bagian panjang di belakang (sepanjang w), kaki L ke depan di sisi kiri (sedalam d).
+      const seat = 1.0
+      return (
+        <>
+          <Box size={[w, 0.42, seat]} position={[0, 0.25, -d / 2 + seat / 2]} color={color} />
+          <Box size={[w, 0.6, 0.28]} position={[0, 0.65, -d / 2 + 0.14]} color={color} />
+          <Box size={[seat, 0.42, d - seat]} position={[-w / 2 + seat / 2, 0.25, seat / 2]} color={color} />
+          <Box size={[0.28, 0.6, d]} position={[-w / 2 + 0.14, 0.65, 0]} color={color} />
+          <Box size={[0.25, 0.55, seat]} position={[w / 2 - 0.12, 0.45, -d / 2 + seat / 2]} color={color} />
+          {[-0.9, 0.1, 1.0].map((x) => (
+            <Box key={x} size={[0.55, 0.4, 0.15]} position={[x * (w / 3.2), 0.68, -d / 2 + 0.35]} rotation={[-0.25, 0, 0]} color={SOFT} cast={false} />
+          ))}
+        </>
+      )
+    }
+    case 'armchair':
+      return (
+        <>
+          <Box size={[w, 0.42, d]} position={[0, 0.25, 0]} color={color} />
+          <Box size={[w, 0.55, 0.25]} position={[0, 0.65, -d / 2 + 0.12]} color={color} />
+          <Box size={[0.2, 0.5, d]} position={[-w / 2 + 0.1, 0.45, 0]} color={color} />
+          <Box size={[0.2, 0.5, d]} position={[w / 2 - 0.1, 0.45, 0]} color={color} />
+        </>
+      )
+    case 'coffee_table':
+      return (
+        <>
+          <Cyl args={[w / 2, w / 2, 0.08, 28]} position={[0, h, 0]} color="#1f1b19" />
+          <Cyl args={[w / 2 - 0.05, w / 2 - 0.12, h - 0.04, 28]} position={[0, (h - 0.04) / 2, 0]} color="#2a2522" />
+        </>
+      )
+    case 'tv':
+      return (
+        <>
+          <Box size={[w, 0.55, d]} position={[0, 0.28, 0]} color={WOOD_LIGHT} />
+          <Box size={[w * 0.92, 0.04, d * 0.8]} position={[0, 0.56, 0]} color="#2f2f2f" cast={false} />
+          <Box size={[0.3, 0.15, 0.2]} position={[0, 0.65, -0.05]} color="#222" />
+          <Box size={[1.4, 0.82, 0.06]} position={[0, 1.15, -0.05]} color="#111" />
+          <Box size={[1.32, 0.74, 0.01]} position={[0, 1.15, -0.015]} color="#1d2733" emissive="#263f5a" cast={false} />
+        </>
+      )
+    case 'table':
+      return (
+        <>
+          <Cyl args={[w * 0.32, w * 0.32, 0.06, 20]} position={[0, h, 0]} color={WOOD_LIGHT} />
+          <Cyl args={[0.05, 0.08, h, 8]} position={[0, h / 2, 0]} color={METAL} />
+          {[0, 1, 2, 3].map((i) => (
+            <Chair key={i} x={Math.sin((i * Math.PI) / 2) * 0.62} z={Math.cos((i * Math.PI) / 2) * 0.62} color={color} ry={(i * Math.PI) / 2 + Math.PI} />
+          ))}
+        </>
+      )
+    case 'bar_table':
+      return (
+        <>
+          <Box size={[w, 0.06, d * 0.6]} position={[0, h, -d * 0.2]} color={WOOD_LIGHT} />
+          <Box size={[w, h - 0.06, 0.1]} position={[0, (h - 0.06) / 2, -d * 0.45]} color={WOOD_LIGHT} />
+          {Array.from({ length: Math.max(1, Math.floor(w / 0.9)) }, (_, i) => (
+            <group key={i} position={[(i - (Math.max(1, Math.floor(w / 0.9)) - 1) / 2) * 0.9, 0, d * 0.3]}>
+              <Cyl args={[0.2, 0.2, 0.06, 12]} position={[0, 0.72, 0]} color="#1c1c1c" />
+              <Cyl args={[0.03, 0.12, 0.7, 6]} position={[0, 0.36, 0]} color={METAL} />
+            </group>
+          ))}
+        </>
+      )
+    case 'bar':
+      return <LandmarkBody type="bar" accent={color} />
+    case 'plant':
+    case 'tall_plant': {
+      const tall = p.kind === 'tall_plant'
+      return (
+        <>
+          <Cyl args={[w * 0.32, w * 0.26, 0.5, 10]} position={[0, 0.25, 0]} color="#d9cfc0" />
+          <Cyl args={[0.05, 0.06, h * 0.55, 5]} position={[0, 0.5 + h * 0.27, 0]} color="#6d4c41" />
+          {(tall ? [0.55, 0.78, 0.95] : [0.75]).map((f, i) => (
+            <mesh key={f} position={[((i % 2) - 0.5) * 0.25, h * f, ((i % 3) - 1) * 0.2]} castShadow>
+              <icosahedronGeometry args={[w * (tall ? 0.48 : 0.45) * (1 - i * 0.12), 0]} />
+              <meshStandardMaterial color={i % 2 ? '#3f7d32' : '#4f9139'} flatShading />
+            </mesh>
+          ))}
+        </>
+      )
+    }
+    case 'xmas_tree':
+      return (
+        <>
+          <Cyl args={[0.1, 0.12, 0.35, 6]} position={[0, 0.17, 0]} color="#5d4037" />
+          {[0, 1, 2].map((i) => (
+            <mesh key={i} position={[0, 0.7 + i * 0.6, 0]} castShadow>
+              <coneGeometry args={[w / 2 - i * 0.17, 1.0, 9]} />
+              <meshStandardMaterial color="#1f5f2e" flatShading />
+            </mesh>
+          ))}
+          {XMAS_LIGHTS.map(([a, y, r, c], i) => (
+            <mesh key={i} position={[Math.cos(a) * r, y, Math.sin(a) * r]}>
+              <sphereGeometry args={[0.06, 6, 5]} />
+              <meshStandardMaterial color={c} emissive={c} emissiveIntensity={1.4} />
+            </mesh>
+          ))}
+          <mesh position={[0, h + 0.05, 0]}>
+            <octahedronGeometry args={[0.14]} />
+            <meshStandardMaterial color="#ffd54f" emissive="#ffb300" emissiveIntensity={1} />
+          </mesh>
+        </>
+      )
+    case 'floor_lamp':
+      return (
+        <>
+          <Cyl args={[0.2, 0.22, 0.04, 12]} position={[0, 0.02, 0]} color="#333" />
+          <Cyl args={[0.02, 0.02, h - 0.3, 6]} position={[0, (h - 0.3) / 2, 0]} color="#333" />
+          <Cyl args={[0.16, 0.24, 0.3, 14]} position={[0, h - 0.15, 0]} color="#f3e6c8" />
+        </>
+      )
+    case 'boxes':
+      return (
+        <>
+          <Box size={[w * 0.6, 0.4, d * 0.7]} position={[-w * 0.15, 0.2, 0]} color="#b8946a" />
+          <Box size={[w * 0.45, 0.3, d * 0.55]} position={[w * 0.2, 0.15, 0.05]} color="#c9a57a" />
+          <Box size={[w * 0.4, 0.22, d * 0.5]} position={[-w * 0.1, 0.51, 0]} color="#d4b38a" />
+        </>
+      )
+    case 'dispenser':
+      return (
+        <>
+          <Box size={[w, h * 0.75, d]} position={[0, h * 0.375, 0]} color="#eceff1" />
+          <Cyl args={[w * 0.32, w * 0.32, h * 0.3, 14]} position={[0, h * 0.9, 0]} color="#81d4fa" />
+        </>
+      )
+    case 'printer':
+      return (
+        <>
+          <Box size={[w, h * 0.8, d]} position={[0, h * 0.4, 0]} color="#cfd8dc" />
+          <Box size={[w * 0.9, 0.1, d * 0.8]} position={[0, h * 0.85, -0.02]} color="#90a4ae" />
+          <Box size={[0.25, 0.04, 0.12]} position={[w * 0.3, h * 0.82, d / 2 - 0.08]} color="#4fc3f7" emissive="#29b6f6" cast={false} />
+        </>
+      )
+    case 'whiteboard':
+      return (
+        <>
+          <Box size={[w, 1.1, 0.05]} position={[0, 1.3, 0]} color="#fafafa" />
+          <Box size={[w + 0.08, 0.06, 0.08]} position={[0, 0.72, 0]} color={METAL} />
+          {[-1, 1].map((sx) => (
+            <Cyl key={sx} args={[0.025, 0.025, h, 6]} position={[sx * (w / 2), h / 2, 0]} color={METAL} />
+          ))}
+        </>
+      )
+    case 'rug':
+      return <Box size={[w, 0.02, d]} position={[0, 0.012, 0]} color="#8d8d8d" cast={false} />
+    case 'pendant_lamps':
+      // Tiga lampu kerucut hitam menggantung dari langit-langit (tidak menghalangi agen).
+      return (
+        <>
+          {[-0.55, 0, 0.55].map((x, i) => (
+            <group key={x} position={[x, 0, 0]}>
+              <Cyl args={[0.008, 0.008, 1.2 + i * 0.15, 4]} position={[0, 3.9 - (i * 0.15) / 2, 0]} color="#222" />
+              <mesh position={[0, 3.25 - i * 0.15, 0]} castShadow>
+                <coneGeometry args={[0.24, 0.42, 16, 1, true]} />
+                <meshStandardMaterial color="#141414" side={2} />
+              </mesh>
+              <mesh position={[0, 3.08 - i * 0.15, 0]}>
+                <sphereGeometry args={[0.08, 8, 6]} />
+                <meshStandardMaterial color="#fff4d6" emissive="#ffd27a" emissiveIntensity={1.3} />
+              </mesh>
+            </group>
+          ))}
         </>
       )
     case 'shelf':
@@ -541,7 +759,12 @@ function FurnitureBody({ p, accent }: { p: Prop; accent: string }) {
   }
 }
 
-export const FURNITURE_KINDS = new Set(['desk', 'chairs', 'sofa', 'shelf', 'server', 'bed', 'meeting_table', 'counter', 'planter', 'pillar'])
+// Termasuk benda denah bebas dari foto (backend ROOM_OBJECTS).
+export const FURNITURE_KINDS = new Set([
+  'desk', 'chairs', 'sofa', 'shelf', 'server', 'bed', 'meeting_table', 'counter', 'planter', 'pillar',
+  'sofa_l', 'armchair', 'coffee_table', 'tv', 'table', 'bar_table', 'bar', 'plant', 'tall_plant', 'xmas_tree',
+  'floor_lamp', 'boxes', 'dispenser', 'printer', 'whiteboard', 'rug', 'pendant_lamps',
+])
 
 export function Furniture({ p, accent }: { p: Prop; accent: string }) {
   return (
