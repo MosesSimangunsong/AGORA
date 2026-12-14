@@ -3,9 +3,16 @@ import { useSimulation } from '../store'
 import { fetchProfiles, startAgents, startEngine } from '../lib/engine'
 import type { DemoProfile } from '../types'
 
-// Layar awal. Prompt -> engine agen (LLM menyusun skenario, agen memutuskan sendiri); saat ini terbatas larangan motor.
+// Layar awal. Prompt -> engine agen (LLM menyusun skenario, agen memutuskan sendiri); kebijakan apa pun di lingkungan kampus.
 // Profil siap pakai (backend/examples/*.json) tetap bisa dijalankan dengan engine aturan.
-const DEFAULT_PROMPT = 'Bagaimana jika sepeda motor dilarang masuk area kampus mulai semester depan?'
+const EXAMPLE_PROMPTS = [
+  'Bagaimana jika perkuliahan hybrid dijadikan permanen untuk semua mata kuliah?',
+  'Bagaimana jika asrama kampus menerapkan jam malam pukul 22.00?',
+  'Bagaimana jika kantin kampus wajib bebas plastik sekali pakai?',
+  'Bagaimana jika kehadiran minimal kuliah dinaikkan menjadi 90 persen?',
+  'Bagaimana jika sepeda motor dilarang masuk area kampus mulai semester depan?',
+]
+const DEFAULT_PROMPT = EXAMPLE_PROMPTS[0]
 
 export function ScenarioScreen() {
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT)
@@ -61,8 +68,22 @@ export function ScenarioScreen() {
         <button type="submit">Buat skenario</button>
       </form>
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
-        {promptError || 'Saat ini hanya skenario larangan atau pembatasan motor di kampus.'}
+        {promptError || 'Tulis kebijakan atau keputusan di lingkungan kampus yang bisa disetujui atau ditolak.'}
       </p>
+      <div className="examples" aria-label="Contoh skenario">
+        {EXAMPLE_PROMPTS.map((text) => (
+          <button
+            key={text}
+            type="button"
+            onClick={() => {
+              setPrompt(text)
+              setPromptError('')
+            }}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
       <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
       <form onSubmit={submit} className="chat-form">
         <select aria-label="Skenario" value={selected} onChange={(e) => setSelected(e.target.value)} disabled={profiles.length === 0}>

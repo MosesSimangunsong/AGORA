@@ -272,8 +272,54 @@ class ChatLLMTests(unittest.TestCase):
         profile, _ = gemini.compile_scenario("motor dilarang")
         self.assertEqual(profile["main_question"], PROFILE["main_question"])
 
+    def test_compile_accepts_a_topic_other_than_motor(self):
+        medicine = json.loads((Path(__file__).resolve().parents[1] / "examples" / "campus-medicine.json").read_text(encoding="utf-8"))
+        profile, _ = ChatLLM(self.client(json.dumps(medicine)), RateLimit(1000)).compile_scenario("kantin wajib bebas plastik")
+        self.assertEqual(profile["main_question"], medicine["main_question"])
+
+    def test_compile_prompt_is_not_locked_to_a_topic_and_shows_both_examples(self):
+        sent = []
+        def create(**kwargs):
+            sent.append(kwargs["messages"])
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(PROFILE)))])
+        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+        ChatLLM(client, RateLimit(1000)).compile_scenario("jam malam asrama")
+        system = sent[0][0]["content"]
+        self.assertNotIn("HANYA skenario", system)
+        self.assertIn("Larangan motor", system.replace("larangan motor", "Larangan motor"))
+        self.assertIn("campus-motor"[7:], system)
+        self.assertIn("obat resep", system)
+        self.assertIn("jam malam asrama", sent[0][1]["content"])
+
+    def test_compile_feeds_validation_error_back_and_gives_up_after_three_attempts(self):
+        sent = []
+        replies = ['{"main_question": "x"}'] * 3
+        def create(**kwargs):
+            sent.append(kwargs["messages"][1]["content"])
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=replies[len(sent) - 1]))])
+        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+        with self.assertRaises(LLMUnavailable):
+            ChatLLM(client, RateLimit(1000)).compile_scenario("jam malam asrama")
+        self.assertEqual(len(sent), 3)
+        self.assertNotIn("Perbaiki kesalahan", sent[0])
+        self.assertIn("Perbaiki kesalahan", sent[1])
+
+    def test_compile_retries_when_profile_is_valid_but_lopsided(self):
+        lopsided = json.loads(json.dumps(PROFILE))
+        for role in lopsided["roles"]:
+            role["impact"] = abs(role["impact"]) + 0.1
+        gemini = ChatLLM(self.client(json.dumps(lopsided), json.dumps(PROFILE)), RateLimit(1000))
+        profile, _ = gemini.compile_scenario("jam malam asrama")
+        self.assertTrue(any(role["impact"] < 0 for role in profile["roles"]))
+
+    def test_mock_picks_the_closest_example_or_refuses(self):
+        self.assertIn("motor", Mock().compile_scenario("larangan motor")[0]["main_question"])
+        self.assertIn("obat", Mock().compile_scenario("bolehkah bawa obat?")[0]["main_question"])
+        with self.assertRaises(LLMUnavailable):
+            Mock().compile_scenario("jam malam asrama")
+
     def test_compile_refusal_is_reported(self):
-        gemini = ChatLLM(self.client('{"error": "bukan soal motor"}'), RateLimit(1000))
+        gemini = ChatLLM(self.client('{"error": "bukan soal kampus"}'), RateLimit(1000))
         with self.assertRaises(LLMUnavailable):
             gemini.compile_scenario("harga beras")
 
