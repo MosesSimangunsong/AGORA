@@ -27,6 +27,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 .chat-form select { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 8px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 15px; }
 .note { color: #a7adb8; font-size: 12px; margin-top: 6px; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; width: min(640px, 100%); }
+.examples button { padding: 6px 10px; border-radius: 999px; border: 1px solid #2c313a; background: #181b21; color: #a7adb8; font-size: 12px; cursor: pointer; text-align: left; }
+.examples button:hover, .examples button:focus-visible { color: #fff; border-color: #5a6270; }
 .hud .dist-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 4px; background: #2c313a; }
 .hud .dist-bar span { transition: width 0.6s ease; }
 .hud .dist-legend { display: flex; gap: 12px; list-style: none; margin: 0; padding: 0; font-size: 12px; }

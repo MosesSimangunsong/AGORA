@@ -13,10 +13,45 @@ from pathlib import Path
 from openai import OpenAI
 
 from . import config
-from .population import validate_profile
+from .population import check_playable, validate_profile
 
 REQUEST_TIMEOUT_SECONDS = 30
-EXAMPLE_PROFILE = Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json"
+COMPILE_ATTEMPTS = 3  # percobaan pertama + dua kali minta perbaikan dari pesan validasi
+EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
+# Dua topik berbeda sebagai contoh bentuk: model harus mengarang peran, kepentingan, dan argumen yang sesuai topik, bukan menyalin.
+EXAMPLE_PROFILES = {
+    "motor": EXAMPLES_DIR / "campus-motor.json",
+    "obat": EXAMPLES_DIR / "campus-medicine.json",
+}
+# Kata kunci agar mode tiruan (tanpa LLM) tetap bisa memilih contoh yang paling dekat.
+MOCK_KEYWORDS = {"motor": ("motor",), "obat": ("obat", "resep", "medis", "dokter")}
+
+
+def load_example(key: str) -> dict:
+    return json.loads(EXAMPLE_PROFILES[key].read_text(encoding="utf-8"))
+
+
+def compile_system_prompt() -> str:
+    examples = "\n\n".join(
+        f"Contoh {number} (topik: {key}):\n{json.dumps(load_example(key), ensure_ascii=False)}"
+        for number, key in enumerate(EXAMPLE_PROFILES, 1)
+    )
+    return (
+        "Kamu menyusun profil skenario untuk simulasi masyarakat kampus sintetis (50 agen, 5 ronde). "
+        "Terima kebijakan atau keputusan APA PUN di lingkungan kampus yang bisa disetujui atau ditolak dan menyentuh "
+        "beberapa kelompok warga kampus (aturan, fasilitas, biaya, jadwal, perkuliahan, asrama, kantin, kegiatan, dan sejenisnya). "
+        'Balas {"error": "<alasan singkat dalam bahasa Indonesia>"} jika prompt: bukan tentang lingkungan kampus, '
+        "bukan kebijakan yang bisa disetujui atau ditolak, atau berisi kekerasan, SARA, politik praktis, atau hal berbahaya lainnya. "
+        "Selain itu balas HANYA JSON dengan struktur persis seperti contoh. "
+        "Contoh hanya menunjukkan BENTUK; topik, kepentingan, peran, dan argumen harus kamu susun sendiri sesuai prompt, jangan menyalin isi contoh. "
+        "Aturan isi: 3-5 kepentingan; 3-7 peran kampus yang nyata untuk topik itu dengan total count 50; "
+        "3-8 argumen dengan direction 1 (mendukung) dan -1 (menolak) yang sama-sama kuat dan masuk akal; "
+        "impact tiap peran -1..1 menurut seberapa diuntungkan (+) atau dirugikan (-) oleh kebijakan itu, harus ada yang positif dan yang negatif; "
+        "minimal satu argumen mendukung dan satu menolak dengan release_round 1 yang initial_holders-nya berisi role_id valid; "
+        "release_round 1-5, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, speech_style formal/informal; "
+        "main_question berupa pertanyaan, announcement berupa pengumuman kebijakan, dan keduanya tidak sama. "
+        f"Tulis dalam bahasa Indonesia.\n\n{examples}"
+    )
 
 
 class LLMUnavailable(RuntimeError):
@@ -95,23 +130,16 @@ class ChatLLM:
         return response.choices[0].message.content or ""
 
     def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
-        system = (
-            "Kamu menyusun profil skenario untuk simulasi masyarakat kampus sintetis. "
-            "Saat ini HANYA skenario tentang larangan atau pembatasan sepeda motor di kampus yang didukung. "
-            'Jika prompt di luar topik itu, balas {"error": "<alasan singkat>"}. '
-            "Selain itu balas HANYA JSON dengan struktur dan aturan yang sama persis seperti contoh: "
-            "3-5 kepentingan, 3-7 peran dengan total count 50, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
-            "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
-            "speech_style formal/informal. Tulis dalam bahasa Indonesia.\n"
-            f"Contoh:\n{EXAMPLE_PROFILE.read_text(encoding='utf-8')}"
-        )
+        system = compile_system_prompt()
         user, last_error = f"Prompt: {prompt}", None
-        for _ in range(2):  # satu kali minta ulang jika profil ditolak validasi
+        for _ in range(COMPILE_ATTEMPTS):  # pesan validasi dikirim balik supaya model memperbaiki profilnya
             try:
                 data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}"))
                 if "error" in data:
                     raise LLMUnavailable(f"Prompt ditolak: {data['error']}")
-                return validate_profile(data)
+                profile, corrections = validate_profile(data)
+                check_playable(profile)
+                return profile, corrections
             except LLMUnavailable:
                 raise
             except Exception as error:  # noqa: BLE001 - JSON rusak atau profil tidak valid
@@ -147,9 +175,15 @@ class Mock:
     name = "mock"
 
     def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
-        if "motor" not in prompt.lower():
-            raise LLMUnavailable("Prompt ditolak: saat ini hanya skenario larangan motor yang didukung.")
-        return validate_profile(json.loads(EXAMPLE_PROFILE.read_text(encoding="utf-8")))
+        # Tiruan tidak bisa menyusun skenario baru: ia hanya memilih contoh yang paling dekat dengan kata kunci prompt.
+        text = prompt.lower()
+        for key, words in MOCK_KEYWORDS.items():
+            if any(word in text for word in words):
+                return validate_profile(load_example(key))
+        raise LLMUnavailable(
+            "Prompt ditolak: mode tiruan (LLM_MOCK=1) hanya mengenali skenario contoh "
+            f"({', '.join(EXAMPLE_PROFILES)}). Kosongkan LLM_MOCK dan isi API key untuk skenario bebas."
+        )
 
     def decide(self, context: dict) -> dict:
         me, contacts = context["self"], context["contacts"]

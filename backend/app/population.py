@@ -159,6 +159,25 @@ def validate_profile(raw: dict) -> tuple[dict, list[str]]:
     return profile, corrections
 
 
+def check_playable(profile: dict) -> None:
+    """Syarat tambahan untuk profil buatan AI (profil tulisan tangan boleh lebih bebas, mis. semua argumen rilis ronde 5).
+
+    Dipakai setelah `validate_profile`; profil yang lolos format belum tentu bisa dimainkan.
+    """
+    if profile["main_question"].casefold() == profile["announcement"].casefold():
+        raise ValueError("main_question dan announcement tidak boleh sama persis.")
+    impacts = [role["impact"] for role in profile["roles"]]
+    if not (any(value > 0 for value in impacts) and any(value < 0 for value in impacts)):
+        raise ValueError("Peran harus memuat yang diuntungkan (impact > 0) dan yang dirugikan (impact < 0).")
+    for direction, side in ((1, "mendukung"), (-1, "menolak")):
+        if not any(arg["direction"] == direction and arg["release_round"] == 1 and arg["initial_holders"]
+                   for arg in profile["arguments"]):
+            raise ValueError(
+                f"Harus ada argumen {side} (direction {direction}) di release_round 1 "
+                "dengan initial_holders berisi peran yang valid, supaya ada yang bisa dibicarakan sejak ronde 1."
+            )
+
+
 def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[str, dict]]:
     """Bentuk casting visual dan state ronde nol dari profil tervalidasi dan PRNG milik run."""
     names = rng.sample(NAMES, POPULATION_SIZE)

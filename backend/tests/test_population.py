@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from random import Random
 
-from app.population import generate_population, stance_label, validate_profile
+from app.population import check_playable, generate_population, stance_label, validate_profile
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json"
@@ -49,6 +49,24 @@ class ProfileAndPopulationTests(unittest.TestCase):
                 mutate(raw)
                 with self.assertRaises(ValueError):
                     validate_profile(raw)
+
+    def test_playable_check_rejects_lopsided_profiles_but_accepts_the_examples(self):
+        for name in ("campus-motor", "campus-medicine"):
+            raw = json.loads((EXAMPLE.parent / f"{name}.json").read_text(encoding="utf-8"))
+            check_playable(validate_profile(raw)[0])
+        for mutate in (
+            lambda p: p.update(announcement=p["main_question"].upper()),
+            lambda p: [role.update(impact=abs(role["impact"]) + 0.1) for role in p["roles"]],
+            lambda p: [role.update(impact=-abs(role["impact"]) - 0.1) for role in p["roles"]],
+            lambda p: [a.update(release_round=2) for a in p["arguments"] if a["direction"] == -1],
+            lambda p: [a.update(initial_holders=[]) for a in p["arguments"] if a["direction"] == 1],
+        ):
+            with self.subTest(mutation=mutate):
+                raw = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+                mutate(raw)
+                profile, _ = validate_profile(raw)  # format tetap sah; hanya syarat permainan yang menolak
+                with self.assertRaises(ValueError):
+                    check_playable(profile)
 
     def test_rescaling_keeps_small_roles_represented(self):
         self.raw["roles"][0]["count"] = 100_000
