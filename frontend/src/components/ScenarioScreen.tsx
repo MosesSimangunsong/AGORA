@@ -47,6 +47,7 @@ export function ScenarioScreen() {
   const [layout, setLayout] = useState<Layout | null>(null)
   const [scanning, setScanning] = useState(false)
   const [agents, setAgents] = useState('') // kosong: AI memilih jumlah agen
+  const [suggested, setSuggested] = useState<number | null>(null) // saran dari foto; tidak mengalahkan jumlah di prompt
 
   useEffect(() => {
     fetchProfiles()
@@ -79,20 +80,22 @@ export function ScenarioScreen() {
     }
     useSimulation.getState().begin(text)
     // Denah hasil scan (yang mungkin sudah diedit) lebih tepat daripada foto mentah; foto dipakai bila scan gagal.
-    void startAgents(text, layout ? { layout, agents: count } : { image: photo, agents: count })
+    const agentsHint = count === null ? suggested : null
+    void startAgents(text, layout ? { layout, agents: count, agentsHint } : { image: photo, agents: count, agentsHint })
   }
 
   const runScan = (image: string) => {
     setScanning(true)
     setPhotoError('')
     setScan(null)
+    setSuggested(null)
     setLayout(null)
     scanPhoto(image)
       .then((result) => {
         setScan(result)
         setLayout(result.layout)
-        // Saran jumlah orang dari foto hanya mengisi kolom yang masih kosong, tidak menimpa ketikan pengguna.
-        if (result.population) setAgents((current) => current || String(result.population))
+        // Saran jumlah orang dari foto tidak mengisi kolom: kolom hanya untuk angka wajib yang diketik pengguna.
+        setSuggested(result.population ?? null)
       })
       .catch((err: Error) => setPhotoError(`${err.message} Foto tetap bisa dipakai langsung saat membuat skenario.`))
       .finally(() => setScanning(false))
@@ -114,6 +117,7 @@ export function ScenarioScreen() {
   const removePhoto = () => {
     setPhoto(null)
     setScan(null)
+    setSuggested(null)
     setLayout(null)
     setPhotoError('')
   }
@@ -148,7 +152,7 @@ export function ScenarioScreen() {
           inputMode="numeric"
           min={AGENTS_MIN}
           max={AGENTS_MAX}
-          placeholder="Agen: AI"
+          placeholder={suggested ? `Agen: AI (foto ±${suggested})` : 'Agen: AI'}
           title={`Jumlah agen ${AGENTS_MIN}-${AGENTS_MAX}. Kosongkan agar AI memilih sesuai besar tempat.`}
           aria-label={`Jumlah agen (${AGENTS_MIN}-${AGENTS_MAX}), kosongkan agar AI memilih`}
           value={agents}

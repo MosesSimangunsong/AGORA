@@ -26,12 +26,13 @@ _plans: OrderedDict[str, dict] = OrderedDict()
 
 
 def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None = None,
-                 agents: int | None = None) -> dict:
+                 agents: int | None = None, agents_hint: int | None = None) -> dict:
     """Prompt (dan foto tempat opsional) -> profil + scene plan (satu panggilan LLM). Dipakai ulang lewat `plan_id`.
 
     Fotonya tidak disimpan; yang disimpan hanya denah hasil bacaan AI.
     """
-    extra = {key: value for key, value in (("image", image), ("layout", layout), ("agents", agents)) if value is not None}
+    extra = {key: value for key, value in (("image", image), ("layout", layout), ("agents", agents),
+                                                  ("agents_hint", agents_hint)) if value is not None}
     profile, corrections = llm.compile_scenario(prompt, **extra)
     plan = {
         "plan_id": secrets.token_urlsafe(9), "prompt": prompt, "llm": llm.name, "photo": image is not None,

@@ -381,6 +381,22 @@ class ChatLLMTests(unittest.TestCase):
             ChatLLM(client, RateLimit(1000)).compile_scenario("motor dilarang")
         self.assertEqual(len(calls), 2)
 
+    def test_photo_estimate_is_only_a_hint(self):
+        sent = {}
+        def create(**kwargs):
+            sent.update(kwargs)
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"error": "cukup"}'))])
+        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+        gemini = ChatLLM(client, RateLimit(1000))
+        with self.assertRaises(LLMUnavailable):
+            gemini.compile_scenario("6 developer dan 4 PO", agents_hint=12)
+        system = sent["messages"][0]["content"]
+        self.assertIn("Perkiraan dari foto tempat: 12", system)
+        self.assertNotIn("WAJIB 12", system)
+        with self.assertRaises(LLMUnavailable):
+            gemini.compile_scenario("6 developer dan 4 PO", agents=20, agents_hint=12)
+        self.assertNotIn("Perkiraan dari foto", sent["messages"][0]["content"])
+
     def test_compile_refusal_is_reported(self):
         gemini = ChatLLM(self.client('{"error": "bukan soal motor"}'), RateLimit(1000))
         with self.assertRaises(LLMUnavailable):

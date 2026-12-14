@@ -102,6 +102,8 @@ class PlanRequest(BaseModel):
     image: str | None = Field(None, max_length=PHOTO_MAX_CHARS)
     layout: dict | None = None  # denah hasil scan yang sudah ditinjau pengguna; menggantikan foto
     agents: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)  # None: AI memilih
+    # Perkiraan jumlah orang dari scan foto: hanya petunjuk, kalah oleh jumlah yang disebut prompt.
+    agents_hint: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)
 
 
 class ScanRequest(BaseModel):
@@ -138,7 +140,8 @@ def agents_plan_with_photo(body: PlanRequest) -> dict:
         except ValueError as error:
             raise HTTPException(422, f"Denah tidak valid: {error}") from error
     try:
-        return compile_plan(body.prompt.strip(), make_llm(), None if layout else body.image, layout, body.agents)
+        return compile_plan(body.prompt.strip(), make_llm(), None if layout else body.image, layout, body.agents,
+                            body.agents_hint)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
 

@@ -62,17 +62,18 @@ export async function scanPhoto(image: string): Promise<ScanResult> {
  */
 export async function startAgents(
   prompt: string,
-  place: { image?: string | null; layout?: Layout | null; agents?: number | null } = {},
+  place: { image?: string | null; layout?: Layout | null; agents?: number | null; agentsHint?: number | null } = {},
   seed: number = Math.floor(Math.random() * 1_000_000),
 ) {
   stopEngine()
   const state = useSimulation.getState()
-  const { image = null, layout = null, agents = null } = place
+  const { image = null, layout = null, agents = null, agentsHint = null } = place
   state.setStatus(layout ? 'Menyusun skenario di tempat hasil scan...' : image ? 'Membaca foto dan menyusun skenario...' : 'Menyusun skenario dan merancang tempat...')
   let plan: AgentPlan
   try {
     // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
-    const count = agents ? { agents } : {}
+    // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
+    const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
     const res =
       image || layout
         ? await fetch('/api/agents/plan', {

@@ -69,7 +69,8 @@ MOCK_ROOM_OBJECTS = [
 POPULATION_GUIDE = (
     "`population` = jumlah agen {lo}-{hi} sesuai besar tempat dan berapa orang yang wajar ada di sana sekaligus: "
     "kafe, kedai, atau ruang kecil 10-20; kelas, kantor, atau aula 20-35; kampus, desa, pasar, atau kota 40-50. "
-    "Bila prompt menyebut jumlah orang atau agen (misalnya \"15 orang\"), pakai jumlah itu"
+    "Bila prompt menyebut jumlah orang atau agen (misalnya \"15 orang\"), pakai jumlah itu; bila prompt menyebut "
+    "jumlah per kelompok (misalnya 6 developer, 4 PO, dan 2 supervisor), population = jumlah semuanya (12)"
 ).format(lo=POPULATION_MIN, hi=POPULATION_MAX)
 
 
@@ -171,9 +172,11 @@ class ChatLLM:
                 time.sleep(RATE_LIMIT_RETRY_SECONDS)
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
-                         agents: int | None = None) -> tuple[dict, list[str]]:
+                         agents: int | None = None, agents_hint: int | None = None) -> tuple[dict, list[str]]:
         """Prompt -> profil skenario. `layout` (denah hasil scan yang sudah disetujui pengguna) dipakai apa adanya;
-        `agents` (jumlah agen pilihan pengguna) juga."""
+        `agents` (jumlah agen pilihan pengguna) juga. `agents_hint` (perkiraan dari foto) kalah oleh jumlah di prompt."""
+        hint = (f" Perkiraan dari foto tempat: {agents_hint} orang; pakai perkiraan itu HANYA bila prompt tidak "
+                "menyebut jumlah orang atau jumlah per kelompok." if agents_hint and not agents else "")
         system = (
             "Kamu menyusun profil skenario untuk simulasi masyarakat sintetis: satu kebijakan atau kejadian yang "
             "membuat orang setuju atau menolak. "
@@ -194,7 +197,7 @@ class ChatLLM:
             "argumen yang mewakili alasan kelompok itu dengan release_round 1 dan kelompok itu di initial_holders, "
             "supaya sejak ronde pertama setiap peran berbicara sesuai sikapnya; argumen yang tidak disebut prompt "
             "boleh muncul di ronde berikutnya.\n"
-            + (f"`population` WAJIB {agents} (pilihan pengguna).\n" if agents else f"{POPULATION_GUIDE}.\n")
+            + (f"`population` WAJIB {agents} (pilihan pengguna).\n" if agents else f"{POPULATION_GUIDE}.{hint}\n")
             + "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
             "situasi di prompt (bukan tempat umum), dengan nama tempat, landmark, label zona, jenis isi, dan warna yang "
             "khas. Misalnya kantor vendor software berbeda dari kantor bank atau kantor pemerintahan; tunjukkan itu "
@@ -306,7 +309,8 @@ class Mock:
     name = "mock"
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
-                         agents: int | None = None) -> tuple[dict, list[str]]:
+                         agents: int | None = None, agents_hint: int | None = None) -> tuple[dict, list[str]]:
+        # Mode tiruan tidak membaca jumlah dari prompt, jadi perkiraan foto (`agents_hint`) diabaikan.
         # Mode tiruan tidak bisa melihat foto: foto (atau denah hasil scan) apa pun dianggap ruangan.
         text = prompt.lower() + (" ruangan" if image or layout else "")
         for name, keywords in MOCK_TOPICS:
