@@ -7,12 +7,15 @@ import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
+from openai import RateLimitError
+
 from app import history
 from app.agents import ACTIVE_PER_ROUND, Decision, ROUNDS, friedkin_johnsen, simulate_agents
 from app.engine import casting
 from app.live import stream_agents, unsupported_numbers
 from app.llm import ChatLLM, LLMUnavailable, Mock, RateLimit, parse_json
 from app.replay import replay
+from app.scene import PROCEDURAL_EXAMPLE
 
 PROFILE = json.loads((Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json").read_text(encoding="utf-8"))
 
@@ -268,9 +271,33 @@ class ChatLLMTests(unittest.TestCase):
         self.assertEqual(parse_json('```json\n{"a": 1}\n```'), {"a": 1})
 
     def test_compile_retries_once_after_invalid_profile(self):
-        gemini = ChatLLM(self.client('{"main_question": "x"}', json.dumps(PROFILE)), RateLimit(1000))
+        designed = PROFILE | {"setting": "prosedural", "layout": PROCEDURAL_EXAMPLE}
+        gemini = ChatLLM(self.client('{"main_question": "x"}', json.dumps(designed)), RateLimit(1000))
         profile, _ = gemini.compile_scenario("motor dilarang")
         self.assertEqual(profile["main_question"], PROFILE["main_question"])
+        self.assertEqual(profile["setting"], "prosedural")
+
+    def test_compile_rejects_catalog_maps_and_asks_for_a_layout(self):
+        # Penyusun AI selalu merancang tempat sendiri; memilih map Blender yang sudah ada dianggap jawaban salah.
+        designed = PROFILE | {"setting": "prosedural", "layout": PROCEDURAL_EXAMPLE}
+        gemini = ChatLLM(self.client(json.dumps(PROFILE | {"setting": "sekolah"}), json.dumps(designed)), RateLimit(1000))
+        profile, _ = gemini.compile_scenario("motor dilarang")
+        self.assertEqual(profile["layout"]["name"], PROCEDURAL_EXAMPLE["name"])
+        only_catalog = ChatLLM(self.client(*[json.dumps(PROFILE | {"setting": "kantor"})] * 2), RateLimit(1000))
+        with self.assertRaises(LLMUnavailable):
+            only_catalog.compile_scenario("motor dilarang")
+
+    def test_compile_quota_error_is_explained_without_retrying(self):
+        calls = []
+        def create(**_):
+            calls.append(1)
+            error = RateLimitError.__new__(RateLimitError)  # tanpa respons HTTP; cukup jenis galatnya
+            Exception.__init__(error, "Error code: 429")
+            raise error
+        client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+        with self.assertRaisesRegex(LLMUnavailable, "Kuota API Gemini"):
+            ChatLLM(client, RateLimit(1000)).compile_scenario("motor dilarang")
+        self.assertEqual(len(calls), 1)
 
     def test_compile_refusal_is_reported(self):
         gemini = ChatLLM(self.client('{"error": "bukan soal motor"}'), RateLimit(1000))

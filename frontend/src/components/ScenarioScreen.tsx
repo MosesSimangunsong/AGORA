@@ -114,7 +114,7 @@ export function ScenarioScreen() {
         {promptError ||
           (photo
             ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'
-            : 'Tulis kebijakan atau kejadian apa saja. AI memakai map desa, kantor, sekolah, atau pusat kota bila cocok; kalau tidak, AI menulis denah dan map dibangun otomatis.')}
+            : 'Tulis kebijakan atau kejadian apa saja. AI merancang tempatnya sendiri sesuai situasi (luar ruangan atau di dalam ruangan), lalu map dibangun otomatis.')}
       </p>
       <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
       <form onSubmit={submit} className="chat-form">

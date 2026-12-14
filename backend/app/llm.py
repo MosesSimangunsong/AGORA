@@ -10,11 +10,11 @@ import time
 from collections import deque
 from pathlib import Path
 
-from openai import OpenAI
+from openai import OpenAI, RateLimitError
 
 from . import config
 from .population import validate_profile
-from .scene import catalog_for_prompt, with_scene
+from .scene import PROCEDURAL, layout_rules_for_prompt, with_scene
 
 REQUEST_TIMEOUT_SECONDS = 30
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
@@ -128,17 +128,18 @@ class ChatLLM:
             "3-5 kepentingan, 3-7 peran dengan total count 50, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
             "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
             "speech_style formal/informal. Tulis dalam bahasa Indonesia.\n"
-            "Pilih juga TEMPAT: `setting` WAJIB salah satu id di katalog berikut. Pakai map yang sudah ada bila tempatnya "
-            "memang cocok dengan situasi di prompt; bila tidak ada yang cocok, pakai \"prosedural\" dan tulis `layout` "
-            "yang menggambarkan tempat itu. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
-            "berada, salah satu dari center/north/south/east/west sesuai label zona tempat yang dipilih.\n"
-            f"Katalog tempat:\n{catalog_for_prompt()}\n"
-            "Bila pengguna melampirkan FOTO tempat, tempat diambil dari foto itu: pakai \"prosedural\", tentukan "
+            "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
+            "situasi di prompt (bukan tempat umum), dengan nama tempat, landmark, label zona, jenis isi, dan warna yang "
+            "khas. Misalnya kantor vendor software berbeda dari kantor bank atau kantor pemerintahan; tunjukkan itu "
+            "lewat jenis zona dan labelnya. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
+            "berada, salah satu dari center/north/south/east/west sesuai label zona di layout.\n"
+            f"Aturan layout: {layout_rules_for_prompt()}\n"
+            "Bila pengguna melampirkan FOTO tempat, tempat diambil dari foto itu: tentukan "
             "environment indoor bila foto di dalam ruangan, pilih jenis zona sesuai benda yang terlihat (meja, kursi, rak, "
             "sofa, ranjang, pohon, gedung), isi palette dengan warna dominan lantai/tanah, dinding, dan aksen di foto, "
             "pilih landmark bila ada benda pusat (podium, patung, air mancur), dan beri label zona sesuai bagian foto. "
             "Skenario tetap mengikuti teks prompt.\n"
-            f"Contoh:\n{json.dumps(example_with_scene('campus-motor'), ensure_ascii=False, indent=1)}"
+            f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit'), ensure_ascii=False, indent=1)}"
         )
         user, last_error = f"Prompt: {prompt}" + ("\n(Foto tempat terlampir.)" if image else ""), None
         for _ in range(2):  # satu kali minta ulang jika profil ditolak validasi
@@ -146,9 +147,16 @@ class ChatLLM:
                 data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}", image=image))
                 if "error" in data:
                     raise LLMUnavailable(f"Prompt ditolak: {data['error']}")
+                if data.get("setting") != PROCEDURAL:
+                    raise ValueError(f'setting harus "{PROCEDURAL}" dengan layout buatanmu sendiri.')
                 return validate_profile(data)
             except LLMUnavailable:
                 raise
+            except RateLimitError as error:  # mengulang hanya menghabiskan kuota yang sama
+                raise LLMUnavailable(
+                    "Kuota API Gemini sedang habis (429). Tunggu beberapa menit; bila tetap gagal, kuota harian "
+                    "habis dan pulih esok hari. Untuk mencoba alur tanpa kuota, pakai LLM_MOCK=1."
+                ) from error
             except Exception as error:  # noqa: BLE001 - JSON rusak atau profil tidak valid
                 last_error = str(error)
         raise LLMUnavailable(f"Gagal menyusun skenario dari prompt: {last_error}")

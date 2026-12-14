@@ -98,18 +98,22 @@ def zone_labels(setting: str) -> dict[str, str]:
 
 
 def catalog_for_prompt() -> str:
-    """Katalog ringkas untuk prompt penyusun skenario, termasuk aturan denah map prosedural."""
+    """Katalog map Blender + aturan denah prosedural (dokumentasi; penyusun skenario AI hanya memakai denah)."""
     lines = []
     for setting, entry in SETTINGS.items():
         zones = ", ".join(f"{zone} = {label}" for zone, label in zone_labels(setting).items())
         lines.append(f'- "{setting}": {entry["description"]} Zona: {zones}.')
+    lines.append(f'- "{PROCEDURAL}": {layout_rules_for_prompt()}')
+    return "\n".join(lines)
+
+
+def layout_rules_for_prompt() -> str:
+    """Aturan menulis `layout` map prosedural untuk prompt penyusun skenario."""
     kinds = "; ".join(f"{kind} = {text}" for kind, text in KINDS.items())
     indoor_kinds = "; ".join(f"{kind} = {text}" for kind, text in INDOOR_KINDS.items())
     landmarks = "; ".join(f"{kind} = {text}" for kind, (text, _) in LANDMARKS.items())
-    lines.append(
-        f'- "{PROCEDURAL}": dipakai bila tidak ada map di atas yang cocok dengan tempat di prompt '
-        "(misalnya kebun sawit, pelabuhan, pabrik, ruang rapat, aula, pusat data, bangsal rumah sakit). Wajib tambahkan "
-        '`layout`: {"name": "<nama tempat, maks 60 karakter>", "environment": "outdoor|indoor", '
+    return (
+        'Tulis `layout`: {"name": "<nama tempat, maks 60 karakter>", "environment": "outdoor|indoor", '
         '"ground": "<jenis tanah/lantai>", "landmark": "<landmark>", '
         '"palette": {"ground": "#rrggbb", "wall": "#rrggbb", "accent": "#rrggbb"}, '
         '"zones": {"center"|"north"|"south"|"east"|"west": {"label": "<maks 40 karakter>", "kind": "<jenis>"}}} '
@@ -119,7 +123,6 @@ def catalog_for_prompt() -> str:
         f"Landmark: {landmarks}. palette opsional: warna dominan lantai/tanah, dinding, dan aksen (perabot, karpet). "
         f"Contoh layout: {json.dumps(PROCEDURAL_EXAMPLE, ensure_ascii=False)}"
     )
-    return "\n".join(lines)
 
 
 def validate_scene(raw: dict, profile: dict, corrections: list[str]) -> None:
