@@ -14,9 +14,20 @@ from openai import OpenAI
 
 from . import config
 from .population import validate_profile
+from .scene import catalog_for_prompt, with_scene
 
 REQUEST_TIMEOUT_SECONDS = 30
-EXAMPLE_PROFILE = Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json"
+EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
+# Mode tiruan: kata kunci prompt -> profil contoh (dengan scene plan-nya). Urutan = prioritas.
+MOCK_TOPICS = (
+    ("campus-motor", ("motor",)),
+    ("campus-medicine", ("obat", "resep", "klinik")),
+    ("kantor-wfo", ("kantor", "wfo", "wfh", "karyawan")),
+)
+
+
+def example_with_scene(name: str) -> dict:
+    return with_scene(json.loads((EXAMPLES_DIR / f"{name}.json").read_text(encoding="utf-8")), name)
 
 
 class LLMUnavailable(RuntimeError):
@@ -96,14 +107,18 @@ class ChatLLM:
 
     def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
         system = (
-            "Kamu menyusun profil skenario untuk simulasi masyarakat kampus sintetis. "
-            "Saat ini HANYA skenario tentang larangan atau pembatasan sepeda motor di kampus yang didukung. "
-            'Jika prompt di luar topik itu, balas {"error": "<alasan singkat>"}. '
+            "Kamu menyusun profil skenario untuk simulasi masyarakat sintetis: satu kebijakan atau kejadian yang "
+            "membuat orang setuju atau menolak. "
+            'Jika prompt bukan skenario kebijakan atau kejadian yang bisa diperdebatkan sekelompok orang, balas {"error": "<alasan singkat>"}. '
             "Selain itu balas HANYA JSON dengan struktur dan aturan yang sama persis seperti contoh: "
             "3-5 kepentingan, 3-7 peran dengan total count 50, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
             "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
             "speech_style formal/informal. Tulis dalam bahasa Indonesia.\n"
-            f"Contoh:\n{EXAMPLE_PROFILE.read_text(encoding='utf-8')}"
+            "Pilih juga TEMPAT: `setting` WAJIB salah satu id di katalog berikut, yaitu tempat yang paling dekat dengan "
+            "situasi di prompt (tidak ada map lain). Setiap peran WAJIB punya `home_zone`: zona tempat peran itu "
+            "biasanya berada, salah satu dari center/north/south/east/west sesuai label zona tempat yang dipilih.\n"
+            f"Katalog tempat:\n{catalog_for_prompt()}\n"
+            f"Contoh:\n{json.dumps(example_with_scene('campus-motor'), ensure_ascii=False, indent=1)}"
         )
         user, last_error = f"Prompt: {prompt}", None
         for _ in range(2):  # satu kali minta ulang jika profil ditolak validasi
@@ -120,7 +135,7 @@ class ChatLLM:
 
     def decide(self, context: dict) -> dict:
         system = (
-            "Kamu memerankan SATU orang dalam simulasi masyarakat kampus. Putuskan tindakanmu ronde ini "
+            "Kamu memerankan SATU orang dalam simulasi masyarakat sintetis (tempatnya ada di self.place bila ada). Putuskan tindakanmu ronde ini "
             "hanya dari informasi yang kamu terima. Balas HANYA JSON: "
             '{"action": "idle|speak|approach|leave", "target_id": "<agent_id kenalan atau null>", '
             '"speech": "<1-2 kalimat, maks 200 karakter, kosong bila tidak bicara>", "argument_id": "<id argumen yang kamu ketahui atau null>", '
@@ -147,9 +162,11 @@ class Mock:
     name = "mock"
 
     def compile_scenario(self, prompt: str) -> tuple[dict, list[str]]:
-        if "motor" not in prompt.lower():
-            raise LLMUnavailable("Prompt ditolak: saat ini hanya skenario larangan motor yang didukung.")
-        return validate_profile(json.loads(EXAMPLE_PROFILE.read_text(encoding="utf-8")))
+        text = prompt.lower()
+        for name, keywords in MOCK_TOPICS:
+            if any(word in text for word in keywords):
+                return validate_profile(example_with_scene(name))
+        raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario motor, obat/klinik, dan kantor/WFO.")
 
     def decide(self, context: dict) -> dict:
         me, contacts = context["self"], context["contacts"]

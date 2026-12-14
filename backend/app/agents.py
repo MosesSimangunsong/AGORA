@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from .engine import _Run
 from .population import ZONES, stance_label, validate_profile
 from .replay import release_arguments
+from .scene import place_of
 
 ROUNDS = 5
 ACTIVE_PER_ROUND = 10  # 50 agen x 5 ronde: setiap agen rata-rata mendapat satu giliran memutuskan
@@ -134,7 +135,7 @@ class AgentRun(_Run):
                 "agent_id": agent_id, "name": me["display_name"], "role": me["role_label"],
                 "speech_style": me["speech_style"], "opinion": round(state["stance_score"] / 100, 2),
                 "stance": stance_label(state["stance_score"]), "emotion": state.get("emotion", "tenang"),
-                "zone": state["zone_id"],
+                "zone": state["zone_id"], **place_of(self.profile, state["zone_id"]),
             },
             "contacts": [  # urutan acak: bukan peringkat
                 {"agent_id": c, "name": self.agents[c]["display_name"], "role": self.agents[c]["role_label"],

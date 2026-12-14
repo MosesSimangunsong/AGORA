@@ -3,9 +3,13 @@
 from math import isfinite
 from random import Random
 
+from .scene import ZONE_IDS, validate_scene
+
 
 POPULATION_SIZE = 50
-ZONES = ("center", "north", "south", "east", "west")
+ZONES = ZONE_IDS
+# Bobot zona asal peran (scene plan) terhadap empat zona lain: sekitar 60% agen mulai di zona asalnya.
+HOME_ZONE_WEIGHT = 6
 APPEARANCES = ("casual", "formal", "uniform", "worker", "student")
 NAMES = (
     "Adel", "Adi", "Aji", "Alya", "Andi", "Anisa", "Arga", "Ayu", "Bagas", "Bayu",
@@ -156,6 +160,7 @@ def validate_profile(raw: dict) -> tuple[dict, list[str]]:
         })
     if len({argument["direction"] for argument in profile["arguments"]}) < 2:
         raise ValueError("Profil harus memuat argumen mendukung dan menolak.")
+    validate_scene(raw, profile, corrections)
     return profile, corrections
 
 
@@ -177,8 +182,12 @@ def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[st
                 for key, weight in role["interest_weights"].items()
             }
             score = round(impact * 60 + rng.uniform(-15, 15))
-            # Zona pusat (persimpangan) mendapat bobot dua untuk semua skenario.
-            zone = rng.choices(ZONES, weights=(2, 1, 1, 1, 1))[0]
+            # Tanpa zona asal: zona pusat (persimpangan) berbobot dua. Dengan zona asal dari scene plan, zona itu
+            # yang diunggulkan. Satu undian yang sama dipakai di kedua cabang, jadi urutan PRNG (dan hasil
+            # profil lama untuk seed yang sama) tidak berubah.
+            home = role.get("home_zone")
+            weights = [HOME_ZONE_WEIGHT if zone == home else 1 for zone in ZONES] if home else (2, 1, 1, 1, 1)
+            zone = rng.choices(ZONES, weights=weights)[0]
             states[agent_id] = {
                 "agent_id": agent_id,
                 "role_id": role["role_id"],

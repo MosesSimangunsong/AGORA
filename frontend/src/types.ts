@@ -52,8 +52,16 @@ export interface EngineRun {
   mode: string
   llm?: string // engine agen: 'gemini', 'openai', atau 'mock' (jawaban tiruan)
   seed: number
-  profile: { main_question: string; announcement?: string }
+  profile: { main_question: string; announcement?: string; setting?: string }
   agents: EngineAgent[]
+}
+
+/** Scene plan dari /api/agents/plan: profil skenario + tempat yang dipilih AI. */
+export interface AgentPlan {
+  plan_id: string
+  prompt: string
+  setting: string | null
+  place: string | null
 }
 
 export interface Distribution {

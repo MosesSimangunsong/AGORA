@@ -3,7 +3,7 @@ import { useSimulation } from '../store'
 import { fetchProfiles, startAgents, startEngine } from '../lib/engine'
 import type { DemoProfile } from '../types'
 
-// Layar awal. Prompt -> engine agen (LLM menyusun skenario, agen memutuskan sendiri); saat ini terbatas larangan motor.
+// Layar awal. Prompt -> engine agen (LLM menyusun skenario dan memilih tempat dari katalog map, agen memutuskan sendiri).
 // Profil siap pakai (backend/examples/*.json) tetap bisa dijalankan dengan engine aturan.
 const DEFAULT_PROMPT = 'Bagaimana jika sepeda motor dilarang masuk area kampus mulai semester depan?'
 
@@ -31,7 +31,7 @@ export function ScenarioScreen() {
       return
     }
     useSimulation.getState().begin(text)
-    startAgents(text)
+    void startAgents(text)
   }
 
   const submit = (e: FormEvent) => {
@@ -61,7 +61,7 @@ export function ScenarioScreen() {
         <button type="submit">Buat skenario</button>
       </form>
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
-        {promptError || 'Saat ini hanya skenario larangan atau pembatasan motor di kampus.'}
+        {promptError || 'Tulis kebijakan atau kejadian apa saja. AI memilih tempat yang paling cocok: desa, kantor, sekolah, atau pusat kota.'}
       </p>
       <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
       <form onSubmit={submit} className="chat-form">

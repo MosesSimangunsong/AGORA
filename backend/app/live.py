@@ -2,6 +2,8 @@
 
 import json
 import re
+import secrets
+from collections import OrderedDict
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -12,9 +14,32 @@ from .engine import casting, iter_simulate
 from . import history
 from .llm import LLMUnavailable
 from .population import validate_profile
+from .scene import SETTINGS
 
 PROFILE_DIR = config.ROOT_DIR / "backend" / "examples"
 MAX_SEED = 2**31 - 1
+# Scene plan yang sudah disusun LLM, menunggu stream-nya dibuka (setelah browser memuat map yang dipilih).
+# shortcut: disimpan di memori proses, jadi hilang bila backend di-restart; pindahkan ke SQLite bila perlu.
+PLAN_LIMIT = 32
+_plans: OrderedDict[str, dict] = OrderedDict()
+
+
+def compile_plan(prompt: str, llm) -> dict:
+    """Prompt -> profil + scene plan (satu panggilan LLM). Dipakai ulang oleh stream lewat `plan_id`."""
+    profile, corrections = llm.compile_scenario(prompt)
+    plan = {
+        "plan_id": secrets.token_urlsafe(9), "prompt": prompt, "llm": llm.name,
+        "setting": profile.get("setting"), "place": SETTINGS.get(profile.get("setting"), {}).get("label"),
+        "profile": profile, "profile_corrections": corrections,
+    }
+    _plans[plan["plan_id"]] = plan
+    while len(_plans) > PLAN_LIMIT:
+        _plans.popitem(last=False)
+    return plan
+
+
+def get_plan(plan_id: str) -> dict | None:
+    return _plans.get(plan_id)
 
 
 def demo_profiles() -> dict[str, Path]:
@@ -59,19 +84,22 @@ def unsupported_numbers(text: str, facts: dict) -> list[str]:
     return [n for n in found if not any(abs(abs(float(n.replace(",", "."))) - abs(a)) < 0.051 for a in allowed)]
 
 
-def stream_agents(prompt: str, seed: int, llm, db_path=None) -> Iterator[str]:
+def stream_agents(prompt: str, seed: int, llm, db_path=None, plan: dict | None = None) -> Iterator[str]:
     """Engine agen: `status`, `run`, `sim` per event, `done`; atau `failed` bila LLM tidak bisa dipakai.
 
     Setiap event disimpan ke SQLite (`history`) begitu terjadi; rekaman lengkap disimpan di akhir.
     shortcut: stream yang putus tidak bisa disambung ulang (run baru memanggil LLM lagi); hasil yang sudah
     tersimpan tetap bisa dibaca lewat /api/agents/runs. Tambahkan resume bila run jadi panjang.
     """
-    try:
-        yield sse("status", {"text": "Menyusun skenario dari prompt..."})
-        profile, corrections = llm.compile_scenario(prompt)
-    except LLMUnavailable as error:
-        yield sse("failed", {"text": str(error)})
-        return
+    if plan is not None:  # scene plan sudah disusun lewat /api/agents/plan: LLM tidak dipanggil lagi
+        prompt, profile, corrections = plan["prompt"], plan["profile"], plan["profile_corrections"]
+    else:
+        try:
+            yield sse("status", {"text": "Menyusun skenario dari prompt..."})
+            profile, corrections = llm.compile_scenario(prompt)
+        except LLMUnavailable as error:
+            yield sse("failed", {"text": str(error)})
+            return
     setup = {
         "mode": "agents", "llm": llm.name, "seed": seed, "profile": profile,
         "profile_corrections": corrections, "agents": casting(profile, seed),

@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config, history, simulation
 from .engine import casting
-from .live import MAX_SEED, demo_profiles, sse, stream_agents, stream_run
+from .live import MAX_SEED, compile_plan, demo_profiles, get_plan, sse, stream_agents, stream_run
 from .llm import LLMUnavailable, make_llm
 
 app = FastAPI(title="AGORA Backend")
@@ -75,14 +75,32 @@ def agent_run(run_id: int) -> dict:
     return run
 
 
+@app.get("/api/agents/plan")
+def agents_plan(prompt: str = Query(..., min_length=5, max_length=500)) -> dict:
+    """Prompt -> profil skenario + scene plan (tempat dan zona asal tiap peran), tanpa menjalankan simulasi.
+
+    Browser memakai `setting` untuk memuat map yang tepat, lalu membuka /api/agents/stream?plan=<plan_id>.
+    """
+    try:
+        return compile_plan(prompt.strip(), make_llm())
+    except LLMUnavailable as error:
+        raise HTTPException(422, str(error)) from error
+
+
 @app.get("/api/agents/stream")
 def agents_stream(
-    prompt: str = Query(..., min_length=5, max_length=500),
+    prompt: str | None = Query(None, min_length=5, max_length=500),
+    plan: str | None = Query(None, max_length=64),
     seed: int = Query(42, ge=0, le=MAX_SEED),
 ) -> StreamingResponse:
-    """Engine agen: prompt -> skenario (LLM) -> agen memutuskan lewat LLM -> event lewat SSE."""
+    """Engine agen: prompt (atau scene plan yang sudah disusun) -> agen memutuskan lewat LLM -> event lewat SSE."""
+    planned = get_plan(plan) if plan else None
     try:
-        stream = stream_agents(prompt.strip(), seed, make_llm())
+        if plan and planned is None:
+            raise LLMUnavailable("Rencana skenario sudah tidak ada (backend mungkin di-restart). Buat skenario lagi.")
+        if planned is None and not prompt:
+            raise LLMUnavailable("Isi prompt atau plan.")
+        stream = stream_agents((prompt or "").strip(), seed, make_llm(), plan=planned)
     except LLMUnavailable as error:  # dikirim sebagai event agar browser bisa menampilkan alasannya
         stream = iter([sse("failed", {"text": str(error)})])
     return StreamingResponse(
