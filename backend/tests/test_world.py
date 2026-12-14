@@ -402,7 +402,26 @@ class FreePlanTests(unittest.TestCase):
                 self.assertTrue(all(reached.values()), reached)
                 for zone in world["zones"].values():
                     for o in world["obstacles"]:
-                        self.assertGreater(obstacle_distance(*zone["center"], o), 1.0)
+                        self.assertGreater(obstacle_distance(*zone["center"], o), 0.85)
+
+    def test_zone_label_sits_next_to_the_objects_it_names(self):
+        labels = {"center": "Area Sofa dan Meja Kopi", "north": "Dinding TV dan Pohon Natal",
+                  "south": "Bagian Depan Ruangan", "east": "Dinding Kaca", "west": "Area Bar"}
+        data = layout("indoor", landmark="none") | {"objects": self.OBJECTS}
+        for zone, label in labels.items():
+            data["zones"][zone]["label"] = label
+        for population in (10, 15, 30, 50):
+            with self.subTest(population=population):
+                world = build_world(validate_layout(data)[0], "foto", population)
+                by = {p["kind"]: (p["x"], p["z"]) for p in world["props"]}
+                zones = world["zones"]
+                near = lambda zone, kind: math.dist(zones[zone]["center"], by[kind])
+                self.assertLess(near("center", "sofa_l"), near("center", "xmas_tree"))
+                self.assertLess(near("north", "tv"), near("north", "bar_table"))
+                self.assertLess(near("west", "bar_table"), near("west", "xmas_tree"))
+                centers = [z["center"] for z in zones.values()]
+                spread = min(math.dist(a, b) for i, a in enumerate(centers) for b in centers[i + 1:])
+                self.assertGreater(spread, 1.0)
 
     def test_objects_are_validated(self):
         data = layout("indoor") | {"objects": [{"type": "kursi_terbang", "x": 0.5, "z": 0.5},

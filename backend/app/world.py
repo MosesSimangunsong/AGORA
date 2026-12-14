@@ -753,22 +753,50 @@ class _Builder:
                     break
 
     def open_zone_anchors(self):
-        """Denah bebas: titik kumpul zona yang tertutup benda digeser ke lantai kosong terdekat di ruangan."""
+        """Denah bebas: titik kumpul zona di lantai kosong dekat benda yang disebut labelnya.
+
+        Label "Area Sofa dan Meja Kopi" -> titik dekat sofa dan meja kopi; label tanpa benda yang dikenal
+        (misalnya "Bagian Depan Ruangan") tetap di arahnya. Titik digeser ke lantai kosong terdekat yang cukup jauh
+        dari benda dan dari titik zona lain, supaya label tidak terlempar atau saling tumpuk.
+        """
         polys = [o["pts"] for o in self.obstacles if o["type"] == "poly"]
         lim_w, lim_d = self.half_w - ANCHOR_CLEAR, self.half_d - ANCHOR_CLEAR
-        clear = lambda x, z: all(_poly_distance(x, z, pts) >= ANCHOR_CLEAR for pts in polys)
-        for zone in self.zones.values():
-            cx, cz = zone["center"]
-            if clear(cx, cz):
-                continue
-            for step in range(1, 40):
-                dist = step * 0.25
-                spots = [(cx + dist * math.cos(a), cz + dist * math.sin(a)) for a in (k * math.pi / 8 for k in range(16))]
-                spots = [(x, z) for x, z in spots if abs(x) <= lim_w and abs(z) <= lim_d and clear(x, z)]
-                if spots:
-                    x, z = min(spots, key=lambda p: math.hypot(p[0] - cx, p[1] - cz))
-                    zone["center"] = [round(x, 2), round(z, 2)]
+        done: list[tuple[float, float]] = []
+
+        def clear(x, z, gap):
+            return (abs(x) <= lim_w and abs(z) <= lim_d
+                    and all(_poly_distance(x, z, pts) >= ANCHOR_CLEAR for pts in polys)
+                    and all(math.hypot(x - ox, z - oz) >= gap for ox, oz in done))
+
+        for name, zone in self.zones.items():
+            info = self.layout["zones"][name]
+            cx, cz = self.label_target(info["label"]) or self.label_target(info.get("seen", "")) or zone["center"]
+            spot = None
+            for gap in (ANCHOR_SPACING, ANCHOR_SPACING / 2, 0.0):  # ruangan sempit: jarak antarzona dilonggarkan
+                if clear(cx, cz, gap):
+                    spot = (cx, cz)
+                for step in range(1, 48):
+                    if spot:
+                        break
+                    dist = step * 0.25
+                    ring = [(cx + dist * math.cos(a), cz + dist * math.sin(a)) for a in ANCHOR_DIRECTIONS]
+                    ring = [p for p in ring if clear(*p, gap)]
+                    if ring:
+                        spot = min(ring, key=lambda p: math.hypot(p[0] - cx, p[1] - cz))
+                if spot:
                     break
+            if spot:
+                zone["center"] = [round(spot[0], 2), round(spot[1], 2)]
+            done.append(tuple(zone["center"]))
+
+    def label_target(self, text: str):
+        """Titik tengah benda di map yang disebut teks label (kata kunci OBJECT_WORDS), atau None."""
+        text = text.lower()
+        hits = [(p["x"], p["z"]) for p in self.props
+                if any(re.search(rf"\b{re.escape(word)}\b", text) for word in OBJECT_WORDS.get(p["kind"], ()))]
+        if not hits:
+            return None
+        return sum(x for x, _ in hits) / len(hits), sum(z for _, z in hits) / len(hits)
 
     def build(self) -> dict:
         if not self.indoor:  # di ruangan tidak ada jalur atau lingkaran di lantai yang tidak ada di tempat aslinya
@@ -817,7 +845,21 @@ OBJECT_GAP = 0.1
 NUDGES = [(0.0, 0.0)] + [(dist, k * math.pi / 4) for dist in (0.5, 1.0, 1.5, 2.2, 3.0) for k in range(8)]
 SOFT_OBJECTS = ("armchair",)  # benda yang diwarnai aksen palet (sofa memakai warna sendiri dari foto)
 HALL_HALF_WIDTH = 22.0
-ANCHOR_CLEAR = 1.2  # titik kumpul zona di denah bebas minimal sejauh ini dari benda  # ruangan selebar ini ke atas dianggap aula dan diberi tiang
+ANCHOR_CLEAR = 0.9  # titik kumpul zona di denah bebas minimal sejauh ini dari benda
+ANCHOR_DIRECTIONS = [k * math.pi / 24 for k in range(48)]  # cukup halus untuk celah sempit di samping benda
+ANCHOR_SPACING = 2.4  # dan sejauh ini dari titik zona lain (dilonggarkan bila ruangan sempit)
+# Kata di label zona hasil scan -> jenis benda yang dimaksud, untuk menaruh titik zona di dekat benda itu.
+OBJECT_WORDS = {
+    "sofa": ("sofa",), "sofa_l": ("sofa",), "armchair": ("kursi santai", "armchair"),
+    "coffee_table": ("meja kopi", "meja tamu"), "tv": ("tv", "televisi"), "desk": ("meja kerja", "komputer"),
+    "chairs": ("kursi",), "table": ("meja makan", "meja kafe"), "meeting_table": ("meja rapat",),
+    "counter": ("bar", "kasir", "dapur", "pantry", "counter", "meja layanan"), "bar_table": ("bar",),
+    "bar": ("bar", "kasir", "kopi"), "shelf": ("rak", "lemari"), "server": ("server",), "bed": ("ranjang", "kasur"),
+    "plant": ("tanaman",), "tall_plant": ("tanaman", "pohon hias"), "xmas_tree": ("natal",),
+    "floor_lamp": ("lampu berdiri",), "boxes": ("kardus",), "dispenser": ("dispenser", "kulkas"),
+    "printer": ("printer", "fotokopi"), "whiteboard": ("papan tulis",), "rug": ("karpet",),
+    "pendant_lamps": ("lampu gantung",),
+}  # ruangan selebar ini ke atas dianggap aula dan diberi tiang
 
 FILL_ORDER = ("water", "parking", "factory", "office", "building", "market", "houses", "park", "field", "plaza",
               "plantation", "forest")
