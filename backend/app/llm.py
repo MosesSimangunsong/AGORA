@@ -18,9 +18,11 @@ from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, with_
 from .world import validate_layout
 
 REQUEST_TIMEOUT_SECONDS = 30
-# Galat sementara (server 5xx, timeout, koneksi putus) dicoba ulang sekali setelah jeda singkat. Galat kuota
-# (429) tidak dicoba ulang: mengulang hanya menghabiskan kuota yang sama.
-RETRY_DELAY_SECONDS = 2.0
+# Galat sementara (server 5xx, timeout, koneksi putus) dicoba ulang dua kali dengan jeda yang makin panjang.
+# Galat 429 dicoba ulang sekali setelah jendela per menit sempat bergeser; bila kuota harian yang habis,
+# percobaan itu juga gagal dan pengguna mendapat pesan kuota.
+RETRY_DELAYS_SECONDS = (2.0, 6.0)
+RATE_LIMIT_RETRY_SECONDS = 15.0
 TRANSIENT_ERRORS = (InternalServerError, APIConnectionError)  # APITimeoutError turunan APIConnectionError
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 # Mode tiruan: kata kunci prompt -> profil contoh (dengan scene plan-nya). Urutan = prioritas.
@@ -142,11 +144,13 @@ class ChatLLM:
     def ask(self, system: str, user: str, schema: dict | None = None, image: str | None = None) -> str:
         """Satu panggilan chat. `image` (data URL) dikirim sebagai bagian pesan pengguna untuk model multimodal.
 
-        Galat sementara (TRANSIENT_ERRORS) dicoba ulang sekali; percobaan ulang ikut dihitung batas per menit.
+        Galat sementara (TRANSIENT_ERRORS) dicoba ulang sampai dua kali, galat 429 sekali; percobaan ulang ikut
+        dihitung batas per menit.
         """
         extra = {"response_format": {"type": "json_schema", "json_schema": {"name": "keputusan", "strict": True, "schema": schema}}} if schema else {}
         content = user if image is None else [{"type": "text", "text": user}, {"type": "image_url", "image_url": {"url": image}}]
-        for attempt in range(2):
+        retries, rate_retried = 0, False
+        while True:
             self.limit.wait()
             try:
                 response = self.client.chat.completions.create(
@@ -156,9 +160,15 @@ class ChatLLM:
                 )
                 return response.choices[0].message.content or ""
             except TRANSIENT_ERRORS:
-                if attempt == 1:
+                if retries == len(RETRY_DELAYS_SECONDS):
                     raise
-                time.sleep(RETRY_DELAY_SECONDS)
+                time.sleep(RETRY_DELAYS_SECONDS[retries])
+                retries += 1
+            except RateLimitError:
+                if rate_retried:
+                    raise
+                rate_retried = True
+                time.sleep(RATE_LIMIT_RETRY_SECONDS)
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
                          agents: int | None = None) -> tuple[dict, list[str]]:
@@ -177,6 +187,13 @@ class ChatLLM:
             "3-5 kepentingan, 3-7 peran dengan total count sama dengan population, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
             "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
             "speech_style formal/informal. Tulis dalam bahasa Indonesia.\n"
+            "Peran dan count WAJIB persis seperti yang disebut prompt (nama kelompok dan jumlahnya). SIKAP tiap kelompok "
+            "yang disebut prompt WAJIB diikuti: kelompok yang ingin/mendukung beri impact positif (0.3..1); yang ragu "
+            "beri impact negatif ringan (-0.2..-0.5); yang khawatir/keberatan/menolak beri impact negatif (-0.5..-1); "
+            "kelompok yang sikapnya tidak disebut boleh mendekati 0. Untuk setiap sikap yang disebut prompt, buat "
+            "argumen yang mewakili alasan kelompok itu dengan release_round 1 dan kelompok itu di initial_holders, "
+            "supaya sejak ronde pertama setiap peran berbicara sesuai sikapnya; argumen yang tidak disebut prompt "
+            "boleh muncul di ronde berikutnya.\n"
             + (f"`population` WAJIB {agents} (pilihan pengguna).\n" if agents else f"{POPULATION_GUIDE}.\n")
             + "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
             "situasi di prompt (bukan tempat umum), dengan nama tempat, landmark, label zona, jenis isi, dan warna yang "
@@ -211,7 +228,7 @@ class ChatLLM:
                 return validate_profile(data)
             except LLMUnavailable:
                 raise
-            except RateLimitError as error:  # mengulang hanya menghabiskan kuota yang sama
+            except RateLimitError as error:  # sudah dicoba ulang sekali di ask()
                 raise quota_error(error) from error
             except Exception as error:  # noqa: BLE001 - JSON rusak atau profil tidak valid
                 last_error = str(error)
