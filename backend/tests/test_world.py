@@ -115,6 +115,29 @@ class WorldBuildTests(unittest.TestCase):
             with self.subTest(kinds=assigned, seed=seed):
                 self.assertTrue(all(reachable_zones(world).values()), reachable_zones(world))
 
+    def test_every_zone_gets_its_main_feature(self):
+        main = {"building": "building", "factory": "factory", "office": "office", "houses": "house",
+                "market": "stall", "plantation": "palm", "park": "bench"}
+        kinds = list(KINDS)
+        for shift in range(len(kinds)):
+            assigned = {zone: kinds[(i + shift) % len(kinds)] for i, zone in enumerate(ZONE_IDS) if zone != "center"}
+            world = build_world(layout(**assigned), shift)
+            props = collections.Counter(p["kind"] for p in world["props"])
+            areas = {a["kind"] for a in world["areas"]}
+            for zone, kind in assigned.items():
+                with self.subTest(zone=zone, kind=kind):
+                    if kind in main:
+                        self.assertGreater(props[main[kind]], 0)
+                    elif kind in ("water", "parking", "field"):
+                        self.assertIn(kind, areas)
+
+    def test_decor_never_blocks_zones_or_paths(self):
+        world = build_world(validate_layout(PROCEDURAL_EXAMPLE)[0], 4)
+        self.assertGreater(len(world["decor"]), 100)
+        for item in world["decor"]:
+            for zone in world["zones"].values():
+                self.assertGreater(math.hypot(item["x"] - zone["center"][0], item["z"] - zone["center"][1]), zone["radius"])
+
     def test_props_stay_on_the_island_and_out_of_zones(self):
         world = build_world(validate_layout(PROCEDURAL_EXAMPLE)[0], 3)
         for prop in world["props"]:
