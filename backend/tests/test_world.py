@@ -12,7 +12,7 @@ from app.main import app
 from app.population import validate_profile
 from app.llm import example_with_scene
 from app.scene import PROCEDURAL, PROCEDURAL_EXAMPLE, place_of
-from app.world import (HALF_D, HALF_W, INDOOR_KINDS, KINDS, LANDMARKS, ZONE_IDS, _dist_to_segment, build_world,
+from app.world import (INDOOR_KINDS, KINDS, LANDMARKS, ZONE_IDS, _dist_to_segment, build_world,
                        layout_options, validate_layout)
 
 AGENT_CLEARANCE = 0.6  # radius agen (0,55) + margin navigasi frontend
@@ -44,10 +44,11 @@ def obstacle_distance(x, z, obstacle) -> float:
 
 def reachable_zones(world) -> dict[str, bool]:
     """BFS di grid seperti navigasi frontend: sel bebas bila pusatnya cukup jauh dari semua rintangan."""
-    nx, nz = int(2 * HALF_W / CELL), int(2 * HALF_D / CELL)
+    half_w, half_d = world["walk"]["halfWidth"], world["walk"]["halfDepth"]
+    nx, nz = int(2 * half_w / CELL), int(2 * half_d / CELL)
 
     def center(i, k):
-        return -HALF_W + (i + 0.5) * CELL, -HALF_D + (k + 0.5) * CELL
+        return -half_w + (i + 0.5) * CELL, -half_d + (k + 0.5) * CELL
 
     blocked = set()
     for o in world["obstacles"]:  # hanya sel di sekitar kotak pembatas rintangan yang perlu dihitung
@@ -57,12 +58,12 @@ def reachable_zones(world) -> dict[str, bool]:
             xs, zs = [p[0] for p in o["pts"]], [p[1] for p in o["pts"]]
             x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
         pad = AGENT_CLEARANCE + CELL
-        for i in range(max(0, int((x0 - pad + HALF_W) / CELL)), min(nx, int((x1 + pad + HALF_W) / CELL) + 1)):
-            for k in range(max(0, int((z0 - pad + HALF_D) / CELL)), min(nz, int((z1 + pad + HALF_D) / CELL) + 1)):
+        for i in range(max(0, int((x0 - pad + half_w) / CELL)), min(nx, int((x1 + pad + half_w) / CELL) + 1)):
+            for k in range(max(0, int((z0 - pad + half_d) / CELL)), min(nz, int((z1 + pad + half_d) / CELL) + 1)):
                 if (i, k) not in blocked and obstacle_distance(*center(i, k), o) < AGENT_CLEARANCE:
                     blocked.add((i, k))
     free = {(i, k) for i in range(nx) for k in range(nz)} - blocked
-    cell = lambda p: (int((p[0] + HALF_W) / CELL), int((p[1] + HALF_D) / CELL))
+    cell = lambda p: (int((p[0] + half_w) / CELL), int((p[1] + half_d) / CELL))
     # Pusat zona tengah bisa berisi landmark; agen berkumpul di cincin sekitarnya.
     center = world["zones"]["center"]
     start = cell((center["center"][0], center["center"][1] + center["radius"] * 0.75))
@@ -181,8 +182,8 @@ class WorldBuildTests(unittest.TestCase):
         for prop in world["props"]:
             if prop["kind"] == "landmark":  # satu-satunya benda yang sengaja berdiri di pusat zona tengah
                 continue
-            self.assertLessEqual(abs(prop["x"]), HALF_W)
-            self.assertLessEqual(abs(prop["z"]), HALF_D)
+            self.assertLessEqual(abs(prop["x"]), world["walk"]["halfWidth"])
+            self.assertLessEqual(abs(prop["z"]), world["walk"]["halfDepth"])
             for zone in world["zones"].values():
                 gap = math.hypot(prop["x"] - zone["center"][0], prop["z"] - zone["center"][1]) - zone["radius"]
                 self.assertGreater(gap, 0.5, prop)
@@ -245,6 +246,59 @@ class ScanLayoutTests(unittest.TestCase):
                 data = layout(env)
                 data["zones"]["east"]["kind"] = kind
                 validate_layout(data)  # tidak melempar
+
+
+class RoomTests(unittest.TestCase):
+    """Ruangan (indoor) lebih kecil daripada pulau luar ruangan, ukurannya ikut isi, perabotnya berbaris lurus."""
+
+    @staticmethod
+    def room(amount="some", kind="desks"):
+        data = layout("indoor", **{z: kind for z in ZONE_IDS if z != "center"})
+        for zone in ZONE_IDS[1:]:
+            data["zones"][zone]["amount"] = amount
+        return build_world(data, f"ruang-{amount}-{kind}")
+
+    @staticmethod
+    def owned(world, name, unit="desk"):
+        """Perabot `unit` yang zona luar terdekatnya adalah `name`."""
+        outer = {n: z for n, z in world["zones"].items() if n != "center"}
+        near = lambda p: min(outer, key=lambda n: math.hypot(p["x"] - outer[n]["center"][0], p["z"] - outer[n]["center"][1]))
+        return [p for p in world["props"] if p["kind"] == unit and near(p) == name]
+
+    def test_rooms_are_smaller_than_islands_and_grow_with_content(self):
+        outdoor = build_world(layout(), "luar")["walk"]
+        sizes = [self.room(a)["walk"]["halfWidth"] for a in ("few", "some", "many")]
+        self.assertLess(sizes[-1], outdoor["halfWidth"])
+        self.assertEqual(sizes, sorted(set(sizes)))
+
+    def test_zones_move_with_the_room(self):
+        world = self.room("few")
+        north, east = world["zones"]["north"]["center"], world["zones"]["east"]["center"]
+        self.assertLess(abs(north[1]), world["walk"]["halfDepth"] - world["zones"]["north"]["radius"])
+        self.assertLess(abs(east[0]), world["walk"]["halfWidth"] - world["zones"]["east"]["radius"])
+
+    def test_furniture_stands_in_straight_rows(self):
+        world = self.room("some")
+        (cx, cz) = world["zones"]["north"]["center"]
+        desks = self.owned(world, "north")
+        rows = collections.Counter(p["z"] for p in desks)
+        self.assertGreaterEqual(max(rows.values()), 4, rows)  # beberapa meja berbagi satu garis deret
+        for desk in desks:  # sejajar sumbu: menghadap utara atau selatan saja
+            self.assertAlmostEqual(math.sin(desk["rot"]), 0.0, places=3)
+
+    def test_furniture_faces_its_zone(self):
+        world = self.room("some")
+        (cx, cz) = world["zones"]["north"]["center"]
+        for desk in (p for p in self.owned(world, "north") if abs(p["z"] - cz) > 1):
+            front_z = math.cos(desk["rot"])  # arah depan (+z lokal) di sumbu z dunia
+            self.assertGreater(front_z * (cz - desk["z"]), 0, desk)
+
+    def test_rooms_of_every_kind_and_density_stay_reachable(self):
+        for kind in INDOOR_KINDS:
+            for amount in ("few", "many"):
+                with self.subTest(kind=kind, amount=amount):
+                    reached = reachable_zones(self.room(amount, kind))
+                    self.assertTrue(all(reached.values()), reached)
 
 
 class ScanEndpointTests(unittest.TestCase):

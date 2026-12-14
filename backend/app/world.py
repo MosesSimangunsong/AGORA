@@ -80,6 +80,10 @@ HALF_W, HALF_D = 34.0, 28.0
 # Posisi zona sama untuk semua map prosedural (pola map kantor): utara = -z, timur = +x.
 ZONE_POS = {"center": (0.0, 0.0, 5.0), "north": (0.0, -15.0, 4.6), "south": (0.0, 15.0, 4.6),
             "east": (20.0, 0.0, 4.6), "west": (-20.0, 0.0, 4.6)}
+# Ruangan (indoor) jauh lebih kecil daripada pulau luar ruangan, dan ukurannya ikut kepadatan isinya:
+# (setengah lebar, setengah dalam, jarak zona utara/selatan, jarak zona timur/barat) per ukuran ruangan.
+ROOM_SIZES = {"compact": (20.0, 16.5, 10.5, 14.0), "normal": (23.0, 19.0, 11.5, 16.0), "roomy": (26.5, 21.5, 13.0, 18.5)}
+ROOM_RADIUS = {"center": 4.2, "other": 3.4}
 EDGE = 1.5  # jarak benda dari tepi pulau
 PATH_CLEAR = 1.9  # setengah lebar lorong zona tengah -> zona lain yang tidak boleh berisi benda
 ZONE_MARGIN = 1.0  # jarak benda dari lingkaran zona
@@ -175,14 +179,32 @@ def _rect(x, z, w, d, rot) -> list[list[float]]:
     return pts
 
 
+def room_size(layout: dict) -> str:
+    """Ukuran ruangan dari kepadatan empat zona luar: banyak zona padat -> lapang, banyak zona sepi -> rapat."""
+    score = sum({"few": -1, "some": 0, "many": 1}[layout["zones"][z].get("amount", "some")]
+                for z in ZONE_IDS if z != "center")
+    return "compact" if score <= -2 else "roomy" if score >= 1 else "normal"
+
+
+def zone_positions(layout: dict) -> tuple[float, float, dict]:
+    """(setengah lebar, setengah dalam, posisi zona) untuk denah ini."""
+    if layout.get("environment") != "indoor":
+        return HALF_W, HALF_D, ZONE_POS
+    half_w, half_d, ns, ew = ROOM_SIZES[room_size(layout)]
+    c, o = ROOM_RADIUS["center"], ROOM_RADIUS["other"]
+    return half_w, half_d, {"center": (0.0, 0.0, c), "north": (0.0, -ns, o), "south": (0.0, ns, o),
+                            "east": (ew, 0.0, o), "west": (-ew, 0.0, o)}
+
+
 class _Builder:
     def __init__(self, layout: dict, seed: int):
         self.rng = Random(seed)
         self.layout = layout
         self.indoor = layout.get("environment") == "indoor"
+        self.half_w, self.half_d, positions = zone_positions(layout)
         self.zones = {z: {"center": [x, zz], "radius": r, "label": layout["zones"][z]["label"],
                           "kind": layout["zones"][z]["kind"], "amount": layout["zones"][z].get("amount", "some")}
-                      for z, (x, zz, r) in ZONE_POS.items()}
+                      for z, (x, zz, r) in positions.items()}
         self.paths = [((0.0, 0.0), tuple(self.zones[z]["center"])) for z in ZONE_IDS if z != "center"]
         self.taken: list[tuple[float, float, float]] = []  # lingkaran pembatas benda yang sudah ditaruh
         self.props: list[dict] = []
@@ -191,7 +213,7 @@ class _Builder:
         self.decor: list[dict] = []
 
     def free(self, x, z, r) -> bool:
-        if abs(x) > HALF_W - EDGE - r or abs(z) > HALF_D - EDGE - r:
+        if abs(x) > self.half_w - EDGE - r or abs(z) > self.half_d - EDGE - r:
             return False
         for zone in self.zones.values():
             cx, cz = zone["center"]
@@ -209,8 +231,9 @@ class _Builder:
         self.obstacles.append({"type": "circle", "x": round(x, 3), "z": round(z, 3), "r": round(r, 3)})
         return True
 
-    def put_box(self, kind, x, z, w, d, rot, h, **extra) -> bool:
-        r = math.hypot(w, d) / 2
+    def put_box(self, kind, x, z, w, d, rot, h, bound=None, **extra) -> bool:
+        """`bound`: radius lingkaran pembatas; bawaannya lingkaran luar kotak (aman untuk segala arah)."""
+        r = bound if bound is not None else math.hypot(w, d) / 2
         if not self.free(x, z, r):
             return False
         self.taken.append((x, z, r))
@@ -286,6 +309,45 @@ class _Builder:
                 x, z = cx + math.cos(angle) * dist, cz + math.sin(angle) * dist
                 self.put_box(kind, x, z, w, d, self.facing(x, z, cx, cz), h, **extra)
 
+    # Lorong antarderet dan antarperabot dalam satu deret: cukup untuk agen (radius 0,55 + margin navigasi).
+    AISLE = 1.4
+
+    def rows(self, name, zone, unit, size, rows, per_row, h, **extra):
+        """Perabot berbaris lurus berlorong (pola kelas/kantor) di sekitar zona, di wilayah zona itu sendiri.
+
+        Deret sejajar sisi zona yang menghadap pusat ruangan; tiap perabot menghadap ke zona (perabot sejajar
+        zona menghadap pusat ruangan). Yang terdekat ke zona ditaruh dulu sampai jumlahnya sesuai kepadatan.
+        """
+        (cx, cz), radius = zone["center"], zone["radius"]
+        w, d = size
+        bound = max(w, d) / 2 + 0.05  # kotak sejajar sumbu: lingkaran dalam + sedikit, lorong menutup sisanya
+        along = max(w + self.AISLE, 2 * bound + 0.35)
+        across = max(d + self.AISLE, 2 * bound + 0.35)
+        sideways = abs(cx) > abs(cz)  # zona timur/barat: deret membujur utara-selatan
+        # Wilayah zona = bagian ruangan yang lebih dekat ke zona ini daripada ke zona lain yang juga berisi deret
+        # perabot. Zona tengah dan zona berisi sedikit benda (open, plants, meja tunggal) tidak memesan wilayah:
+        # benturan dengan isinya cukup dicegah oleh free().
+        others = [z for n, z in self.zones.items() if n not in (name, "center") and z["kind"] in INDOOR_UNITS]
+        spots = []
+        for i in range(-12, 13):
+            for j in range(-8, 9):
+                u, v = (i + 0.5) * along, j * across
+                x, z = (cx + v, cz + u) if sideways else (cx + u, cz + v)
+                gap = math.hypot(x - cx, z - cz) - radius
+                if gap > 12 or any(math.hypot(x - o["center"][0], z - o["center"][1]) - o["radius"] < gap for o in others):
+                    continue  # terlalu jauh, atau lebih dekat ke zona lain
+                if j:
+                    facing = 0.0 if j < 0 else math.pi  # menghadap ke deret zona
+                else:  # sejajar zona: menghadap pusat ruangan
+                    facing = 0.0 if (cz if not sideways else cx) < 0 else math.pi
+                rot = facing + (math.pi / 2 if sideways else 0.0)
+                spots.append((gap, x, z, rot))
+        want, placed = self.count(zone, rows * per_row), 0
+        for _, x, z, rot in sorted(spots):
+            if placed >= want:
+                break
+            placed += self.put_box(unit, x, z, w, d, rot, h, bound=bound, **extra)
+
     def fill_indoor(self, name, zone):
         kind, (cx, cz), radius, rng = zone["kind"], zone["center"], zone["radius"], self.rng
         self.areas.append({"kind": "rug", "shape": "circle", "x": cx, "z": cz, "r": radius + 0.6})
@@ -313,7 +375,7 @@ class _Builder:
                 self.put_round("planter", cx + math.cos(angle) * dist, cz + math.sin(angle) * dist, 0.5)
             return
         if spec:
-            self.arc(zone, *spec, color=color)
+            self.rows(name, zone, *spec, color=color)
         elif kind in ("meeting", "counter"):
             w, d, h = (7.0, 2.4, 0.78) if kind == "meeting" else (8.0, 1.2, 1.1)
             unit = "meeting_table" if kind == "meeting" else "counter"
@@ -452,7 +514,7 @@ class _Builder:
 
     def add_decor(self, kind, x, z, size, **extra) -> bool:
         """Hiasan tanpa rintangan: di pulau, di luar zona, lorong, dan benda yang sudah ada."""
-        if abs(x) > HALF_W - 0.5 or abs(z) > HALF_D - 0.5:
+        if abs(x) > self.half_w - 0.5 or abs(z) > self.half_d - 0.5:
             return False
         if any(math.hypot(x - zx, z - zz) < zone["radius"] + 0.4
                for zone in self.zones.values() for zx, zz in [zone["center"]]):
@@ -475,7 +537,7 @@ class _Builder:
             for _ in range(count * 2):
                 if count <= 0:
                     break
-                x, z = rng.uniform(-HALF_W, HALF_W), rng.uniform(-HALF_D, HALF_D)
+                x, z = rng.uniform(-self.half_w, self.half_w), rng.uniform(-self.half_d, self.half_d)
                 size = {"tuft": (0.25, 0.5), "flower": (0.18, 0.3), "rock": (0.2, 0.55), "bush": (0.45, 0.8)}[kind]
                 extra = {"color": rng.choice(FLOWER_COLORS)} if kind == "flower" else {}
                 count -= self.add_decor(kind, x, z, round(rng.uniform(*size), 2), **extra)
@@ -486,17 +548,20 @@ class _Builder:
         Di dalam ruangan: tiang penyangga berpola grid dan beberapa pot tanaman.
         """
         if self.indoor:
-            for gx in range(-30, 31, 12):
-                for gz in range(-24, 25, 12):
-                    self.put_round("pillar", float(gx), float(gz), 0.45)
-            for _ in range(30):
-                self.put_round("planter", self.rng.uniform(-HALF_W, HALF_W), self.rng.uniform(-HALF_D, HALF_D), 0.45)
+            # Tiang di sudut-sudut petak 3 x 3 (ruangan besar ditopang, bukan hutan tiang) dan beberapa pot.
+            for gx in (-1, 1):
+                for gz in (-1, 1):
+                    for k in (1, 2):
+                        self.put_round("pillar", gx * self.half_w * k / 3, gz * self.half_d * k / 3, 0.45)
+            for _ in range(12):
+                self.put_round("planter", self.rng.uniform(-self.half_w, self.half_w),
+                               self.rng.uniform(-self.half_d, self.half_d), 0.45)
             return
         plantation = sum(z["kind"] == "plantation" for z in self.zones.values())
         # Kawasan berlantai keras (kota) lebih lapang daripada desa berumput.
         tries = {"grass": 260, "dirt": 220, "sand": 140, "paved": 110}[self.layout["ground"]]
         for _ in range(tries):
-            x, z = self.rng.uniform(-HALF_W, HALF_W), self.rng.uniform(-HALF_D, HALF_D)
+            x, z = self.rng.uniform(-self.half_w, self.half_w), self.rng.uniform(-self.half_d, self.half_d)
             if self.rng.random() < 0.2 * plantation:
                 self.put_round("palm", x, z, 0.5, h=round(self.rng.uniform(4.5, 7.5), 2))
             else:
@@ -523,7 +588,7 @@ class _Builder:
             "landmark": self.layout.get("landmark", "none"),
             "palette": self.layout.get("palette", {}),
             "wall_items": self.layout.get("wall_items", []),
-            "walk": {"halfWidth": HALF_W, "halfDepth": HALF_D},
+            "walk": {"halfWidth": self.half_w, "halfDepth": self.half_d},
             "zones": {name: {"center": z["center"], "radius": z["radius"], "label": z["label"], "kind": z["kind"]}
                       for name, z in self.zones.items()},
             "plaza": {"center": center["center"], "radius": center["radius"], "label": center["label"]},

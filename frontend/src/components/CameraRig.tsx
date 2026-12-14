@@ -6,9 +6,13 @@ import { MOUSE, TOUCH } from 'three'
 import { useSimulation } from '../store'
 import { crowd } from '../lib/crowd'
 import { useNav } from '../lib/navigation'
+import { MAP_THEME } from '../lib/mapTheme'
 
 const MARGIN = 2 // titik pandang boleh sedikit melewati tepi area jalan
 const FOLLOW_SPEED = 4 // seberapa cepat kamera menyusul orang yang diikuti
+// Ukuran pulau map prosedural luar ruangan (backend/app/world.py HALF_W, HALF_D), patokan jarak kamera awal.
+const ISLAND_HALF_WIDTH = 34
+const ISLAND_HALF_DEPTH = 28
 
 /**
  * Kamera ala strategi (seperti Clash of Clans): geser bebas ke seluruh map, bukan berputar mengelilingi satu titik.
@@ -47,6 +51,19 @@ export function CameraRig() {
   useEffect(() => {
     gl.domElement.style.touchAction = 'none'
   }, [gl])
+
+  // Map prosedural yang lebih kecil dari pulau penuh (ruangan dalam gedung): kamera awal mendekat seimbang,
+  // arah pandangnya tetap. Sekali saja per map, sebelum pengguna sempat menggeser.
+  const fitted = useRef(false)
+  useEffect(() => {
+    const c = controls.current
+    if (!c || !nav || fitted.current || !MAP_THEME.procedural) return
+    fitted.current = true
+    const k = Math.max(nav.halfWidth / ISLAND_HALF_WIDTH, nav.halfDepth / ISLAND_HALF_DEPTH)
+    if (k >= 1) return
+    camera.position.sub(c.target).multiplyScalar(Math.max(k * 1.1, 0.45)).add(c.target)
+    c.update()
+  }, [nav, camera])
 
   useFrame((_, delta) => {
     const c = controls.current
