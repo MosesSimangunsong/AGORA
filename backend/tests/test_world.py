@@ -13,7 +13,7 @@ from app.population import validate_profile
 from app.llm import example_with_scene
 from app.scene import PROCEDURAL, PROCEDURAL_EXAMPLE, place_of
 from app.world import (HALF_D, HALF_W, INDOOR_KINDS, KINDS, LANDMARKS, ZONE_IDS, _dist_to_segment, build_world,
-                       validate_layout)
+                       layout_options, validate_layout)
 
 AGENT_CLEARANCE = 0.6  # radius agen (0,55) + margin navigasi frontend
 CELL = 0.5
@@ -198,6 +198,84 @@ class WorldBuildTests(unittest.TestCase):
 
 
 @mock.patch("app.config.LLM_MOCK", True)
+class ScanLayoutTests(unittest.TestCase):
+    """Isian tambahan dari scan foto: kepadatan, catatan bagian foto, dan benda dinding."""
+
+    def test_amount_seen_and_wall_items_are_validated(self):
+        data = layout("indoor")
+        data["zones"]["north"] |= {"amount": "banyak", "seen": "x" * 300}
+        data["wall_items"] = ["whiteboard", "jendela", "whiteboard", "clock"]
+        result, corrections = validate_layout(data)
+        self.assertEqual(result["zones"]["north"]["amount"], "some")
+        self.assertEqual(len(result["zones"]["north"]["seen"]), 120)
+        self.assertEqual(result["wall_items"], ["whiteboard", "clock"])
+        self.assertEqual(len(corrections), 3)
+
+    def test_density_changes_how_much_is_placed(self):
+        def placed(amount, kind, unit, environment):
+            data = layout(environment, north=kind)
+            data["zones"]["north"]["amount"] = amount
+            return sum(1 for p in build_world(data, "kepadatan")["props"] if p["kind"] == unit)
+        for kind, unit, env in (("houses", "house", "outdoor"), ("market", "stall", "outdoor"),
+                                ("desks", "desk", "indoor"), ("seating", "chairs", "indoor")):
+            with self.subTest(kind=kind):
+                few, some, many = (placed(a, kind, unit, env) for a in ("few", "some", "many"))
+                self.assertLess(few, some)
+                self.assertLess(some, many)
+
+    def test_dense_zones_stay_reachable(self):
+        for env, kinds in (("outdoor", KINDS), ("indoor", INDOOR_KINDS)):
+            for kind in kinds:
+                with self.subTest(env=env, kind=kind):
+                    data = layout(env, **{z: kind for z in ZONE_IDS if z != "center"})
+                    for zone in data["zones"].values():
+                        zone["amount"] = "many"
+                    reached = reachable_zones(build_world(data, f"padat-{kind}"))
+                    self.assertTrue(all(reached.values()), reached)
+
+    def test_wall_items_reach_the_world(self):
+        data = layout("indoor")
+        data["wall_items"] = ["screen", "logo"]
+        self.assertEqual(build_world(validate_layout(data)[0], "dinding")["wall_items"], ["screen", "logo"])
+
+    def test_options_match_validation(self):
+        options = layout_options()
+        for env in options["environments"]:
+            for kind in options["kinds"][env]:
+                data = layout(env)
+                data["zones"]["east"]["kind"] = kind
+                validate_layout(data)  # tidak melempar
+
+
+class ScanEndpointTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+
+    def test_scan_then_plan_with_the_edited_layout(self):
+        scan = self.client.post("/api/agents/scan", json={"image": "data:image/png;base64,iVBORw0K"})
+        self.assertEqual(scan.status_code, 200)
+        body = scan.json()
+        self.assertTrue(body["summary"])
+        self.assertIn("wall_items", body["options"])
+        edited = body["layout"]
+        edited["zones"]["north"] |= {"label": "Papan tulis kelas", "amount": "many"}
+        plan = self.client.post("/api/agents/plan", json={"prompt": "Bagaimana jika rapat wajib tiap pagi?", "layout": edited})
+        self.assertEqual(plan.status_code, 200)
+        self.assertTrue(plan.json()["scanned"])
+        world = self.client.get(f"/api/agents/world/{plan.json()['plan_id']}").json()
+        self.assertEqual(world["zones"]["north"]["label"], "Papan tulis kelas")
+        self.assertEqual(world["wall_items"], edited["wall_items"])
+
+    def test_scan_needs_an_image_data_url(self):
+        self.assertEqual(self.client.post("/api/agents/scan", json={"image": "file:///foto.jpg"}).status_code, 422)
+
+    def test_plan_with_a_broken_layout_is_refused(self):
+        broken = {"name": "x", "environment": "indoor", "zones": {"center": {"label": "a", "kind": "kebun"}}}
+        res = self.client.post("/api/agents/plan", json={"prompt": "Bagaimana jika rapat wajib tiap pagi?", "layout": broken})
+        self.assertEqual(res.status_code, 422)
+        self.assertIn("Denah tidak valid", res.json()["detail"])
+
+
 class ProceduralPlanTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)

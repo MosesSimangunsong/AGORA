@@ -1,7 +1,7 @@
 import { Director } from './director'
 import { MAP_THEME, PROCEDURAL_MAP, PROCEDURAL_WORLD, hasMapTheme } from './mapTheme'
 import { useSimulation } from '../store'
-import type { AgentPlan, DemoProfile, EngineEvent, EngineReport, EngineRun } from '../types'
+import type { AgentPlan, DemoProfile, EngineEvent, EngineReport, EngineRun, Layout, ScanResult } from '../types'
 
 // Menyambung ke stream SSE engine (/api/demo/stream): satu event `run` (profil + 50 agen),
 // lalu satu `sim` per event, lalu `done` (laporan). Sambung ulang otomatis oleh EventSource memakai
@@ -43,16 +43,38 @@ interface PendingPlan {
  * agen memutuskan lewat LLM. Bila tempat pilihan berbeda dari map yang terbuka, halaman dimuat ulang ke
  * `?map=<tempat>` dan simulasi dilanjutkan oleh resumePendingPlan().
  */
-/** `image`: foto tempat (data URL) yang dibaca AI untuk menyusun denah map; dikirim lewat POST karena ukurannya. */
-export async function startAgents(prompt: string, image: string | null = null, seed: number = Math.floor(Math.random() * 1_000_000)) {
+/** Foto tempat -> ringkasan dan denah per zona dari AI, untuk ditinjau dan diedit pengguna sebelum dipakai. */
+export async function scanPhoto(image: string): Promise<ScanResult> {
+  let res: Response
+  try {
+    res = await fetch('/api/agents/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }) })
+  } catch {
+    throw new Error('Tidak bisa terhubung ke backend. Pastikan backend sudah berjalan (npm run dev).')
+  }
+  const body = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Gagal memindai foto (${res.status}).`)
+  return body as ScanResult
+}
+
+/**
+ * `place.layout`: denah hasil scan yang sudah disetujui (dipakai apa adanya). `place.image`: foto tempat yang dibaca
+ * AI sekaligus saat menyusun skenario. Keduanya dikirim lewat POST karena ukurannya.
+ */
+export async function startAgents(
+  prompt: string,
+  place: { image?: string | null; layout?: Layout | null } = {},
+  seed: number = Math.floor(Math.random() * 1_000_000),
+) {
   stopEngine()
   const state = useSimulation.getState()
-  state.setStatus(image ? 'Membaca foto dan menyusun skenario...' : 'Menyusun skenario dan memilih tempat...')
+  const { image = null, layout = null } = place
+  state.setStatus(layout ? 'Menyusun skenario di tempat hasil scan...' : image ? 'Membaca foto dan menyusun skenario...' : 'Menyusun skenario dan merancang tempat...')
   let plan: AgentPlan
   try {
-    const res = image
-      ? await fetch('/api/agents/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, image }) })
-      : await fetch(`/api/agents/plan?prompt=${encodeURIComponent(prompt)}`)
+    const res =
+      image || layout
+        ? await fetch('/api/agents/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(layout ? { prompt, layout } : { prompt, image }) })
+        : await fetch(`/api/agents/plan?prompt=${encodeURIComponent(prompt)}`)
     const body = await res.json().catch(() => null)
     if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Gagal menyusun skenario (${res.status}).`)
     plan = body as AgentPlan

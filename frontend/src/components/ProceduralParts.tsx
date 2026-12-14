@@ -238,12 +238,108 @@ export function Landmark({ p, palette }: { p: Prop; palette: Palette }) {
 
 // ---------- Ruangan ----------
 
+// Benda dinding dari foto (backend WALL_ITEMS): lebar di dinding utara dan bentuknya (koordinat lokal, depan = +z).
+const WALL_ITEM_WIDTH: Record<string, number> = { whiteboard: 6, bulletin: 3.2, screen: 4.6, clock: 1.2, flag: 1.6, painting: 2.2, logo: 5, ac: 2.2 }
+
+function WallItem({ item, accent }: { item: string; accent: string }) {
+  switch (item) {
+    case 'whiteboard':
+      return (
+        <>
+          <Box size={[6, 2.3, 0.08]} position={[0, 2.3, 0]} color="#cfd8dc" cast={false} />
+          <Box size={[5.7, 2.0, 0.04]} position={[0, 2.3, 0.05]} color="#fbfbfb" cast={false} />
+          <Box size={[5.4, 0.1, 0.25]} position={[0, 1.15, 0.12]} color="#90a4ae" cast={false} />
+          {[[-1.6, 2.7, 1.8], [-1.2, 2.3, 1.2], [1.2, 2.6, 1.6]].map(([x, y, len], i) => (
+            <Box key={i} size={[len, 0.06, 0.01]} position={[x, y, 0.08]} color={i === 2 ? '#d32f2f' : '#1565c0'} cast={false} />
+          ))}
+        </>
+      )
+    case 'bulletin':
+      return (
+        <>
+          <Box size={[3.2, 2, 0.08]} position={[0, 2.4, 0]} color="#8d6e63" cast={false} />
+          <Box size={[3, 1.8, 0.04]} position={[0, 2.4, 0.05]} color="#d7a86e" cast={false} />
+          {[[-1, 2.8, '#fff59d'], [-0.2, 2.6, '#f8bbd0'], [0.8, 2.85, '#ffffff'], [-0.7, 2.0, '#b3e5fc'], [0.6, 2.05, '#fff59d']].map(([x, y, c], i) => (
+            <Box key={i} size={[0.6, 0.55, 0.01]} position={[x as number, y as number, 0.08]} color={c as string} cast={false} />
+          ))}
+        </>
+      )
+    case 'screen':
+      return (
+        <>
+          <Box size={[4.6, 2.7, 0.12]} position={[0, 2.6, 0]} color="#1c1c1c" cast={false} />
+          <Box size={[4.4, 2.5, 0.02]} position={[0, 2.6, 0.07]} color="#1e3a5f" emissive="#2f6fb5" cast={false} />
+        </>
+      )
+    case 'clock':
+      return (
+        <group position={[0, 3.6, 0.06]} rotation={[Math.PI / 2, 0, 0]}>
+          <Cyl args={[0.5, 0.5, 0.08, 24]} position={[0, 0, 0]} color="#fafafa" />
+          <Cyl args={[0.55, 0.55, 0.06, 24]} position={[0, -0.02, 0]} color="#37474f" />
+          <Box size={[0.05, 0.02, 0.35]} position={[0, 0.06, -0.15]} color="#111" cast={false} />
+          <Box size={[0.25, 0.02, 0.05]} position={[0.11, 0.06, 0]} color="#111" cast={false} />
+        </group>
+      )
+    case 'flag':
+      return (
+        <>
+          <Cyl args={[0.03, 0.03, 1.8, 6]} position={[-0.6, 2.9, 0.25]} rotation={[0, 0, -0.5]} color="#bdbdbd" />
+          <Box size={[1.1, 0.35, 0.02]} position={[0.05, 3.55, 0.25]} color="#d32f2f" cast={false} />
+          <Box size={[1.1, 0.35, 0.02]} position={[0.05, 3.2, 0.25]} color="#fafafa" cast={false} />
+        </>
+      )
+    case 'painting':
+      return (
+        <>
+          <Box size={[2.2, 1.6, 0.08]} position={[0, 2.6, 0]} color="#5d4037" cast={false} />
+          <Box size={[1.9, 1.3, 0.02]} position={[0, 2.6, 0.05]} color="#7fb3d5" cast={false} />
+          <Box size={[1.9, 0.5, 0.02]} position={[0, 2.2, 0.06]} color="#6a994e" cast={false} />
+        </>
+      )
+    case 'logo':
+      return (
+        <>
+          <Box size={[5, 1.2, 0.12]} position={[0, 3.6, 0]} color={accent} emissive={accent} cast={false} />
+          <Box size={[3.4, 0.18, 0.02]} position={[0.5, 3.75, 0.07]} color="#ffffff" cast={false} />
+          <Box size={[2.2, 0.14, 0.02]} position={[-0.1, 3.42, 0.07]} color="#ffffff" cast={false} />
+          <Cyl args={[0.38, 0.38, 0.04, 20]} position={[-1.9, 3.6, 0.08]} rotation={[Math.PI / 2, 0, 0]} color="#ffffff" />
+        </>
+      )
+    case 'ac':
+      return (
+        <>
+          <Box size={[2.2, 0.65, 0.35]} position={[0, 3.85, 0.15]} color="#f5f5f5" />
+          <Box size={[2.0, 0.06, 0.02]} position={[0, 3.6, 0.33]} color="#9e9e9e" cast={false} />
+        </>
+      )
+    default:
+      return null
+  }
+}
+
+// Benda dinding diperbesar supaya terlihat di dinding ruangan sepanjang ~74 m, lalu diturunkan agar tetap di bawah 4,6 m.
+const WALL_ITEM_SCALE = 1.25
+const WALL_ITEM_DROP = -0.6
+
+/** Letak benda dinding: berderet di tengah dinding utara dengan jarak 1,5 m; [pusat x, lebar] per benda. */
+function wallSlots(items: string[]): [string, number, number][] {
+  const widths = items.map((item) => (WALL_ITEM_WIDTH[item] ?? 2) * WALL_ITEM_SCALE)
+  const total = widths.reduce((sum, width) => sum + width, 0) + 1.5 * Math.max(0, items.length - 1)
+  let x = -total / 2
+  return items.map((item, i) => {
+    const center = x + widths[i] / 2
+    x += widths[i] + 1.5
+    return [item, center, widths[i]]
+  })
+}
+
 /** Dinding ruangan: utara dan barat tinggi berjendela, selatan dan timur rendah supaya kamera bisa melihat ke dalam. */
-export function RoomWalls({ w, d, color }: { w: number; d: number; color: string }) {
+export function RoomWalls({ w, d, color, items = [], accent = '#3f5f8f' }: { w: number; d: number; color: string; items?: string[]; accent?: string }) {
   const tall = 4.6
   const low = 1.1
   const t = 0.4
   const trim = useMemo(() => `#${new Color(color).offsetHSL(0, 0, -0.18).getHexString()}`, [color])
+  const slots = useMemo(() => wallSlots(items), [items])
   const windows = (len: number) => Array.from({ length: Math.floor(len / 6) }, (_, i) => (i - (Math.floor(len / 6) - 1) / 2) * 6)
   return (
     <group>
@@ -254,8 +350,16 @@ export function RoomWalls({ w, d, color }: { w: number; d: number; color: string
       {/* Plint dan jendela di sisi dalam dinding tinggi. */}
       <Box size={[w, 0.25, 0.05]} position={[0, 0.12, -d / 2 + t / 2 + 0.03]} color={trim} cast={false} />
       <Box size={[0.05, 0.25, d]} position={[-w / 2 + t / 2 + 0.03, 0.12, 0]} color={trim} cast={false} />
-      {windows(w).map((x) => (
-        <Box key={`n${x}`} size={[3.6, 1.9, 0.05]} position={[x, 2.6, -d / 2 + t / 2 + 0.03]} color="#bfe3f7" emissive="#8cc8ec" cast={false} />
+      {/* Jendela dinding utara dilewati di tempat benda dinding dipasang. */}
+      {windows(w)
+        .filter((x) => slots.every(([, cx, width]) => Math.abs(x - cx) > width / 2 + 1.8 + 0.3))
+        .map((x) => (
+          <Box key={`n${x}`} size={[3.6, 1.9, 0.05]} position={[x, 2.6, -d / 2 + t / 2 + 0.03]} color="#bfe3f7" emissive="#8cc8ec" cast={false} />
+        ))}
+      {slots.map(([item, x]) => (
+        <group key={item} position={[x, WALL_ITEM_DROP, -d / 2 + t / 2 + 0.05]} scale={WALL_ITEM_SCALE}>
+          <WallItem item={item} accent={accent} />
+        </group>
       ))}
       {windows(d).map((z) => (
         <Box key={`w${z}`} size={[0.05, 1.9, 3.6]} position={[-w / 2 + t / 2 + 0.03, 2.6, z]} color="#bfe3f7" emissive="#8cc8ec" cast={false} />

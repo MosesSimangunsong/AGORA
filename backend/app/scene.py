@@ -9,9 +9,14 @@ import json
 from functools import cache
 
 from . import config
-from .world import FLOORS, GROUNDS, INDOOR_KINDS, KINDS, LANDMARKS, validate_layout
+from .world import AMOUNTS, FLOORS, GROUNDS, INDOOR_KINDS, KINDS, LANDMARKS, WALL_ITEMS, validate_layout
 
 ZONE_IDS = ("center", "north", "south", "east", "west")
+# Arah zona di map = arah di foto (dilihat dari kamera), supaya denah hasil scan sama letaknya dengan fotonya.
+PHOTO_ORIENTATION = (
+    "north = bagian atas/belakang foto (paling jauh dari kamera), south = bagian bawah/depan (dekat kamera), "
+    "west = kiri, east = kanan, center = tengah foto"
+)
 # Tempat tanpa map Blender: dunia dibangun dari denah (`layout`) oleh backend/app/world.py.
 PROCEDURAL = "prosedural"
 PROCEDURAL_EXAMPLE = {
@@ -121,6 +126,10 @@ def layout_rules_for_prompt() -> str:
         f"environment outdoor (lapangan terbuka): ground {'|'.join(GROUNDS)}; jenis zona: {kinds}. "
         f"environment indoor (di dalam satu ruangan atau gedung): ground {'|'.join(FLOORS)}; jenis zona: {indoor_kinds}. "
         f"Landmark: {landmarks}. palette opsional: warna dominan lantai/tanah, dinding, dan aksen (perabot, karpet). "
+        f"Tiap zona boleh punya `amount` ({'|'.join(AMOUNTS)}: sedikit/sedang/banyak benda) dan `seen` (maks 120 "
+        "karakter: dari mana zona itu diambil, misalnya bagian foto dan benda yang terlihat). "
+        f"Untuk indoor boleh ada `wall_items` (maks 6): {'; '.join(f'{k} = {v}' for k, v in WALL_ITEMS.items())}. "
+        f"Bila tempat diambil dari foto, letak zona mengikuti letak di foto: {PHOTO_ORIENTATION}. "
         f"Contoh layout: {json.dumps(PROCEDURAL_EXAMPLE, ensure_ascii=False)}"
     )
 

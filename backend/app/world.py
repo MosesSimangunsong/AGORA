@@ -58,6 +58,21 @@ LANDMARKS = {
     "podium": ("mimbar atau podium (cocok di dalam ruangan)", 0.8),
 }
 PALETTE_KEYS = ("ground", "wall", "accent")
+# Kepadatan isi zona (dari foto: sedikit/sedang/banyak benda) -> pengali jumlah benda.
+AMOUNTS = {"few": 0.5, "some": 1.0, "many": 1.6}
+SEEN_MAX = 120
+# Benda di dinding ruangan (dinding utara, yang selalu terlihat kamera). Hanya hiasan, bukan rintangan.
+WALL_ITEMS = {
+    "whiteboard": "papan tulis",
+    "bulletin": "papan pengumuman atau mading",
+    "screen": "layar TV, monitor besar, atau proyektor",
+    "clock": "jam dinding",
+    "flag": "bendera",
+    "painting": "lukisan atau foto berbingkai",
+    "logo": "logo atau tulisan nama di dinding",
+    "ac": "AC dinding",
+}
+WALL_ITEMS_MAX = 6
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 LABEL_MAX = 40
 
@@ -117,11 +132,30 @@ def validate_layout(raw) -> tuple[dict, list[str]]:
         kind = row.get("kind")
         if kind not in kinds:
             raise ValueError(f"layout.zones.{zone}.kind untuk {environment} harus salah satu dari {', '.join(kinds)}.")
-        zones[zone] = {"label": _text(row.get("label"), f"layout.zones.{zone}.label"), "kind": kind}
+        amount = row.get("amount", "some")
+        if amount not in AMOUNTS:
+            corrections.append(f"layout.zones.{zone}.amount memakai nilai cadangan some.")
+            amount = "some"
+        zones[zone] = {"label": _text(row.get("label"), f"layout.zones.{zone}.label"), "kind": kind, "amount": amount}
+        seen = row.get("seen")
+        if isinstance(seen, str) and seen.strip():
+            zones[zone]["seen"] = seen.strip()[:SEEN_MAX]
     result = {"name": _text(raw.get("name"), "layout.name", 60), "environment": environment, "ground": ground,
               "landmark": landmark, "zones": zones}
     if palette:
         result["palette"] = palette
+    items_raw = raw.get("wall_items", [])
+    if not isinstance(items_raw, list):
+        items_raw = []
+        corrections.append("layout.wall_items harus berupa daftar dan diabaikan.")
+    items = []
+    for item in items_raw:
+        if item in WALL_ITEMS and item not in items:
+            items.append(item)
+        else:
+            corrections.append(f"layout.wall_items: {item!r} tidak dikenal atau ganda dan diabaikan.")
+    if items:
+        result["wall_items"] = items[:WALL_ITEMS_MAX]
     return result, corrections
 
 
@@ -147,7 +181,8 @@ class _Builder:
         self.layout = layout
         self.indoor = layout.get("environment") == "indoor"
         self.zones = {z: {"center": [x, zz], "radius": r, "label": layout["zones"][z]["label"],
-                          "kind": layout["zones"][z]["kind"]} for z, (x, zz, r) in ZONE_POS.items()}
+                          "kind": layout["zones"][z]["kind"], "amount": layout["zones"][z].get("amount", "some")}
+                      for z, (x, zz, r) in ZONE_POS.items()}
         self.paths = [((0.0, 0.0), tuple(self.zones[z]["center"])) for z in ZONE_IDS if z != "center"]
         self.taken: list[tuple[float, float, float]] = []  # lingkaran pembatas benda yang sudah ditaruh
         self.props: list[dict] = []
@@ -227,12 +262,20 @@ class _Builder:
         else:
             self.obstacles.append({"type": "circle", "x": cx, "z": cz, "r": r})
 
+    @staticmethod
+    def count(zone, n) -> int:
+        """Jumlah benda untuk zona menurut kepadatannya (few/some/many)."""
+        return max(1, round(n * AMOUNTS[zone.get("amount", "some")]))
+
     def arc(self, zone, kind, unit, rows, per_row, h, **extra):
         """Perabot berderet melengkung di sisi luar zona, menghadap pusat zona (pola deret kursi aula)."""
         (cx, cz), radius = zone["center"], zone["radius"]
         w, d = unit
         out = math.atan2(cz, cx) if (cx or cz) else -math.pi / 2
         gap = math.hypot(w, d) + 0.35  # jarak antarpusat yang lolos pemeriksaan lingkaran pembatas
+        amount = zone.get("amount", "some")
+        rows = 1 if amount == "few" else rows + (1 if amount == "many" else 0)
+        per_row = self.count(zone, per_row)
         for row in range(rows):
             dist = radius + ZONE_MARGIN + gap / 2 + 0.1 + row * gap
             step = gap / dist
@@ -255,7 +298,7 @@ class _Builder:
             if spec:
                 unit, (w, d), rows, _, h = spec
                 gap = math.hypot(w, d) + 0.35
-                for row in range(min(rows, 2)):
+                for row in range(1 if zone.get("amount") == "few" else 2):
                     dist = radius + ZONE_MARGIN + gap / 2 + 0.1 + row * gap
                     spread = gap / dist / 2
                     for q in range(4):
@@ -280,7 +323,7 @@ class _Builder:
                        for x, z in self.spots(zone, math.hypot(sw, d) / 2)):
                     break
         elif kind == "plants":
-            for x, z in self.ring(zone, 1.0, 6.0, 90):
+            for x, z in self.ring(zone, 1.0, 6.0, self.count(zone, 90)):
                 self.put_round("planter", x, z, round(rng.uniform(0.45, 0.7), 2))
         else:  # open
             for x, z in self.ring(zone, 1.5, 3.0, 20):
@@ -311,25 +354,26 @@ class _Builder:
         if kind == "plantation":
             self.areas.append({"kind": "plantation", "shape": "circle", "x": cx, "z": cz, "r": radius + 9})
             step = 3.2
-            for gx in range(-5, 6):
-                for gz in range(-5, 6):
+            half = min(6, max(2, self.count(zone, 5)))
+            for gx in range(-half, half + 1):
+                for gz in range(-half, half + 1):
                     x, z = cx + gx * step + rng.uniform(-0.3, 0.3), cz + gz * step + rng.uniform(-0.3, 0.3)
                     self.put_round("palm", x, z, 0.5, h=round(rng.uniform(4.5, 7.5), 2))
         elif kind == "forest":
-            for x, z in self.ring(zone, 1.5, 10, 160):
+            for x, z in self.ring(zone, 1.5, 10, self.count(zone, 160)):
                 self.put_round("tree", x, z, round(rng.uniform(0.8, 1.3), 2))
         elif kind == "field":
             self.areas.append({"kind": "field", "shape": "rect", "x": cx, "z": cz, "w": 2 * radius + 12,
                                "d": 2 * radius + 9, "rot": 0})
             bales = 0
             for x, z in self.ring(zone, 1.2, 5, 30):
-                if bales >= 6:
+                if bales >= self.count(zone, 6):
                     break
                 bales += self.put_round("bale", x, z, 0.6)
         elif kind == "houses":
             placed = 0
-            for x, z in self.ring(zone, 3.5, 8, 80):
-                if placed >= 5:
+            for x, z in self.ring(zone, 3.5, 8, self.count(zone, 80)):
+                if placed >= self.count(zone, 5):
                     break
                 placed += self.put_box("house", x, z, round(rng.uniform(3.8, 5.0), 1), round(rng.uniform(3.6, 4.4), 1),
                                        self.facing(x, z, cx, cz), round(rng.uniform(2.8, 3.4), 1),
@@ -344,8 +388,9 @@ class _Builder:
                        for x, z in self.spots(zone, math.hypot(sw, sd) / 2)):
                     break
         elif kind == "market":
-            for i in range(10):
-                angle = math.atan2(cz, cx) + (i - 4.5) * 0.42
+            stalls = self.count(zone, 10)
+            for i in range(stalls):
+                angle = math.atan2(cz, cx) + (i - (stalls - 1) / 2) * 0.42
                 dist = radius + 2.9
                 x, z = cx + math.cos(angle) * dist, cz + math.sin(angle) * dist
                 self.put_box("stall", x, z, 2.4, 1.8, self.facing(x, z, cx, cz), 2.2, color=rng.choice(STALL_COLORS))
@@ -365,18 +410,19 @@ class _Builder:
             towers = 0
             for size in (7.5, 6.0, 5.0):
                 for x, z in self.spots(zone, math.hypot(size, size) / 2):
-                    if towers >= 2:
+                    if towers >= {"few": 1, "some": 2, "many": 3}[zone.get("amount", "some")]:
                         break
                     towers += self.put_box("office", x, z, size, size, self.facing(x, z, cx, cz),
                                            round(rng.uniform(13, 21), 1), color=rng.choice(GLASS_COLORS))
         elif kind == "park":
-            for i in range(6):
-                angle = math.atan2(cz, cx) + (i - 2.5) * 0.7
+            benches = self.count(zone, 6)
+            for i in range(benches):
+                angle = math.atan2(cz, cx) + (i - (benches - 1) / 2) * 0.7
                 x, z = cx + math.cos(angle) * (radius + 2.0), cz + math.sin(angle) * (radius + 2.0)
                 self.put_box("bench", x, z, 1.8, 0.7, self.facing(x, z, cx, cz), 0.9)
-            for x, z in self.ring(zone, 3.5, 8, 60):
+            for x, z in self.ring(zone, 3.5, 8, self.count(zone, 60)):
                 self.put_round("tree", x, z, round(rng.uniform(0.8, 1.2), 2))
-            for x, z in self.ring(zone, 1.0, 3.5, 70):
+            for x, z in self.ring(zone, 1.0, 3.5, self.count(zone, 70)):
                 self.add_decor("flower", x, z, round(rng.uniform(0.25, 0.4), 2), color=rng.choice(FLOWER_COLORS))
         elif kind == "parking":
             cols, w, d = 5, 13.0, 11.0
@@ -390,7 +436,7 @@ class _Builder:
                 c, sn = math.cos(rot), math.sin(rot)
                 for row in (-1, 1):  # dua baris mobil, lorong di tengah
                     for col in range(cols):
-                        if rng.random() < 0.25:
+                        if rng.random() < {"few": 0.6, "some": 0.25, "many": 0.05}[zone.get("amount", "some")]:
                             continue  # slot kosong
                         lx, lz = (col - (cols - 1) / 2) * (w / cols), row * d * 0.3
                         px, pz = x + lx * c + lz * sn, z - lx * sn + lz * c
@@ -476,6 +522,7 @@ class _Builder:
             "ground": self.layout["ground"],
             "landmark": self.layout.get("landmark", "none"),
             "palette": self.layout.get("palette", {}),
+            "wall_items": self.layout.get("wall_items", []),
             "walk": {"halfWidth": HALF_W, "halfDepth": HALF_D},
             "zones": {name: {"center": z["center"], "radius": z["radius"], "label": z["label"], "kind": z["kind"]}
                       for name, z in self.zones.items()},
@@ -512,3 +559,15 @@ FLOWER_COLORS = ("#f06292", "#ffd54f", "#ffffff", "#ba68c8", "#ff8a65")
 def build_world(layout: dict, seed: int) -> dict:
     """Dunia deterministik dari denah tervalidasi dan seed."""
     return _Builder(layout, seed).build()
+
+
+def layout_options() -> dict:
+    """Pilihan denah untuk editor hasil scan di browser (sumber yang sama dengan validasi)."""
+    return {
+        "environments": list(ENVIRONMENTS),
+        "kinds": {"outdoor": KINDS, "indoor": INDOOR_KINDS},
+        "grounds": {"outdoor": list(GROUNDS), "indoor": list(FLOORS)},
+        "landmarks": {kind: text for kind, (text, _) in LANDMARKS.items()},
+        "amounts": list(AMOUNTS),
+        "wall_items": WALL_ITEMS,
+    }

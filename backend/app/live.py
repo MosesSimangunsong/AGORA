@@ -25,14 +25,16 @@ PLAN_LIMIT = 32
 _plans: OrderedDict[str, dict] = OrderedDict()
 
 
-def compile_plan(prompt: str, llm, image: str | None = None) -> dict:
+def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None = None) -> dict:
     """Prompt (dan foto tempat opsional) -> profil + scene plan (satu panggilan LLM). Dipakai ulang lewat `plan_id`.
 
     Fotonya tidak disimpan; yang disimpan hanya denah hasil bacaan AI.
     """
-    profile, corrections = llm.compile_scenario(prompt, image) if image else llm.compile_scenario(prompt)
+    extra = {key: value for key, value in (("image", image), ("layout", layout)) if value is not None}
+    profile, corrections = llm.compile_scenario(prompt, **extra)
     plan = {
         "plan_id": secrets.token_urlsafe(9), "prompt": prompt, "llm": llm.name, "photo": image is not None,
+        "scanned": layout is not None,
         "setting": profile.get("setting"), "place": place_name(profile),
         "profile": profile, "profile_corrections": corrections,
     }

@@ -16,6 +16,7 @@ from app.live import stream_agents, unsupported_numbers
 from app.llm import ChatLLM, LLMUnavailable, Mock, RateLimit, parse_json
 from app.replay import replay
 from app.scene import PROCEDURAL_EXAMPLE
+from app.world import validate_layout
 
 PROFILE = json.loads((Path(__file__).resolve().parents[1] / "examples" / "campus-motor.json").read_text(encoding="utf-8"))
 
@@ -286,6 +287,28 @@ class ChatLLMTests(unittest.TestCase):
         only_catalog = ChatLLM(self.client(*[json.dumps(PROFILE | {"setting": "kantor"})] * 2), RateLimit(1000))
         with self.assertRaises(LLMUnavailable):
             only_catalog.compile_scenario("motor dilarang")
+
+    def test_scanned_layout_is_kept_even_if_the_ai_writes_another(self):
+        # Denah hasil scan sudah disetujui pengguna: AI hanya menulis skenario, tempatnya tidak boleh diganti.
+        scanned = validate_layout(PROCEDURAL_EXAMPLE | {"name": "Ruang kelas dari foto"})[0]
+        other = PROFILE | {"setting": "prosedural", "layout": PROCEDURAL_EXAMPLE}
+        gemini = ChatLLM(self.client(json.dumps(other)), RateLimit(1000))
+        profile, _ = gemini.compile_scenario("motor dilarang", layout=scanned)
+        self.assertEqual(profile["layout"]["name"], "Ruang kelas dari foto")
+
+    def test_scan_photo_returns_summary_and_zone_notes(self):
+        scanned = json.loads(json.dumps(PROCEDURAL_EXAMPLE))
+        scanned["zones"]["north"] |= {"seen": "papan tulis dan meja guru di belakang", "amount": "few"}
+        reply = json.dumps({"summary": "Ruang kelas dengan deret meja.", "layout": scanned})
+        result, _ = ChatLLM(self.client("bukan json", reply), RateLimit(1000)).scan_photo("data:image/jpeg;base64,AAAA")
+        self.assertEqual(result["summary"], "Ruang kelas dengan deret meja.")
+        self.assertEqual(result["layout"]["zones"]["north"]["seen"], "papan tulis dan meja guru di belakang")
+        self.assertEqual(result["layout"]["zones"]["north"]["amount"], "few")
+
+    def test_scan_of_a_non_place_photo_is_refused(self):
+        gemini = ChatLLM(self.client('{"error": "foto wajah, bukan tempat"}'), RateLimit(1000))
+        with self.assertRaisesRegex(LLMUnavailable, "Foto tidak bisa dipindai"):
+            gemini.scan_photo("data:image/jpeg;base64,AAAA")
 
     @staticmethod
     def api_error(kind, message):

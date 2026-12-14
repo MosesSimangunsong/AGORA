@@ -54,6 +54,7 @@ interface World {
   ground: string
   landmark?: string
   palette?: Palette
+  wall_items?: string[]
   walk: { halfWidth: number; halfDepth: number }
   zones: Record<string, { center: Point; radius: number; label: string; kind: string }>
   areas: Area[]
@@ -884,7 +885,15 @@ export function ProceduralMap() {
   return (
     <group>
       <Island world={world} corner={indoor ? 0.6 : 6} />
-      {indoor && <RoomWalls w={world.walk.halfWidth * 2 + 6} d={world.walk.halfDepth * 2 + 6} color={world.palette?.wall ?? '#ece6da'} />}
+      {indoor && (
+        <RoomWalls
+          w={world.walk.halfWidth * 2 + 6}
+          d={world.walk.halfDepth * 2 + 6}
+          color={world.palette?.wall ?? '#ece6da'}
+          items={world.wall_items ?? []}
+          accent={accent}
+        />
+      )}
       {world.areas.map((area, i) => (
         <AreaMesh key={i} area={area} colors={colors} />
       ))}

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSimulation } from '../store'
-import { fetchProfiles, startAgents, startEngine } from '../lib/engine'
-import type { DemoProfile } from '../types'
+import { fetchProfiles, scanPhoto, startAgents, startEngine } from '../lib/engine'
+import type { DemoProfile, Layout, ScanResult } from '../types'
+import { ScanCard } from './ScanCard'
 
 // Layar awal. Prompt -> engine agen (LLM menyusun skenario dan memilih tempat dari katalog map, agen memutuskan sendiri).
 // Profil siap pakai (backend/examples/*.json) tetap bisa dijalankan dengan engine aturan.
@@ -38,6 +39,9 @@ export function ScenarioScreen() {
   const [loadError, setLoadError] = useState('')
   const [photo, setPhoto] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState('')
+  const [scan, setScan] = useState<ScanResult | null>(null)
+  const [layout, setLayout] = useState<Layout | null>(null)
+  const [scanning, setScanning] = useState(false)
 
   useEffect(() => {
     fetchProfiles()
@@ -55,8 +59,31 @@ export function ScenarioScreen() {
       setPromptError('Tulis skenario antara 5 dan 500 karakter.')
       return
     }
+    if (layout && Object.values(layout.zones).some((zone) => !zone.label.trim())) {
+      setPromptError('Setiap zona hasil scan perlu label.')
+      return
+    }
+    if (scanning) {
+      setPromptError('Tunggu sebentar, foto masih dipindai.')
+      return
+    }
     useSimulation.getState().begin(text)
-    void startAgents(text, photo)
+    // Denah hasil scan (yang mungkin sudah diedit) lebih tepat daripada foto mentah; foto dipakai bila scan gagal.
+    void startAgents(text, layout ? { layout } : { image: photo })
+  }
+
+  const runScan = (image: string) => {
+    setScanning(true)
+    setPhotoError('')
+    setScan(null)
+    setLayout(null)
+    scanPhoto(image)
+      .then((result) => {
+        setScan(result)
+        setLayout(result.layout)
+      })
+      .catch((err: Error) => setPhotoError(`${err.message} Foto tetap bisa dipakai langsung saat membuat skenario.`))
+      .finally(() => setScanning(false))
   }
 
   const pickPhoto = (e: ChangeEvent<HTMLInputElement>) => {
@@ -65,8 +92,18 @@ export function ScenarioScreen() {
     if (!file) return
     setPhotoError('')
     shrinkPhoto(file)
-      .then(setPhoto)
+      .then((image) => {
+        setPhoto(image)
+        runScan(image)
+      })
       .catch((err: Error) => setPhotoError(err.message))
+  }
+
+  const removePhoto = () => {
+    setPhoto(null)
+    setScan(null)
+    setLayout(null)
+    setPhotoError('')
   }
 
   const submit = (e: FormEvent) => {
@@ -100,19 +137,30 @@ export function ScenarioScreen() {
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} />
           {photo ? 'Ganti foto tempat' : 'Lampirkan foto tempat (opsional)'}
         </label>
-        {photo && (
+        {photo && !scan && (
           <>
             <img className="photo-thumb" src={photo} alt="Foto tempat yang akan dibaca AI" />
-            <button type="button" className="photo-remove" onClick={() => setPhoto(null)}>
+            {scanning && <span className="note" role="status">Memindai foto: mencari zona, benda, dan warna...</span>}
+            {!scanning && (
+              <button type="button" className="photo-remove" onClick={() => runScan(photo)}>
+                Pindai lagi
+              </button>
+            )}
+            <button type="button" className="photo-remove" onClick={removePhoto}>
               Hapus foto
             </button>
           </>
         )}
       </div>
       {photoError && <p className="error">{photoError}</p>}
+      {photo && scan && layout && (
+        <ScanCard photo={photo} summary={scan.summary} layout={layout} options={scan.options} onChange={setLayout} onRescan={() => runScan(photo)} onRemove={removePhoto} />
+      )}
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
         {promptError ||
-          (photo
+          (layout
+            ? 'Map dibangun dari denah hasil scan di bawah (betulkan dulu bila ada yang keliru), lalu AI menyusun skenario dari teks.'
+            : photo
             ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'
             : 'Tulis kebijakan atau kejadian apa saja. AI merancang tempatnya sendiri sesuai situasi (luar ruangan atau di dalam ruangan), lalu map dibangun otomatis.')}
       </p>

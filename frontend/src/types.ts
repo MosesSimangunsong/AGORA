@@ -57,6 +57,38 @@ export interface EngineRun {
 }
 
 /** Scene plan dari /api/agents/plan: profil skenario + tempat yang dipilih AI. */
+// Denah map prosedural (backend/app/world.py validate_layout). Hasil scan foto bisa diedit sebelum dipakai.
+export type ZoneId = 'center' | 'north' | 'south' | 'east' | 'west'
+export interface LayoutZone {
+  label: string
+  kind: string
+  amount?: 'few' | 'some' | 'many'
+  seen?: string
+}
+export interface Layout {
+  name: string
+  environment: 'outdoor' | 'indoor'
+  ground: string
+  landmark: string
+  palette?: { ground?: string; wall?: string; accent?: string }
+  wall_items?: string[]
+  zones: Record<ZoneId, LayoutZone>
+}
+export interface LayoutOptions {
+  environments: ('outdoor' | 'indoor')[]
+  kinds: Record<'outdoor' | 'indoor', Record<string, string>>
+  grounds: Record<'outdoor' | 'indoor', string[]>
+  landmarks: Record<string, string>
+  amounts: string[]
+  wall_items: Record<string, string>
+}
+export interface ScanResult {
+  summary: string
+  layout: Layout
+  corrections: string[]
+  options: LayoutOptions
+}
+
 export interface AgentPlan {
   plan_id: string
   prompt: string

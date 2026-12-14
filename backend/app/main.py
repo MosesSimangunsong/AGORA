@@ -15,6 +15,7 @@ from . import config, history, simulation
 from .engine import casting
 from .live import MAX_SEED, compile_plan, demo_profiles, get_plan, plan_world, sse, stream_agents, stream_run
 from .llm import LLMUnavailable, make_llm
+from .world import layout_options, validate_layout
 
 app = FastAPI(title="AGORA Backend")
 app.mount(
@@ -96,15 +97,44 @@ PHOTO_MAX_CHARS = 4_000_000
 class PlanRequest(BaseModel):
     prompt: str = Field(min_length=5, max_length=500)
     image: str | None = Field(None, max_length=PHOTO_MAX_CHARS)
+    layout: dict | None = None  # denah hasil scan yang sudah ditinjau pengguna; menggantikan foto
+
+
+class ScanRequest(BaseModel):
+    image: str = Field(max_length=PHOTO_MAX_CHARS)
+
+
+def check_photo(image: str | None) -> None:
+    if image is not None and not image.startswith(PHOTO_PREFIXES):
+        raise HTTPException(422, "Foto harus berupa gambar JPEG, PNG, atau WebP.")
+
+
+@app.post("/api/agents/scan")
+def agents_scan(body: ScanRequest) -> dict:
+    """Foto tempat -> ringkasan + denah per zona (dengan catatan bagian foto mana), untuk ditinjau dan diedit.
+
+    Belum menyusun skenario; denah yang disetujui dikirim ke POST /api/agents/plan sebagai `layout`.
+    """
+    check_photo(body.image)
+    try:
+        scan, corrections = make_llm().scan_photo(body.image)
+    except LLMUnavailable as error:
+        raise HTTPException(422, str(error)) from error
+    return {**scan, "corrections": corrections, "options": layout_options()}
 
 
 @app.post("/api/agents/plan")
 def agents_plan_with_photo(body: PlanRequest) -> dict:
-    """Sama seperti GET /api/agents/plan, ditambah foto tempat opsional yang dibaca AI untuk menyusun denah."""
-    if body.image is not None and not body.image.startswith(PHOTO_PREFIXES):
-        raise HTTPException(422, "Foto harus berupa gambar JPEG, PNG, atau WebP.")
+    """Sama seperti GET /api/agents/plan, ditambah foto tempat atau denah hasil scan (opsional)."""
+    check_photo(body.image)
+    layout = None
+    if body.layout is not None:
+        try:
+            layout, _ = validate_layout(body.layout)
+        except ValueError as error:
+            raise HTTPException(422, f"Denah tidak valid: {error}") from error
     try:
-        return compile_plan(body.prompt.strip(), make_llm(), body.image)
+        return compile_plan(body.prompt.strip(), make_llm(), None if layout else body.image, layout)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
 

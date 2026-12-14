@@ -14,7 +14,8 @@ from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitErr
 
 from . import config
 from .population import validate_profile
-from .scene import PROCEDURAL, layout_rules_for_prompt, with_scene
+from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, with_scene
+from .world import validate_layout
 
 REQUEST_TIMEOUT_SECONDS = 30
 # Galat sementara (server 5xx, timeout, koneksi putus) dicoba ulang sekali setelah jeda singkat. Galat kuota
@@ -43,6 +44,16 @@ def example_with_scene(name: str) -> dict:
 
 class LLMUnavailable(RuntimeError):
     """LLM tidak bisa dipakai (key kosong atau prompt ditolak); run tidak dimulai."""
+
+
+def quota_error(error: Exception) -> LLMUnavailable:
+    return LLMUnavailable(
+        "Kuota API Gemini sedang habis (429). Tunggu beberapa menit; bila tetap gagal, kuota harian "
+        "habis dan pulih esok hari. Untuk mencoba alur tanpa kuota, pakai LLM_MOCK=1."
+    )
+
+
+SCAN_SUMMARY_MAX = 300
 
 
 class RateLimit:
@@ -127,7 +138,8 @@ class ChatLLM:
                     raise
                 time.sleep(RETRY_DELAY_SECONDS)
 
-    def compile_scenario(self, prompt: str, image: str | None = None) -> tuple[dict, list[str]]:
+    def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None) -> tuple[dict, list[str]]:
+        """Prompt -> profil skenario. `layout` (denah hasil scan yang sudah disetujui pengguna) dipakai apa adanya."""
         system = (
             "Kamu menyusun profil skenario untuk simulasi masyarakat sintetis: satu kebijakan atau kejadian yang "
             "membuat orang setuju atau menolak. "
@@ -152,7 +164,12 @@ class ChatLLM:
             "sofa, ranjang, pohon, gedung), isi palette dengan warna dominan lantai/tanah, dinding, dan aksen di foto, "
             "pilih landmark bila ada benda pusat (podium, patung, air mancur), dan beri label zona sesuai bagian foto. "
             "Skenario tetap mengikuti teks prompt.\n"
-            f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit'), ensure_ascii=False, indent=1)}"
+            + (
+                "TEMPAT SUDAH DITETAPKAN pengguna dari hasil scan foto: pakai setting \"prosedural\" dan layout berikut "
+                "persis, jangan diubah; pilih home_zone tiap peran sesuai label zonanya: "
+                f"{json.dumps(layout, ensure_ascii=False)}\n" if layout else ""
+            )
+            + f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit'), ensure_ascii=False, indent=1)}"
         )
         user, last_error = f"Prompt: {prompt}" + ("\n(Foto tempat terlampir.)" if image else ""), None
         for _ in range(2):  # satu kali minta ulang jika profil ditolak validasi
@@ -160,19 +177,48 @@ class ChatLLM:
                 data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}", image=image))
                 if "error" in data:
                     raise LLMUnavailable(f"Prompt ditolak: {data['error']}")
+                if layout is not None:  # denah pengguna menang atas apa pun yang ditulis AI
+                    data["setting"], data["layout"] = PROCEDURAL, layout
                 if data.get("setting") != PROCEDURAL:
                     raise ValueError(f'setting harus "{PROCEDURAL}" dengan layout buatanmu sendiri.')
                 return validate_profile(data)
             except LLMUnavailable:
                 raise
             except RateLimitError as error:  # mengulang hanya menghabiskan kuota yang sama
-                raise LLMUnavailable(
-                    "Kuota API Gemini sedang habis (429). Tunggu beberapa menit; bila tetap gagal, kuota harian "
-                    "habis dan pulih esok hari. Untuk mencoba alur tanpa kuota, pakai LLM_MOCK=1."
-                ) from error
+                raise quota_error(error) from error
             except Exception as error:  # noqa: BLE001 - JSON rusak atau profil tidak valid
                 last_error = str(error)
         raise LLMUnavailable(f"Gagal menyusun skenario dari prompt: {last_error}")
+
+    def scan_photo(self, image: str) -> tuple[dict, list[str]]:
+        """Foto tempat -> ringkasan + denah (layout) dengan catatan `seen` per zona, untuk ditinjau pengguna."""
+        system = (
+            "Kamu memindai FOTO sebuah tempat untuk dibangun ulang sebagai map 3D sederhana. Balas HANYA JSON "
+            '{"summary": "<2-3 kalimat bahasa Indonesia: tempat apa ini dan apa saja yang terlihat>", "layout": {...}}. '
+            f"Bagi foto menjadi lima zona menurut letaknya: {PHOTO_ORIENTATION}. Untuk tiap zona tulis `label` "
+            "(nama bagian itu), `kind` (jenis isi yang paling mirip dengan benda di bagian itu), `amount` (banyaknya "
+            "benda di bagian itu), dan `seen` (benda apa yang terlihat di bagian foto itu). environment indoor bila foto "
+            "di dalam ruangan. palette = warna dominan lantai/tanah, dinding, dan aksen yang benar-benar terlihat. "
+            "wall_items = benda yang menempel di dinding. landmark = benda menonjol di tengah, atau none. "
+            'Bila foto bukan foto tempat (wajah close-up, dokumen, tangkapan layar teks), balas {"error": "<alasan singkat>"}.\n'
+            f"Aturan layout: {layout_rules_for_prompt()}"
+        )
+        user, last_error = "Pindai foto tempat terlampir.", None
+        for _ in range(2):
+            try:
+                data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}", image=image))
+                if "error" in data:
+                    raise LLMUnavailable(f"Foto tidak bisa dipindai: {data['error']}")
+                layout, corrections = validate_layout(data.get("layout"))
+                summary = data.get("summary") if isinstance(data.get("summary"), str) else ""
+                return {"summary": summary.strip()[:SCAN_SUMMARY_MAX], "layout": layout}, corrections
+            except LLMUnavailable:
+                raise
+            except RateLimitError as error:
+                raise quota_error(error) from error
+            except Exception as error:  # noqa: BLE001 - JSON rusak atau denah tidak valid
+                last_error = str(error)
+        raise LLMUnavailable(f"Gagal memindai foto: {last_error}")
 
     def decide(self, context: dict) -> dict:
         system = (
@@ -202,13 +248,24 @@ class Mock:
 
     name = "mock"
 
-    def compile_scenario(self, prompt: str, image: str | None = None) -> tuple[dict, list[str]]:
-        # Mode tiruan tidak bisa melihat foto: foto apa pun dianggap ruangan (profil ruang-rapat).
-        text = prompt.lower() + (" ruangan" if image else "")
+    def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None) -> tuple[dict, list[str]]:
+        # Mode tiruan tidak bisa melihat foto: foto (atau denah hasil scan) apa pun dianggap ruangan.
+        text = prompt.lower() + (" ruangan" if image or layout else "")
         for name, keywords in MOCK_TOPICS:
             if any(word in text for word in keywords):
-                return validate_profile(example_with_scene(name))
+                raw = example_with_scene(name)
+                if layout is not None:
+                    raw = raw | {"setting": PROCEDURAL, "layout": layout}
+                return validate_profile(raw)
         raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario sawit, ruangan/aula, motor, obat/klinik, dan kantor/WFO.")
+
+    def scan_photo(self, image: str) -> tuple[dict, list[str]]:
+        layout = json.loads(json.dumps(example_with_scene("ruang-rapat")["layout"]))
+        for zone in layout["zones"].values():
+            zone["seen"] = f"[tiruan] {zone['label']}"
+        layout["wall_items"] = ["whiteboard", "clock", "screen"]
+        result, corrections = validate_layout(layout)
+        return {"summary": "[tiruan] Mode tiruan tidak melihat foto; denah contoh ruang rapat dipakai.", "layout": result}, corrections
 
     def decide(self, context: dict) -> dict:
         me, contacts = context["self"], context["contacts"]
