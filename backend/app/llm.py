@@ -20,6 +20,7 @@ REQUEST_TIMEOUT_SECONDS = 30
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 # Mode tiruan: kata kunci prompt -> profil contoh (dengan scene plan-nya). Urutan = prioritas.
 MOCK_TOPICS = (
+    ("kebun-sawit", ("sawit", "perkebunan")),
     ("campus-motor", ("motor",)),
     ("campus-medicine", ("obat", "resep", "klinik")),
     ("kantor-wfo", ("kantor", "wfo", "wfh", "karyawan")),
@@ -27,6 +28,11 @@ MOCK_TOPICS = (
 
 
 def example_with_scene(name: str) -> dict:
+    # Profil khusus mode tiruan (backend/examples/mock) sudah memuat scene plan-nya, termasuk denah prosedural;
+    # foldernya terpisah supaya tidak ikut muncul di pilihan skenario siap pakai.
+    mock_path = EXAMPLES_DIR / "mock" / f"{name}.json"
+    if mock_path.exists():
+        return json.loads(mock_path.read_text(encoding="utf-8"))
     return with_scene(json.loads((EXAMPLES_DIR / f"{name}.json").read_text(encoding="utf-8")), name)
 
 
@@ -114,9 +120,10 @@ class ChatLLM:
             "3-5 kepentingan, 3-7 peran dengan total count 50, 3-8 argumen dengan minimal satu direction 1 dan satu -1, "
             "release_round 1-5, impact -1..1, strength 0..1, appearance salah satu casual/formal/uniform/worker/student, "
             "speech_style formal/informal. Tulis dalam bahasa Indonesia.\n"
-            "Pilih juga TEMPAT: `setting` WAJIB salah satu id di katalog berikut, yaitu tempat yang paling dekat dengan "
-            "situasi di prompt (tidak ada map lain). Setiap peran WAJIB punya `home_zone`: zona tempat peran itu "
-            "biasanya berada, salah satu dari center/north/south/east/west sesuai label zona tempat yang dipilih.\n"
+            "Pilih juga TEMPAT: `setting` WAJIB salah satu id di katalog berikut. Pakai map yang sudah ada bila tempatnya "
+            "memang cocok dengan situasi di prompt; bila tidak ada yang cocok, pakai \"prosedural\" dan tulis `layout` "
+            "yang menggambarkan tempat itu. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
+            "berada, salah satu dari center/north/south/east/west sesuai label zona tempat yang dipilih.\n"
             f"Katalog tempat:\n{catalog_for_prompt()}\n"
             f"Contoh:\n{json.dumps(example_with_scene('campus-motor'), ensure_ascii=False, indent=1)}"
         )
@@ -166,7 +173,7 @@ class Mock:
         for name, keywords in MOCK_TOPICS:
             if any(word in text for word in keywords):
                 return validate_profile(example_with_scene(name))
-        raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario motor, obat/klinik, dan kantor/WFO.")
+        raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario sawit, motor, obat/klinik, dan kantor/WFO.")
 
     def decide(self, context: dict) -> dict:
         me, contacts = context["self"], context["contacts"]

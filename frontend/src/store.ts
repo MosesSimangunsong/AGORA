@@ -53,6 +53,7 @@ interface SimulationState {
   report: EngineReport | null
   llm: string | null // engine agen: 'gemini', 'openai', atau 'mock'
   setting: string | null // tempat pilihan scene plan (id map), null untuk profil tanpa setting
+  placeName: string | null // nama tempat dari denah map prosedural (null untuk map katalog)
   issues: number // keputusan LLM yang gagal atau ditolak engine
   setStatus: (status: string) => void
   note: (agentId: string, text: string) => void
@@ -95,6 +96,7 @@ const initial = {
   report: null as EngineReport | null,
   llm: null as string | null,
   setting: null as string | null,
+  placeName: null as string | null,
   issues: 0,
 }
 
@@ -130,6 +132,7 @@ export const useSimulation = create<SimulationState>((set) => ({
       seed: run.seed,
       llm: run.llm ?? null,
       setting: run.profile.setting ?? null,
+      placeName: run.profile.layout?.name ?? null,
       status: '',
       personas: toPersonas(run.agents),
       stances: Object.fromEntries(run.agents.map((a) => [a.agent_id, STANCE_FROM_ENGINE[a.stance_label] ?? 'netral'])),

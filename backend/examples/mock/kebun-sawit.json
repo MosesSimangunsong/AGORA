@@ -1,0 +1,45 @@
+{
+  "main_question": "Apakah sebagian kebun sawit desa sebaiknya dikembalikan menjadi hutan?",
+  "announcement": "Pemerintah daerah meminta sepertiga kebun sawit di desa dikembalikan menjadi hutan, dengan ganti rugi dan bibit pohon gratis.",
+  "setting": "prosedural",
+  "layout": {
+    "name": "Perkebunan sawit Desa Sukamaju",
+    "ground": "grass",
+    "zones": {
+      "center": {"label": "Balai desa", "kind": "plaza"},
+      "north": {"label": "Kebun sawit tua", "kind": "plantation"},
+      "south": {"label": "Permukiman petani", "kind": "houses"},
+      "east": {"label": "Hutan sisa", "kind": "forest"},
+      "west": {"label": "Tepi sungai", "kind": "water"}
+    }
+  },
+  "interests": [
+    {"id": "income", "label": "Penghasilan keluarga"},
+    {"id": "environment", "label": "Lingkungan dan banjir"},
+    {"id": "land", "label": "Hak atas lahan"},
+    {"id": "future", "label": "Masa depan desa"}
+  ],
+  "roles": [
+    {"role_id": "farmer", "label": "Petani sawit", "count": 24, "appearance": "worker", "speech_style": "informal", "impact": -0.6, "home_zone": "north",
+     "interest_weights": {"income": 0.9, "environment": 0.3, "land": 0.8, "future": 0.5}},
+    {"role_id": "villager", "label": "Warga desa", "count": 12, "appearance": "casual", "speech_style": "informal", "impact": 0.2, "home_zone": "south",
+     "interest_weights": {"income": 0.6, "environment": 0.7, "land": 0.4, "future": 0.7}},
+    {"role_id": "official", "label": "Perangkat desa", "count": 5, "appearance": "formal", "speech_style": "formal", "impact": 0.3, "home_zone": "center",
+     "interest_weights": {"income": 0.5, "environment": 0.6, "land": 0.6, "future": 0.9}},
+    {"role_id": "activist", "label": "Aktivis lingkungan", "count": 5, "appearance": "casual", "speech_style": "formal", "impact": 0.8, "home_zone": "east",
+     "interest_weights": {"income": 0.2, "environment": 1.0, "land": 0.4, "future": 0.8}},
+    {"role_id": "trader", "label": "Pengepul sawit", "count": 4, "appearance": "worker", "speech_style": "informal", "impact": -0.8, "home_zone": "west",
+     "interest_weights": {"income": 1.0, "environment": 0.2, "land": 0.5, "future": 0.4}}
+  ],
+  "arguments": [
+    {"argument_id": "arg_flood", "summary": "Hutan menahan air, jadi banjir di desa bisa berkurang.", "direction": 1, "strength": 0.6, "interests": ["environment", "future"], "initial_holders": ["activist", "villager"], "release_round": 1},
+    {"argument_id": "arg_income", "summary": "Tanpa sawit, penghasilan petani turun bertahun-tahun sebelum pohon hutan bisa dimanfaatkan.", "direction": -1, "strength": 0.7, "interests": ["income"], "initial_holders": ["farmer", "trader"], "release_round": 1},
+    {"argument_id": "arg_compensation", "summary": "Ganti rugi dan bibit gratis membantu petani melewati masa peralihan.", "direction": 1, "strength": 0.5, "interests": ["income", "future"], "initial_holders": ["official"], "release_round": 2},
+    {"argument_id": "arg_land", "summary": "Petani takut lahannya tidak bisa diambil kembali setelah menjadi hutan.", "direction": -1, "strength": 0.6, "interests": ["land"], "initial_holders": ["farmer"], "release_round": 2},
+    {"argument_id": "arg_old_palm", "summary": "Sawit tua hasilnya sudah turun; ini kesempatan mengganti kebun yang kurang produktif.", "direction": 1, "strength": 0.4, "interests": ["income", "future"], "initial_holders": ["official", "activist"], "release_round": 3}
+  ],
+  "assumptions": [
+    "Kebun yang dikembalikan menjadi hutan dipilih dari pohon sawit tua.",
+    "Jumlah peran, dampak, dan kekuatan argumen adalah asumsi profil tiruan."
+  ]
+}

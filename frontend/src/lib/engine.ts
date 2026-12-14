@@ -1,5 +1,5 @@
 import { Director } from './director'
-import { MAP_THEME, hasMapTheme } from './mapTheme'
+import { MAP_THEME, PROCEDURAL_MAP, PROCEDURAL_WORLD, hasMapTheme } from './mapTheme'
 import { useSimulation } from '../store'
 import type { AgentPlan, DemoProfile, EngineEvent, EngineReport, EngineRun } from '../types'
 
@@ -58,12 +58,19 @@ export async function startAgents(prompt: string, seed: number = Math.floor(Math
     state.setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Tidak bisa terhubung ke backend. Pastikan backend sudah berjalan (npm run dev).')
     return seed
   }
-  if (plan.setting && plan.setting !== MAP_THEME.id && hasMapTheme(plan.setting)) {
+  // Map prosedural milik plan ini dibangun dari denahnya, jadi selalu dimuat ulang kecuali dunia yang sama.
+  const procedural = plan.setting === PROCEDURAL_MAP
+  const needsReload = procedural
+    ? PROCEDURAL_WORLD !== plan.plan_id
+    : !!plan.setting && plan.setting !== MAP_THEME.id && hasMapTheme(plan.setting)
+  if (plan.setting && needsReload) {
     const pending: PendingPlan = { planId: plan.plan_id, setting: plan.setting, seed, prompt }
     sessionStorage.setItem(PENDING_PLAN, JSON.stringify(pending))
-    state.setStatus(`Tempat dipilih: ${plan.place ?? plan.setting}. Memuat map...`)
+    state.setStatus(`Tempat dipilih: ${plan.place ?? plan.setting}. ${procedural ? 'Membangun map...' : 'Memuat map...'}`)
     const url = new URL(window.location.href)
     url.searchParams.set('map', plan.setting)
+    if (procedural) url.searchParams.set('world', plan.plan_id)
+    else url.searchParams.delete('world')
     window.location.assign(url)
     return seed
   }
@@ -83,7 +90,8 @@ export function resumePendingPlan(): boolean {
     return false
   }
   // Map gagal berpindah (tema tidak dikenal frontend): jangan jalankan di map yang salah tanpa memberi tahu.
-  if (pending.setting !== MAP_THEME.id) {
+  const wrongWorld = pending.setting === PROCEDURAL_MAP && PROCEDURAL_WORLD !== pending.planId
+  if (pending.setting !== MAP_THEME.id || wrongWorld) {
     useSimulation.getState().begin(pending.prompt)
     useSimulation.getState().setError(`Map "${pending.setting}" tidak bisa dimuat. Buat skenario lagi.`)
     return true

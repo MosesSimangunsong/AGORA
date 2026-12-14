@@ -11,7 +11,12 @@ export interface MapTheme {
   json: string
   /** Map desa bawaan: kebun, padang rumput, dan shader alam hanya dipakai di sini. */
   village: boolean
+  /** Map prosedural: tanpa .glb, dunia dibangun dari `json` (denah AI, lihat backend/app/world.py). */
+  procedural?: boolean
 }
+
+/** Id tema untuk map prosedural; sama dengan PROCEDURAL di backend/app/scene.py. */
+export const PROCEDURAL_MAP = 'prosedural'
 
 const THEMES: Record<string, MapTheme> = {
   desa: { id: 'desa', label: 'Desa', glb: '/models/map.glb', json: '/models/map.json', village: true },
@@ -30,8 +35,18 @@ export function hasMapTheme(id: string): boolean {
 }
 
 export function resolveMapTheme(search: string): { theme: MapTheme; unknown: string | null } {
-  const requested = new URLSearchParams(search).get('map')
+  const params = new URLSearchParams(search)
+  const requested = params.get('map')
   if (!requested) return { theme: THEMES[DEFAULT_MAP], unknown: null }
+  if (requested === PROCEDURAL_MAP) {
+    // Dunia prosedural milik satu scene plan: hanya id plan yang diterima, bukan alamat file sembarang.
+    const world = params.get('world') ?? ''
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(world)) return { theme: THEMES[DEFAULT_MAP], unknown: requested }
+    return {
+      theme: { id: PROCEDURAL_MAP, label: 'Map prosedural', glb: '', json: `/api/agents/world/${world}`, village: false, procedural: true },
+      unknown: null,
+    }
+  }
   const theme = Object.hasOwn(THEMES, requested) ? THEMES[requested] : undefined
   return theme ? { theme, unknown: null } : { theme: THEMES[DEFAULT_MAP], unknown: requested }
 }
@@ -41,3 +56,8 @@ if (resolved.unknown) console.warn(`Map "${resolved.unknown}" tidak dikenal; mem
 
 /** Tema map aktif untuk seluruh sesi halaman. */
 export const MAP_THEME: MapTheme = resolved.theme
+
+/** Id plan pemilik dunia prosedural yang sedang dimuat (null untuk map lain). */
+export const PROCEDURAL_WORLD: string | null = MAP_THEME.procedural
+  ? new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get('world')
+  : null

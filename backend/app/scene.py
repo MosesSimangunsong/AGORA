@@ -9,8 +9,21 @@ import json
 from functools import cache
 
 from . import config
+from .world import GROUNDS, KINDS, validate_layout
 
 ZONE_IDS = ("center", "north", "south", "east", "west")
+# Tempat tanpa map Blender: dunia dibangun dari denah (`layout`) oleh backend/app/world.py.
+PROCEDURAL = "prosedural"
+PROCEDURAL_EXAMPLE = {
+    "name": "Perkebunan sawit Desa Sukamaju", "ground": "grass",
+    "zones": {
+        "center": {"label": "Balai desa", "kind": "plaza"},
+        "north": {"label": "Kebun sawit tua", "kind": "plantation"},
+        "south": {"label": "Permukiman petani", "kind": "houses"},
+        "east": {"label": "Hutan sisa", "kind": "forest"},
+        "west": {"label": "Tepi sungai", "kind": "water"},
+    },
+}
 MODELS_DIR = config.ROOT_DIR / "frontend" / "public" / "models"
 
 # Urutan = urutan di prompt. `map` relatif ke frontend/public/models; id harus sama dengan THEMES di
@@ -85,11 +98,20 @@ def zone_labels(setting: str) -> dict[str, str]:
 
 
 def catalog_for_prompt() -> str:
-    """Katalog ringkas untuk prompt penyusun skenario."""
+    """Katalog ringkas untuk prompt penyusun skenario, termasuk aturan denah map prosedural."""
     lines = []
     for setting, entry in SETTINGS.items():
         zones = ", ".join(f"{zone} = {label}" for zone, label in zone_labels(setting).items())
         lines.append(f'- "{setting}": {entry["description"]} Zona: {zones}.')
+    kinds = "; ".join(f"{kind} = {text}" for kind, text in KINDS.items())
+    lines.append(
+        f'- "{PROCEDURAL}": dipakai HANYA bila tidak ada map di atas yang cocok dengan tempat di prompt '
+        "(misalnya kebun sawit, pelabuhan, pasar, pabrik, hutan). Wajib tambahkan `layout`: "
+        '{"name": "<nama tempat, maks 60 karakter>", "ground": "' + "|".join(GROUNDS) + '", '
+        '"zones": {"center"|"north"|"south"|"east"|"west": {"label": "<maks 40 karakter>", "kind": "<jenis>"}}} '
+        f"dengan kelima zona terisi. Jenis zona: {kinds}. Zona center adalah tempat berkumpul utama. "
+        f"Contoh layout: {json.dumps(PROCEDURAL_EXAMPLE, ensure_ascii=False)}"
+    )
     return "\n".join(lines)
 
 
@@ -101,8 +123,12 @@ def validate_scene(raw: dict, profile: dict, corrections: list[str]) -> None:
     """
     setting = raw.get("setting")
     if setting is not None:
-        if setting not in SETTINGS:
-            raise ValueError(f"setting harus salah satu dari {', '.join(SETTINGS)}.")
+        if setting == PROCEDURAL:
+            layout, fixes = validate_layout(raw.get("layout"))
+            profile["layout"] = layout
+            corrections.extend(fixes)
+        elif setting not in SETTINGS:
+            raise ValueError(f"setting harus salah satu dari {', '.join([*SETTINGS, PROCEDURAL])}.")
         profile["setting"] = setting
     rows = {row.get("role_id"): row for row in raw.get("roles", []) if isinstance(row, dict)}
     for role in profile["roles"]:
@@ -118,6 +144,17 @@ def validate_scene(raw: dict, profile: dict, corrections: list[str]) -> None:
 def place_of(profile: dict, zone: str) -> dict:
     """Nama tempat dan zona dalam bahasa biasa untuk konteks agen (kosong bila profil tanpa setting)."""
     setting = profile.get("setting")
+    if setting == PROCEDURAL:
+        layout = profile["layout"]
+        return {"place": layout["name"], "zone_label": layout["zones"].get(zone, {}).get("label", zone)}
     if setting not in SETTINGS:
         return {}
     return {"place": SETTINGS[setting]["label"], "zone_label": zone_labels(setting).get(zone, zone)}
+
+
+def place_name(profile: dict) -> str | None:
+    """Nama tempat untuk ditampilkan: nama denah untuk map prosedural, label katalog untuk map Blender."""
+    setting = profile.get("setting")
+    if setting == PROCEDURAL:
+        return profile["layout"]["name"]
+    return SETTINGS.get(setting, {}).get("label")

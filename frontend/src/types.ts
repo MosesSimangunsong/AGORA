@@ -52,7 +52,7 @@ export interface EngineRun {
   mode: string
   llm?: string // engine agen: 'gemini', 'openai', atau 'mock' (jawaban tiruan)
   seed: number
-  profile: { main_question: string; announcement?: string; setting?: string }
+  profile: { main_question: string; announcement?: string; setting?: string; layout?: { name: string } }
   agents: EngineAgent[]
 }
 

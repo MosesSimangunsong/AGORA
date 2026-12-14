@@ -61,7 +61,7 @@ export function ScenarioScreen() {
         <button type="submit">Buat skenario</button>
       </form>
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
-        {promptError || 'Tulis kebijakan atau kejadian apa saja. AI memilih tempat yang paling cocok: desa, kantor, sekolah, atau pusat kota.'}
+        {promptError || 'Tulis kebijakan atau kejadian apa saja. AI memakai map desa, kantor, sekolah, atau pusat kota bila cocok; kalau tidak, AI menulis denah dan map dibangun otomatis.'}
       </p>
       <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
       <form onSubmit={submit} className="chat-form">

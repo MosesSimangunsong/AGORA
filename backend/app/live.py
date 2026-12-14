@@ -14,7 +14,8 @@ from .engine import casting, iter_simulate
 from . import history
 from .llm import LLMUnavailable
 from .population import validate_profile
-from .scene import SETTINGS
+from .scene import PROCEDURAL, place_name
+from .world import build_world
 
 PROFILE_DIR = config.ROOT_DIR / "backend" / "examples"
 MAX_SEED = 2**31 - 1
@@ -29,7 +30,7 @@ def compile_plan(prompt: str, llm) -> dict:
     profile, corrections = llm.compile_scenario(prompt)
     plan = {
         "plan_id": secrets.token_urlsafe(9), "prompt": prompt, "llm": llm.name,
-        "setting": profile.get("setting"), "place": SETTINGS.get(profile.get("setting"), {}).get("label"),
+        "setting": profile.get("setting"), "place": place_name(profile),
         "profile": profile, "profile_corrections": corrections,
     }
     _plans[plan["plan_id"]] = plan
@@ -40,6 +41,17 @@ def compile_plan(prompt: str, llm) -> dict:
 
 def get_plan(plan_id: str) -> dict | None:
     return _plans.get(plan_id)
+
+
+def plan_world(plan: dict) -> dict | None:
+    """Dunia map prosedural untuk satu plan (dibangun sekali, seed dari plan_id); None untuk map katalog."""
+    profile = plan["profile"]
+    if profile.get("setting") != PROCEDURAL:
+        return None
+    if "world" not in plan:
+        seed = int.from_bytes(plan["plan_id"].encode(), "little") % MAX_SEED
+        plan["world"] = build_world(profile["layout"], seed)
+    return plan["world"]
 
 
 def demo_profiles() -> dict[str, Path]:

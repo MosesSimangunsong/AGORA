@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config, history, simulation
 from .engine import casting
-from .live import MAX_SEED, compile_plan, demo_profiles, get_plan, sse, stream_agents, stream_run
+from .live import MAX_SEED, compile_plan, demo_profiles, get_plan, plan_world, sse, stream_agents, stream_run
 from .llm import LLMUnavailable, make_llm
 
 app = FastAPI(title="AGORA Backend")
@@ -85,6 +85,18 @@ def agents_plan(prompt: str = Query(..., min_length=5, max_length=500)) -> dict:
         return compile_plan(prompt.strip(), make_llm())
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
+
+
+@app.get("/api/agents/world/{plan_id}")
+def agents_world(plan_id: str) -> dict:
+    """Map prosedural untuk scene plan: data navigasi berformat map.json + benda (props) untuk dirender."""
+    plan = get_plan(plan_id)
+    if plan is None:
+        raise HTTPException(404, "Rencana skenario sudah tidak ada (backend mungkin di-restart). Buat skenario lagi.")
+    world = plan_world(plan)
+    if world is None:
+        raise HTTPException(404, "Skenario ini memakai map katalog, bukan map prosedural.")
+    return world
 
 
 @app.get("/api/agents/stream")

@@ -1,0 +1,162 @@
+import collections
+import itertools
+import math
+import unittest
+from unittest import mock
+
+from fastapi.testclient import TestClient
+
+from app import live
+from app.llm import Mock
+from app.main import app
+from app.population import validate_profile
+from app.llm import example_with_scene
+from app.scene import PROCEDURAL, PROCEDURAL_EXAMPLE, place_of
+from app.world import HALF_D, HALF_W, KINDS, ZONE_IDS, _dist_to_segment, build_world, validate_layout
+
+AGENT_CLEARANCE = 0.6  # radius agen (0,55) + margin navigasi frontend
+CELL = 0.5
+
+
+def layout(**kinds) -> dict:
+    data = {"name": "Uji", "ground": "grass", "zones": {z: {"label": z.title(), "kind": "plaza"} for z in ZONE_IDS}}
+    for zone, kind in kinds.items():
+        data["zones"][zone]["kind"] = kind
+    return validate_layout(data)[0]
+
+
+def obstacle_distance(x, z, obstacle) -> float:
+    if obstacle["type"] == "circle":
+        return math.hypot(x - obstacle["x"], z - obstacle["z"]) - obstacle["r"]
+    pts = obstacle["pts"]
+    inside = False
+    for i, j in zip(range(len(pts)), [len(pts) - 1, *range(len(pts) - 1)]):
+        (xi, zi), (xj, zj) = pts[i], pts[j]
+        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
+            inside = not inside
+    if inside:
+        return 0.0
+    return min(_dist_to_segment(x, z, pts[k], pts[(k + 1) % len(pts)]) for k in range(len(pts)))
+
+
+def reachable_zones(world) -> dict[str, bool]:
+    """BFS di grid seperti navigasi frontend: sel bebas bila pusatnya cukup jauh dari semua rintangan."""
+    nx, nz = int(2 * HALF_W / CELL), int(2 * HALF_D / CELL)
+
+    def center(i, k):
+        return -HALF_W + (i + 0.5) * CELL, -HALF_D + (k + 0.5) * CELL
+
+    blocked = set()
+    for o in world["obstacles"]:  # hanya sel di sekitar kotak pembatas rintangan yang perlu dihitung
+        if o["type"] == "circle":
+            x0, x1, z0, z1 = o["x"] - o["r"], o["x"] + o["r"], o["z"] - o["r"], o["z"] + o["r"]
+        else:
+            xs, zs = [p[0] for p in o["pts"]], [p[1] for p in o["pts"]]
+            x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+        pad = AGENT_CLEARANCE + CELL
+        for i in range(max(0, int((x0 - pad + HALF_W) / CELL)), min(nx, int((x1 + pad + HALF_W) / CELL) + 1)):
+            for k in range(max(0, int((z0 - pad + HALF_D) / CELL)), min(nz, int((z1 + pad + HALF_D) / CELL) + 1)):
+                if (i, k) not in blocked and obstacle_distance(*center(i, k), o) < AGENT_CLEARANCE:
+                    blocked.add((i, k))
+    free = {(i, k) for i in range(nx) for k in range(nz)} - blocked
+    cell = lambda p: (int((p[0] + HALF_W) / CELL), int((p[1] + HALF_D) / CELL))
+    start = cell(world["zones"]["center"]["center"])
+    seen, queue = {start}, collections.deque([start])
+    while queue:
+        i, k = queue.popleft()
+        for n in ((i + 1, k), (i - 1, k), (i, k + 1), (i, k - 1)):
+            if n in free and n not in seen:
+                seen.add(n)
+                queue.append(n)
+    return {z: cell(world["zones"][z]["center"]) in seen for z in ZONE_IDS}
+
+
+class LayoutValidationTests(unittest.TestCase):
+    def test_example_layout_is_valid(self):
+        result, corrections = validate_layout(PROCEDURAL_EXAMPLE)
+        self.assertEqual(result["zones"]["north"]["kind"], "plantation")
+        self.assertEqual(corrections, [])
+
+    def test_unknown_kind_and_missing_zone_are_rejected(self):
+        bad = {**PROCEDURAL_EXAMPLE, "zones": {**PROCEDURAL_EXAMPLE["zones"], "west": {"label": "Bandara", "kind": "airport"}}}
+        with self.assertRaises(ValueError):
+            validate_layout(bad)
+        missing = {**PROCEDURAL_EXAMPLE, "zones": {k: v for k, v in PROCEDURAL_EXAMPLE["zones"].items() if k != "east"}}
+        with self.assertRaises(ValueError):
+            validate_layout(missing)
+
+    def test_unknown_ground_falls_back_and_labels_are_trimmed(self):
+        raw = {**PROCEDURAL_EXAMPLE, "ground": "lava",
+               "zones": {**PROCEDURAL_EXAMPLE["zones"], "center": {"label": "x" * 200, "kind": "plaza"}}}
+        result, corrections = validate_layout(raw)
+        self.assertEqual(result["ground"], "grass")
+        self.assertEqual(len(result["zones"]["center"]["label"]), 40)
+        self.assertTrue(corrections)
+
+    def test_procedural_profile_keeps_its_layout(self):
+        profile, _ = validate_profile(example_with_scene("kebun-sawit"))
+        self.assertEqual(profile["setting"], PROCEDURAL)
+        self.assertEqual(profile["layout"]["name"], "Perkebunan sawit Desa Sukamaju")
+        self.assertEqual(place_of(profile, "north"), {"place": "Perkebunan sawit Desa Sukamaju", "zone_label": "Kebun sawit tua"})
+
+
+class WorldBuildTests(unittest.TestCase):
+    def test_same_layout_and_seed_build_the_same_world(self):
+        data = validate_layout(PROCEDURAL_EXAMPLE)[0]
+        self.assertEqual(build_world(data, 7), build_world(data, 7))
+        self.assertNotEqual(build_world(data, 7)["props"], build_world(data, 8)["props"])
+
+    def test_every_zone_is_reachable_for_every_kind(self):
+        # Setiap jenis pernah muncul di setiap arah; zona tengah ikut bergilir.
+        kinds = list(KINDS)
+        for shift, seed in itertools.product(range(len(kinds)), (1, 2)):
+            assigned = {zone: kinds[(i + shift) % len(kinds)] for i, zone in enumerate(ZONE_IDS)}
+            world = build_world(layout(**assigned), seed)
+            with self.subTest(kinds=assigned, seed=seed):
+                self.assertTrue(all(reachable_zones(world).values()), reachable_zones(world))
+
+    def test_props_stay_on_the_island_and_out_of_zones(self):
+        world = build_world(validate_layout(PROCEDURAL_EXAMPLE)[0], 3)
+        for prop in world["props"]:
+            self.assertLessEqual(abs(prop["x"]), HALF_W)
+            self.assertLessEqual(abs(prop["z"]), HALF_D)
+            for zone in world["zones"].values():
+                gap = math.hypot(prop["x"] - zone["center"][0], prop["z"] - zone["center"][1]) - zone["radius"]
+                self.assertGreater(gap, 0.5, prop)
+
+    def test_zone_kinds_produce_their_features(self):
+        world = build_world(layout(north="plantation", south="houses", east="factory", west="water", center="market"), 5)
+        kinds = collections.Counter(p["kind"] for p in world["props"])
+        self.assertGreater(kinds["palm"], 20)
+        self.assertGreaterEqual(kinds["house"], 2)
+        self.assertEqual(kinds["factory"], 1)
+        self.assertGreaterEqual(kinds["stall"], 2)
+        self.assertIn("water", {a["kind"] for a in world["areas"]})
+
+
+@mock.patch("app.config.LLM_MOCK", True)
+class ProceduralPlanTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+
+    def test_mock_palm_oil_prompt_gets_a_procedural_world(self):
+        res = self.client.get("/api/agents/plan", params={"prompt": "Bagaimana jika kebun sawit dikembalikan jadi hutan?"})
+        self.assertEqual(res.status_code, 200)
+        plan = res.json()
+        self.assertEqual(plan["setting"], PROCEDURAL)
+        self.assertEqual(plan["place"], "Perkebunan sawit Desa Sukamaju")
+        world = self.client.get(f"/api/agents/world/{plan['plan_id']}")
+        self.assertEqual(world.status_code, 200)
+        body = world.json()
+        self.assertEqual(body["zones"]["north"]["label"], "Kebun sawit tua")
+        self.assertTrue(body["obstacles"])
+        self.assertEqual(body, self.client.get(f"/api/agents/world/{plan['plan_id']}").json())  # dibangun sekali
+
+    def test_catalog_plan_and_unknown_plan_have_no_world(self):
+        plan = live.compile_plan("Bagaimana jika karyawan wajib WFO?", Mock())
+        self.assertEqual(self.client.get(f"/api/agents/world/{plan['plan_id']}").status_code, 404)
+        self.assertEqual(self.client.get("/api/agents/world/tidak-ada").status_code, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

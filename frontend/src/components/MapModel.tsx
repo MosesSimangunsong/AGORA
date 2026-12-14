@@ -9,6 +9,7 @@ import { buildGroundMask } from '../lib/groundMask'
 import { mapTime, patchMapMaterial } from '../lib/mapShading'
 import { GrassField } from './GrassField'
 import { CloudSea } from './CloudSea'
+import { ProceduralMap } from './ProceduralMap'
 
 // Cadangan jika map.glb belum ada: bidang hijau datar.
 function FlatGround() {
@@ -91,8 +92,23 @@ function MapGlb() {
   )
 }
 
-/** Map dari file .glb jika ada, kalau tidak bidang hijau datar. Awan di bawah pulau selalu ada. */
+/**
+ * Map dari file .glb jika ada, kalau tidak bidang hijau datar. Map prosedural (denah AI) dibangun tanpa .glb.
+ * Awan di bawah pulau selalu ada.
+ */
 export function MapModel() {
+  if (MAP_THEME.procedural) {
+    return (
+      <>
+        <CloudSea />
+        <ProceduralMap />
+      </>
+    )
+  }
+  return <GlbMapModel />
+}
+
+function GlbMapModel() {
   const hasMap = useModelAvailable(MODEL_URLS.map)
   useEffect(() => {
     if (hasMap === false && !MAP_THEME.village) reportMapError(`Model map "${MAP_THEME.id}" tidak ditemukan (${MODEL_URLS.map}).`)

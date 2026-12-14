@@ -36,6 +36,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .report-table thead th { color: #a7adb8; font-size: 13px; }
 
 .name.selected { background: #fff; color: #111; font-weight: 600; }
+.zone-sign { font-size: 13px; font-weight: 600; background: rgba(255, 250, 235, 0.92); color: #3e2f1c; padding: 3px 9px; border-radius: 4px; border: 1px solid #8d6e63; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 
 .profile { position: absolute; top: 16px; right: 16px; width: min(320px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; background: rgba(15, 17, 21, 0.88); backdrop-filter: blur(6px); border: 1px solid #2c313a; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
 .profile-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
