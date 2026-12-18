@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { engineLines } from '../lib/personaText'
 import { useSimulation } from '../store'
 import { crowd, type AnimName } from '../lib/crowd'
 import { getNavSync } from '../lib/navigation'
@@ -99,6 +100,26 @@ export function ProfilePanel() {
         <strong>{STANCE_LABEL[stance]}</strong>
         {score !== undefined && <span>skor {score.toFixed(2)}</span>}
       </div>
+
+      {persona.character && (
+        <div className="profile-persona">
+          <p className="profile-traits">
+            {persona.character.traits.join(', ')} · umur {persona.character.age}
+            {persona.character.from_prompt && <span className="badge">dari prompt</span>}
+          </p>
+          <p>{persona.character.background}</p>
+          <details>
+            <summary>Angka engine</summary>
+            <ul>
+              {engineLines(persona.character).map((l) => (
+                <li key={l.label}>
+                  {l.label}: <strong>{l.value}</strong>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
 
       <dl className="profile-facts">
         <dt>Sedang</dt>

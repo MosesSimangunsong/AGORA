@@ -57,24 +57,23 @@ export async function scanPhoto(image: string): Promise<ScanResult> {
 }
 
 /**
+ * Langkah 1 engine agen: prompt -> scene plan + persona tiap agen. Simulasi belum jalan; persona dicek dulu di
+ * PersonaScreen, lalu launchPlan() menjalankannya. Gagal = Error berisi pesan yang bisa ditampilkan.
+ *
  * `place.layout`: denah hasil scan yang sudah disetujui (dipakai apa adanya). `place.image`: foto tempat yang dibaca
  * AI sekaligus saat menyusun skenario. Keduanya dikirim lewat POST karena ukurannya.
  */
-export async function startAgents(
+export async function preparePlan(
   prompt: string,
   place: { image?: string | null; layout?: Layout | null; agents?: number | null; agentsHint?: number | null } = {},
-  seed: number = Math.floor(Math.random() * 1_000_000),
-) {
-  stopEngine()
-  const state = useSimulation.getState()
+): Promise<AgentPlan> {
   const { image = null, layout = null, agents = null, agentsHint = null } = place
-  state.setStatus(layout ? 'Menyusun skenario di tempat hasil scan...' : image ? 'Membaca foto dan menyusun skenario...' : 'Menyusun skenario dan merancang tempat...')
-  let plan: AgentPlan
+  // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
+  // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
+  const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
+  let res: Response
   try {
-    // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
-    // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
-    const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
-    const res =
+    res =
       image || layout
         ? await fetch('/api/agents/plan', {
             method: 'POST',
@@ -82,14 +81,19 @@ export async function startAgents(
             body: JSON.stringify(layout ? { prompt, layout, ...count } : { prompt, image, ...count }),
           })
         : await fetch(`/api/agents/plan?${new URLSearchParams({ prompt, ...(agents ? { agents: String(agents) } : {}) })}`)
-    const body = await res.json().catch(() => null)
-    if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Gagal menyusun skenario (${res.status}).`)
-    plan = body as AgentPlan
-  } catch (e) {
-    state.setStatus('')
-    state.setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Tidak bisa terhubung ke backend. Pastikan backend sudah berjalan (npm run dev).')
-    return seed
+  } catch {
+    throw new Error('Tidak bisa terhubung ke backend. Pastikan backend sudah berjalan (npm run dev).')
   }
+  const body = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Gagal menyusun skenario (${res.status}).`)
+  return body as AgentPlan
+}
+
+/** Langkah 2: jalankan plan yang personanya sudah dicek. Map lain = halaman dimuat ulang lalu resumePendingPlan(). */
+export function launchPlan({ plan, prompt, seed }: { plan: AgentPlan; prompt: string; seed: number }) {
+  stopEngine()
+  const state = useSimulation.getState()
+  state.begin(prompt)
   // Map prosedural milik plan ini dibangun dari denahnya, jadi selalu dimuat ulang kecuali dunia yang sama.
   const procedural = plan.setting === PROCEDURAL_MAP
   const needsReload = procedural
@@ -104,10 +108,9 @@ export async function startAgents(
     if (procedural) url.searchParams.set('world', plan.plan_id)
     else url.searchParams.delete('world')
     window.location.assign(url)
-    return seed
+    return
   }
   openPlan(plan.plan_id, seed)
-  return seed
 }
 
 /** Lanjutkan scene plan yang dititipkan sebelum halaman dimuat ulang ke map pilihannya. Dipanggil sekali saat start. */

@@ -1,9 +1,16 @@
 import { create } from 'zustand'
 import { castModels } from './lib/casting'
 import { simClock } from './lib/simClock'
-import type { ChatLine, EngineAgent, EngineReport, EngineRun, Persona, Stance } from './types'
+import type { AgentPlan, ChatLine, EngineAgent, EngineReport, EngineRun, Persona, Stance } from './types'
 
-type Phase = 'chat' | 'world' | 'report'
+type Phase = 'chat' | 'personas' | 'world' | 'report'
+
+/** Skenario yang sudah disusun, menunggu persona dicek sebelum simulasi dijalankan. */
+export interface PlanReview {
+  plan: AgentPlan
+  prompt: string
+  seed: number
+}
 
 // Perintah interaksi untuk satu orang, dibuat sutradara (lib/director.ts) dari event DISCUSSION asli.
 export interface Interaction {
@@ -55,6 +62,9 @@ interface SimulationState {
   setting: string | null // tempat pilihan scene plan (id map), null untuk profil tanpa setting
   placeName: string | null // nama tempat dari denah map prosedural (null untuk map katalog)
   issues: number // keputusan LLM yang gagal atau ditolak engine
+  planReview: PlanReview | null
+  openReview: (review: PlanReview) => void
+  closeReview: () => void
   setStatus: (status: string) => void
   note: (agentId: string, text: string) => void
   addIssue: () => void
@@ -98,6 +108,7 @@ const initial = {
   setting: null as string | null,
   placeName: null as string | null,
   issues: 0,
+  planReview: null as PlanReview | null,
 }
 
 const HISTORY_LIMIT = 30
@@ -115,6 +126,7 @@ function toPersonas(agents: EngineAgent[]): Persona[] {
     zone: a.zone_id,
     appearance: a.appearance,
     model: models[a.agent_id] ?? null,
+    character: a.persona,
   }))
 }
 
@@ -167,6 +179,8 @@ export const useSimulation = create<SimulationState>((set) => ({
   addIssue: () => set((s) => ({ issues: s.issues + 1 })),
   setAnnouncement: (announcement) => set({ announcement }),
   finish: (report) => set({ report, phase: 'report' }),
+  openReview: (planReview) => set({ planReview, phase: 'personas', error: '' }),
+  closeReview: () => set({ planReview: null, phase: 'chat' }),
   setError: (error) => set({ error }),
   reset: () => set(initial),
 }))

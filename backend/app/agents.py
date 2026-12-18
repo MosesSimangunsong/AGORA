@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from .engine import _Run
+from .personas import persona_for_prompt
 from .population import ZONES, stance_label, validate_profile
 from .replay import release_arguments
 from .scene import place_of
@@ -93,10 +94,14 @@ class AgentRun(_Run):
         return options
 
     def trust(self, listener: str, speaker: str) -> float:
-        return self.graph[listener][speaker]["trust"] if self.graph.has_edge(listener, speaker) else DEFAULT_TRUST
+        """Kepercayaan pendengar kepada pembicara: edge graf (atau DEFAULT_TRUST) x pengaruh persona pembicara, maks 1."""
+        base = self.graph[listener][speaker]["trust"] if self.graph.has_edge(listener, speaker) else DEFAULT_TRUST
+        return round(min(1.0, base * self.states[speaker].get("trust_factor", 1.0)), 4)
 
     def pick_active(self) -> list[str]:
-        order = sorted(self.states, key=lambda a: (self.participation[a], a not in self.spoken_to, self.rng.random()))
+        # Keaktifan persona membagi antrean: (giliran + 1) / bobot. Tanpa persona bobotnya 1, urutannya sama seperti dulu.
+        order = sorted(self.states, key=lambda a: ((self.participation[a] + 1) / self.states[a].get("talk_weight", 1.0),
+                                                   a not in self.spoken_to, self.rng.random()))
         active = order[:max(ACTIVE_MIN, -(-len(self.states) // ACTIVE_SHARE))]
         self.participation.update(active)
         return active
@@ -137,6 +142,7 @@ class AgentRun(_Run):
                 "speech_style": me["speech_style"], "opinion": round(state["stance_score"] / 100, 2),
                 "stance": stance_label(state["stance_score"]), "emotion": state.get("emotion", "tenang"),
                 "zone": state["zone_id"], **place_of(self.profile, state["zone_id"]),
+                **({"persona": persona_for_prompt(me["persona"])} if "persona" in me else {}),
             },
             "contacts": [  # urutan acak: bukan peringkat
                 {"agent_id": c, "name": self.agents[c]["display_name"], "role": self.agents[c]["role_label"],
@@ -242,7 +248,8 @@ class AgentRun(_Run):
                 payload={"reason_code": "FRIEDKIN_JOHNSEN", "influence_factors": {
                     "stubbornness": state["confidence"], "self_weight": SELF_WEIGHT,
                     "initial_opinion": self.initial[listener] / 100, "current_opinion": state["stance_score"] / 100,
-                    "influences": [{"agent_id": s, "opinion": snap[s]["stance_score"] / 100, "trust": round(t, 4), "channel": c}
+                    "influences": [{"agent_id": s, "opinion": snap[s]["stance_score"] / 100, "trust": round(t, 4),
+                                    "influence_factor": snap[s].get("trust_factor", 1.0), "channel": c}
                                    for s, t, _, c in heard[listener]],
                 }},
                 patch={listener: {"stance_before": before, "stance_after": after,

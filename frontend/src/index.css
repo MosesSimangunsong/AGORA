@@ -112,3 +112,44 @@ button:disabled { opacity: 0.4; cursor: default; }
 .scan-plan circle { fill: #6fa8ff; }
 .scan-plan text { fill: #c3c8d1; font-size: 3.6px; }
 
+
+.personas { position: fixed; inset: 0; z-index: 5; overflow-y: auto; background: rgba(15, 17, 21, 0.97); padding: 28px max(16px, calc(50% - 560px)); display: flex; flex-direction: column; gap: 14px; }
+.personas h2 { margin: 0; font-size: 24px; }
+.personas-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.personas-question { margin: 4px 0 0; font-weight: 600; }
+.personas-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.personas button { background: #222731; color: inherit; border: 1px solid #343a46; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+.personas button.primary { background: #e8eaee; color: #111; border-color: #e8eaee; font-weight: 600; }
+.personas-notes { margin: 0; padding: 8px 12px 8px 28px; border: 1px solid rgba(255, 210, 74, 0.5); border-radius: 8px; color: #ffd24a; font-size: 13px; }
+.personas-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.personas-groups { display: flex; flex-direction: column; gap: 14px; }
+.personas-groups h3 { margin: 0 0 8px; font-size: 15px; }
+.personas-groups h3 span { color: #a7adb8; font-weight: 400; font-size: 12px; margin-left: 6px; }
+.persona-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.persona-cards button { width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; background: #14171c; border-color: #2c313a; }
+.persona-cards button.selected { border-color: #8ab4ff; box-shadow: 0 0 0 1px #8ab4ff; }
+.persona-cards .traits { color: #a7adb8; font-size: 12.5px; }
+.persona-cards .score { font-size: 11.5px; }
+.score.menolak { color: #ff8a8a; }
+.score.mendukung { color: #7ee2a8; }
+.score.netral { color: #a7adb8; }
+.badge { display: inline-block; width: fit-content; font-size: 11px; padding: 1px 7px; border-radius: 6px; background: rgba(255, 210, 74, 0.16); color: #ffd24a; margin-left: 6px; }
+.persona-cards .badge { margin-left: 0; }
+.persona-detail { position: sticky; top: 0; background: #14171c; border: 1px solid #2c313a; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+.persona-detail-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.persona-detail h3 { margin: 0; font-size: 18px; }
+.persona-detail h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #a7adb8; }
+.persona-detail dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; margin: 12px 0 0; }
+.persona-detail dt { color: #a7adb8; }
+.persona-detail dd { margin: 0; }
+.engine-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.engine-lines li { display: grid; grid-template-columns: 90px 1fr; gap: 2px 10px; }
+.engine-lines small { grid-column: 2; color: #a7adb8; font-size: 12px; line-height: 1.4; }
+.persona-detail details { margin-top: 12px; color: #a7adb8; font-size: 13px; }
+.persona-detail pre { white-space: pre-wrap; background: #0f1115; border: 1px solid #2c313a; border-radius: 8px; padding: 10px; color: #c3c8d1; font-size: 12px; }
+.profile-persona { margin-top: 10px; font-size: 13px; color: #c3c8d1; }
+.profile-persona p { margin: 4px 0; }
+.profile-traits { color: #e8eaee; }
+.profile-persona details { color: #a7adb8; }
+.profile-persona ul { margin: 4px 0; padding-left: 18px; }
+@media (max-width: 860px) { .personas-body { grid-template-columns: 1fr; } .persona-detail { position: static; } }

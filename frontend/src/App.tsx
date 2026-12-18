@@ -2,6 +2,7 @@ import { useSimulation } from './store'
 import { ScenarioScreen } from './components/ScenarioScreen'
 import { World } from './components/World'
 import { ReportScreen } from './components/ReportScreen'
+import { PersonaScreen } from './components/PersonaScreen'
 import { resumePendingPlan } from './lib/engine'
 
 // Skenario yang memindahkan map (scene plan) memuat ulang halaman; lanjutkan di sini, sekali per muat halaman.
@@ -14,7 +15,8 @@ export default function App() {
   return (
     <>
       <World />
-      {phase === 'chat' && <ScenarioScreen />}
+      {(phase === 'chat' || phase === 'personas') && <ScenarioScreen />}
+      {phase === 'personas' && <PersonaScreen />}
       {phase === 'report' && <ReportScreen />}
     </>
   )

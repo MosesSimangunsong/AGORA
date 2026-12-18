@@ -7,6 +7,7 @@ export interface Persona {
   zone: string // zona awal dari engine; posisi tepatnya ditentukan oleh map
   appearance: string
   model: number | null // nomor model karakter (/models/person<N>.glb), hasil casting
+  character?: AgentPersona // persona dari engine agen; kosong untuk profil tanpa persona
 }
 
 export interface ChatLine {
@@ -26,6 +27,7 @@ export interface EngineAgent {
   zone_id: string
   stance_score: number
   stance_label: 'support' | 'neutral' | 'oppose'
+  persona?: AgentPersona
 }
 
 export interface StancePatch {
@@ -103,12 +105,49 @@ export interface ScanResult {
   options: LayoutOptions
 }
 
+export type TraitLevel = 'low' | 'medium' | 'high'
+
+/** Persona satu agen (backend/app/personas.py). `engine` dihitung backend dari level sifat, bukan ditulis AI. */
+export interface AgentPersona {
+  role_id: string
+  name: string
+  age: number
+  background: string
+  traits: string[]
+  speech: string
+  worry: string
+  stubbornness: TraitLevel
+  influence: TraitLevel
+  activity: TraitLevel
+  leaning: string
+  from_prompt: boolean
+  prompt_note: string
+  engine: {
+    stubbornness: number
+    trust_factor: number
+    talk_weight: number
+    role_impact: number
+    leaning: number
+    impact: number
+    initial_score: number
+  }
+}
+
+export interface PlanRole {
+  role_id: string
+  label: string
+  count: number
+  impact: number
+}
+
 export interface AgentPlan {
   plan_id: string
   population?: number
   prompt: string
   setting: string | null
   place: string | null
+  profile: { main_question: string; roles: PlanRole[]; personas?: AgentPersona[] }
+  profile_corrections: string[]
 }
 
 export interface Distribution {

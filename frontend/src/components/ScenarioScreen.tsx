@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSimulation } from '../store'
-import { fetchProfiles, scanPhoto, startAgents, startEngine } from '../lib/engine'
+import { fetchProfiles, preparePlan, scanPhoto, startEngine } from '../lib/engine'
 import type { DemoProfile, Layout, ScanResult } from '../types'
 import { ScanCard } from './ScanCard'
 
@@ -48,6 +48,7 @@ export function ScenarioScreen() {
   const [scanning, setScanning] = useState(false)
   const [agents, setAgents] = useState('') // kosong: AI memilih jumlah agen
   const [suggested, setSuggested] = useState<number | null>(null) // saran dari foto; tidak mengalahkan jumlah di prompt
+  const [planning, setPlanning] = useState(false) // skenario dan persona sedang disusun
 
   useEffect(() => {
     fetchProfiles()
@@ -78,10 +79,14 @@ export function ScenarioScreen() {
       setPromptError(`Jumlah agen harus bilangan bulat ${AGENTS_MIN} sampai ${AGENTS_MAX}, atau kosongkan agar AI memilih.`)
       return
     }
-    useSimulation.getState().begin(text)
+    if (planning) return
     // Denah hasil scan (yang mungkin sudah diedit) lebih tepat daripada foto mentah; foto dipakai bila scan gagal.
     const agentsHint = count === null ? suggested : null
-    void startAgents(text, layout ? { layout, agents: count, agentsHint } : { image: photo, agents: count, agentsHint })
+    setPlanning(true)
+    preparePlan(text, layout ? { layout, agents: count, agentsHint } : { image: photo, agents: count, agentsHint })
+      .then((plan) => useSimulation.getState().openReview({ plan, prompt: text, seed: Math.floor(Math.random() * 1_000_000) }))
+      .catch((err: Error) => setPromptError(err.message))
+      .finally(() => setPlanning(false))
   }
 
   const runScan = (image: string) => {
@@ -161,7 +166,9 @@ export function ScenarioScreen() {
             setPromptError('')
           }}
         />
-        <button type="submit">Buat skenario</button>
+        <button type="submit" disabled={planning}>
+          {planning ? 'Menyusun...' : 'Buat skenario'}
+        </button>
       </form>
       <div className="photo-row">
         <label className="photo-pick">
@@ -186,6 +193,11 @@ export function ScenarioScreen() {
       {photoError && <p className="error">{photoError}</p>}
       {photo && scan && layout && (
         <ScanCard photo={photo} summary={scan.summary} layout={layout} options={scan.options} onChange={setLayout} onRescan={() => runScan(photo)} onRemove={removePhoto} />
+      )}
+      {planning && (
+        <p className="note" role="status">
+          AI sedang menyusun skenario, tempat, dan persona tiap orang. Persona bisa dicek sebelum simulasi dimulai.
+        </p>
       )}
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
         {promptError ||

@@ -13,7 +13,8 @@ from .dialogue import make_writer
 from .engine import casting, iter_simulate
 from . import history
 from .llm import LLMUnavailable
-from .population import population_of, validate_profile
+from .personas import build_personas
+from .population import NAMES, population_of, validate_profile
 from .scene import PROCEDURAL, place_name
 from .world import build_world
 
@@ -34,8 +35,13 @@ def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None
     extra = {key: value for key, value in (("image", image), ("layout", layout), ("agents", agents),
                                                   ("agents_hint", agents_hint)) if value is not None}
     profile, corrections = llm.compile_scenario(prompt, **extra)
+    plan_id = secrets.token_urlsafe(9)
+    # Persona tiap agen dibuat sebelum simulasi supaya bisa dicek dulu; disimpan di profil, jadi run dan replay memakainya.
+    personas, notes = build_personas(llm, prompt, profile, int.from_bytes(plan_id.encode(), "little") % MAX_SEED, NAMES)
+    profile, fixes = validate_profile(profile | {"personas": personas})
+    corrections = corrections + notes + fixes
     plan = {
-        "plan_id": secrets.token_urlsafe(9), "prompt": prompt, "llm": llm.name, "photo": image is not None,
+        "plan_id": plan_id, "prompt": prompt, "llm": llm.name, "photo": image is not None,
         "scanned": layout is not None,
         "setting": profile.get("setting"), "place": place_name(profile), "population": population_of(profile),
         "profile": profile, "profile_corrections": corrections,

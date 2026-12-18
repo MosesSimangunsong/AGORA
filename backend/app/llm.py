@@ -13,8 +13,9 @@ from pathlib import Path
 from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitError
 
 from . import config
+from .personas import LEANINGS, LEVELS, stance_text, template_persona
 from .population import POPULATION_MAX, POPULATION_MIN, validate_profile
-from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, with_scene
+from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, place_name, with_scene
 from .world import validate_layout
 
 REQUEST_TIMEOUT_SECONDS = 30
@@ -289,10 +290,61 @@ class ChatLLM:
             '"expressed_stance": "support|neutral|oppose", "emotion": "<satu kata>", "reason_summary": "<maks 150 karakter>"}. '
             "speak dan approach wajib punya target_id dari daftar contacts (kenalan dan orang di dekatmu). Daftar itu urutannya acak, bukan peringkat: pilih lawan bicara karena alasan, misalnya hubungan (your_trust), orang yang tadi berbicara kepadamu (spoke_to_you), atau yang berada di dekatmu. Jangan menyebut fakta atau argumen yang tidak kamu ketahui. "
             "Ikuti gaya bicaramu: formal = sopan dan baku, informal = santai (gue/lu boleh). "
+            "Bila self.persona ada, kamu ADALAH orang itu: bicara dengan cara_bicara-nya, bertindak sesuai sifat dan "
+            "latarnya, dan dahulukan hal yang_dipedulikan-nya. "
             "Jangan memperkenalkan diri atau menyebut namamu sendiri; langsung sampaikan pendapat atau tanggapanmu. "
             "Jika ada yang berbicara kepadamu di memori, tanggapi ucapannya."
         )
         return parse_json(self.ask(system, json.dumps(context, ensure_ascii=False), decision_schema(context)))
+
+    def write_personas(self, prompt: str, profile: dict, role: dict, names: list[str]) -> list[dict]:
+        """Persona untuk satu peran. Level sifat diubah Python menjadi angka engine (lihat personas.py)."""
+        level = {"type": "string", "enum": list(LEVELS)}
+        item = {"type": "object", "additionalProperties": False, "properties": {
+            "name": {"type": "string", "enum": names}, "age": {"type": "integer"},
+            "background": {"type": "string"}, "traits": {"type": "array", "items": {"type": "string"}},
+            "speech": {"type": "string"}, "worry": {"type": "string"},
+            "stubbornness": level, "influence": level, "activity": level,
+            "leaning": {"type": "string", "enum": list(LEANINGS)},
+            "from_prompt": {"type": "boolean"}, "prompt_note": {"type": "string"},
+        }}
+        item["required"] = list(item["properties"])
+        schema = {"type": "object", "additionalProperties": False, "required": ["personas"],
+                  "properties": {"personas": {"type": "array", "items": item}}}
+        system = (
+            "Kamu membuat persona orang-orang untuk simulasi masyarakat sintetis. Balas HANYA JSON {\"personas\": [...]}.\n"
+            f"Buat TEPAT {len(names)} persona untuk kelompok \"{role['label']}\", satu per nama berikut: "
+            f"{', '.join(names)}. Sikap kelompok ini terhadap pertanyaan: {stance_text(role['impact'])}.\n"
+            "Aturan:\n"
+            "- Bila prompt menyebut individu khusus yang hanya SEBAGIAN dari kelompok ini (misalnya \"satu di antaranya "
+            "agak perfeksionis\", \"2 di antaranya baru lulus\"), buat persona itu persis sebanyak yang disebut: "
+            "from_prompt true dan prompt_note berisi kutipan singkat dari prompt. Sifat yang disebut untuk SELURUH "
+            "kelompok (misalnya \"3 intern yang antusias\") menjadi watak dasar semua anggota dengan from_prompt false. "
+            "Persona selain individu khusus from_prompt false dan prompt_note kosong.\n"
+            "- Variasikan umur, latar, dan sifat, tetap masuk akal untuk peran ini di tempat ini. traits 2-4 kata sifat "
+            "singkat; background 1-2 kalimat (maks 160 karakter); speech = gambaran GAYA bicaranya, bukan contoh kalimat "
+            "(misalnya \"singkat, sering menanyakan bukti\"; maks 100 karakter); worry = "
+            "hal yang paling ia pedulikan soal keputusan ini (maks 120 karakter). Bahasa Indonesia.\n"
+            "- Tiga sifat perilaku (low/medium/high), pilih yang cocok dengan wataknya:\n"
+            "  stubbornness = seberapa teguh memegang pendapat awal: high untuk keras kepala, perfeksionis, berprinsip "
+            "kuat, atau berpengalaman lama; low untuk mudah ikut arus, baru, atau ragu-ragu.\n"
+            "  influence = seberapa didengar orang lain: high untuk senior, dihormati, pemimpin informal; low untuk "
+            "orang baru atau yang jarang didengar.\n"
+            "  activity = seberapa sering angkat bicara: high untuk vokal atau cerewet; low untuk pendiam.\n"
+            "- leaning menggeser sikap orang ini dari sikap kelompoknya: role untuk kebanyakan orang; more_oppose atau "
+            "more_support bila watak atau latarnya membuat ia lebih kritis atau lebih antusias; much_more_oppose atau "
+            "much_more_support hanya bila prompt atau latarnya jelas menunjukkan itu. Jangan buat semua orang sama."
+        )
+        user = (f"Prompt pengguna: {prompt}\nPertanyaan utama: {profile['main_question']}\n"
+                f"Tempat: {place_name(profile) or '-'}")
+        try:
+            data = parse_json(self.ask(system, user, schema))
+        except RateLimitError as error:
+            raise quota_error(error) from error
+        personas = data.get("personas")
+        if not isinstance(personas, list):
+            raise ValueError("Jawaban persona tanpa daftar personas.")
+        return personas
 
     def explain(self, report: dict) -> str:
         system = (
@@ -348,6 +400,14 @@ class Mock:
             "argument_id": argument["argument_id"] if argument else None,
             "expressed_stance": me["stance"], "emotion": "tenang", "reason_summary": "Jawaban tiruan.",
         }
+
+    def write_personas(self, prompt: str, profile: dict, role: dict, names: list[str]) -> list[dict]:
+        # Watak contoh yang deterministik; kata "perfeksionis" di prompt menandai orang pertama sebagai persona dari prompt.
+        personas = [template_persona(role, name, i) for i, name in enumerate(names)]
+        if "perfeksionis" in prompt.lower() and personas:
+            personas[0] |= {"traits": ["perfeksionis", "teliti"], "stubbornness": "high", "leaning": "more_oppose",
+                            "from_prompt": True, "prompt_note": "agak perfeksionis"}
+        return personas
 
     def explain(self, report: dict) -> str:
         final = report["final_distribution"]

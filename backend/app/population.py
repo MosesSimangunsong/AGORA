@@ -3,6 +3,7 @@
 from math import isfinite
 from random import Random
 
+from .personas import validate_personas
 from .scene import ZONE_IDS, validate_scene
 
 
@@ -174,12 +175,15 @@ def validate_profile(raw: dict) -> tuple[dict, list[str]]:
     if len({argument["direction"] for argument in profile["arguments"]}) < 2:
         raise ValueError("Profil harus memuat argumen mendukung dan menolak.")
     validate_scene(raw, profile, corrections)
+    if "personas" in raw:  # profil tanpa persona (contoh lama) tetap memakai sifat acak seperti sebelumnya
+        profile["personas"] = validate_personas(raw["personas"], profile["roles"], NAMES, corrections)
     return profile, corrections
 
 
 def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[str, dict]]:
     """Bentuk casting visual dan state ronde nol dari profil tervalidasi dan PRNG milik run."""
     names = rng.sample(NAMES, population_of(profile))
+    personas = profile.get("personas")
     casting, states = [], {}
     for role in profile["roles"]:
         initial_knowledge = sorted(
@@ -201,11 +205,21 @@ def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[st
             home = role.get("home_zone")
             weights = [HOME_ZONE_WEIGHT if zone == home else 1 for zone in ZONES] if home else (2, 1, 1, 1, 1)
             zone = rng.choices(ZONES, weights=weights)[0]
+            confidence = round(rng.uniform(0.25, 0.85), 4)
+            persona = personas[index] if personas else None
+            extra = {}
+            if persona:
+                # Undian acak di atas tetap diambil agar urutan PRNG (graf sosial, zona) sama dengan run tanpa persona;
+                # nilainya diganti angka dari sifat persona supaya perhitungannya bisa dijelaskan.
+                numbers = persona["engine"]
+                names[index] = persona["name"]
+                impact, score, confidence = numbers["impact"], numbers["initial_score"], numbers["stubbornness"]
+                extra = {"trust_factor": numbers["trust_factor"], "talk_weight": numbers["talk_weight"]}
             states[agent_id] = {
                 "agent_id": agent_id,
                 "role_id": role["role_id"],
                 "stance_score": score,
-                "confidence": round(rng.uniform(0.25, 0.85), 4),
+                "confidence": confidence,
                 "persuadability": round(rng.uniform(0.3, 0.9), 4),
                 "influence_strength": round(rng.uniform(0.3, 0.9), 4),
                 "interests": interests,
@@ -214,6 +228,7 @@ def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[st
                 "memories": [],
                 "zone_id": zone,
                 "activity": "IDLE",
+                **extra,
             }
             casting.append({
                 "agent_id": agent_id,
@@ -225,5 +240,6 @@ def generate_population(profile: dict, rng: Random) -> tuple[list[dict], dict[st
                 "zone_id": zone,
                 "stance_score": score,
                 "stance_label": stance_label(score),
+                **({"persona": persona} if persona else {}),
             })
     return casting, states
