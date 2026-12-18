@@ -1,24 +1,7 @@
 import type { AgentPersona, AgentPlan, LibraryCharacter } from '../types'
+import { call, json } from './api'
 
 // Pustaka karakter (backend/app/library.py): watak yang disimpan untuk dipakai ulang di skenario lain.
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  let res: Response
-  try {
-    res = await fetch(url, init)
-  } catch {
-    throw new Error('Tidak bisa terhubung ke backend. Pastikan backend sudah berjalan (npm run dev).')
-  }
-  const body = await res.json().catch(() => null)
-  if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : `Permintaan gagal (${res.status}).`)
-  return body as T
-}
-
-const json = (body: unknown): RequestInit => ({
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-})
 
 export function fetchCharacters(): Promise<LibraryCharacter[]> {
   return call('/api/characters')

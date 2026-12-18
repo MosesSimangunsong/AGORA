@@ -1,7 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSimulation } from '../store'
 import { fetchProfiles, preparePlan, scanPhoto, startEngine } from '../lib/engine'
-import type { DemoProfile, Layout, ScanResult } from '../types'
+import { deletePlace, describePlace, fetchPlaces, saveScannedPlace } from '../lib/places'
+import type { DemoProfile, Layout, SavedPlace, ScanResult } from '../types'
 import { ScanCard } from './ScanCard'
 
 // Layar awal. Prompt -> engine agen (LLM menyusun skenario dan memilih tempat dari katalog map, agen memutuskan sendiri).
@@ -49,6 +50,10 @@ export function ScenarioScreen() {
   const [agents, setAgents] = useState('') // kosong: AI memilih jumlah agen
   const [suggested, setSuggested] = useState<number | null>(null) // saran dari foto; tidak mengalahkan jumlah di prompt
   const [planning, setPlanning] = useState(false) // skenario dan persona sedang disusun
+  const [places, setPlaces] = useState<SavedPlace[]>([])
+  const [placeId, setPlaceId] = useState<number | null>(null) // tempat dari pustaka; menggantikan foto
+  const [placeMessage, setPlaceMessage] = useState('')
+  const place = places.find((p) => p.id === placeId) ?? null
 
   useEffect(() => {
     fetchProfiles()
@@ -57,6 +62,9 @@ export function ScenarioScreen() {
         setSelected(list[0]?.id ?? '')
       })
       .catch((e: Error) => setLoadError(`${e.message}. Pastikan backend berjalan (npm run dev).`))
+    fetchPlaces()
+      .then(setPlaces)
+      .catch(() => setPlaces([])) // gagal memuat pustaka tempat tidak menghalangi membuat skenario
   }, [])
 
   const submitPrompt = (e: FormEvent) => {
@@ -66,11 +74,11 @@ export function ScenarioScreen() {
       setPromptError('Tulis skenario antara 5 dan 500 karakter.')
       return
     }
-    if (layout && Object.values(layout.zones).some((zone) => !zone.label.trim())) {
+    if (!place && layout && Object.values(layout.zones).some((zone) => !zone.label.trim())) {
       setPromptError('Setiap zona hasil scan perlu label.')
       return
     }
-    if (scanning) {
+    if (scanning && !place) {
       setPromptError('Tunggu sebentar, foto masih dipindai.')
       return
     }
@@ -83,7 +91,10 @@ export function ScenarioScreen() {
     // Denah hasil scan (yang mungkin sudah diedit) lebih tepat daripada foto mentah; foto dipakai bila scan gagal.
     const agentsHint = count === null ? suggested : null
     setPlanning(true)
-    preparePlan(text, layout ? { layout, agents: count, agentsHint } : { image: photo, agents: count, agentsHint })
+    preparePlan(
+      text,
+      place ? { placeId: place.id, agents: count } : layout ? { layout, agents: count, agentsHint } : { image: photo, agents: count, agentsHint },
+    )
       .then((plan) => useSimulation.getState().openReview({ plan, prompt: text, seed: Math.floor(Math.random() * 1_000_000) }))
       .catch((err: Error) => setPromptError(err.message))
       .finally(() => setPlanning(false))
@@ -111,6 +122,7 @@ export function ScenarioScreen() {
     e.target.value = ''
     if (!file) return
     setPhotoError('')
+    setPlaceId(null) // foto baru berarti tempat baru, bukan tempat dari pustaka
     shrinkPhoto(file)
       .then((image) => {
         setPhoto(image)
@@ -125,6 +137,42 @@ export function ScenarioScreen() {
     setSuggested(null)
     setLayout(null)
     setPhotoError('')
+  }
+
+  const pickPlace = (value: string) => {
+    setPlaceMessage('')
+    setPromptError('')
+    if (!value) {
+      setPlaceId(null)
+      return
+    }
+    removePhoto() // tempat dari pustaka menggantikan foto dan denah hasil scan
+    setPlaceId(Number(value))
+  }
+
+  const saveScan = () => {
+    if (!layout) return
+    if (Object.values(layout.zones).some((zone) => !zone.label.trim())) {
+      setPlaceMessage('Setiap zona hasil scan perlu label sebelum disimpan.')
+      return
+    }
+    saveScannedPlace(layout)
+      .then(({ place: saved }) => {
+        setPlaces((list) => [saved, ...list.filter((p) => p.id !== saved.id)])
+        setPlaceMessage(`Denah "${saved.name}" tersimpan di pustaka tempat.`)
+      })
+      .catch((err: Error) => setPlaceMessage(err.message))
+  }
+
+  const removePlace = (target: SavedPlace) => {
+    if (!window.confirm(`Hapus tempat "${target.name}" dari pustaka?`)) return
+    deletePlace(target.id)
+      .then(() => {
+        setPlaces((list) => list.filter((p) => p.id !== target.id))
+        setPlaceId(null)
+        setPlaceMessage(`Tempat "${target.name}" dihapus dari pustaka.`)
+      })
+      .catch((err: Error) => setPlaceMessage(err.message))
   }
 
   const submit = (e: FormEvent) => {
@@ -191,8 +239,41 @@ export function ScenarioScreen() {
         )}
       </div>
       {photoError && <p className="error">{photoError}</p>}
+      {places.length > 0 && (
+        <div className="place-row">
+          <label>
+            Tempat tersimpan
+            <select value={placeId ?? ''} onChange={(e) => pickPlace(e.target.value)}>
+              <option value="">Tidak dipakai, AI merancang tempat baru</option>
+              {places.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {place && (
+            <>
+              <span className="note">{describePlace(place)}</span>
+              <button type="button" className="photo-remove" onClick={() => removePlace(place)}>
+                Hapus dari pustaka
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {placeMessage && <p className="note" role="status">{placeMessage}</p>}
       {photo && scan && layout && (
-        <ScanCard photo={photo} summary={scan.summary} layout={layout} options={scan.options} onChange={setLayout} onRescan={() => runScan(photo)} onRemove={removePhoto} />
+        <ScanCard
+          photo={photo}
+          summary={scan.summary}
+          layout={layout}
+          options={scan.options}
+          onChange={setLayout}
+          onRescan={() => runScan(photo)}
+          onRemove={removePhoto}
+          onSave={saveScan}
+        />
       )}
       {planning && (
         <p className="note" role="status">
@@ -201,7 +282,15 @@ export function ScenarioScreen() {
       )}
       <p id="prompt-help" className={promptError ? 'error' : 'note'}>
         {promptError ||
-          (layout
+          (place
+            ? `Map dibangun dari tempat tersimpan "${place.name}"${
+                place.world_seed === null
+                  ? ''
+                  : place.population
+                  ? ` dengan susunan benda yang sama bila jumlah agennya ${place.population} (jumlah lain membuat ruangannya ikut membesar atau mengecil)`
+                  : ' dengan susunan benda yang sama'
+              }; AI hanya menyusun skenario dari teks, tanpa merancang tempat lagi.`
+            : layout
             ? 'Map dibangun dari denah hasil scan di bawah (betulkan dulu bila ada yang keliru), lalu AI menyusun skenario dari teks.'
             : photo
             ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'

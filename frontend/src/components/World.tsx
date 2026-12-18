@@ -9,6 +9,7 @@ import { Persona } from './Persona'
 import { MapModel } from './MapModel'
 import { Lighting } from './Lighting'
 import { CameraRig } from './CameraRig'
+import { SavePlaceButton } from './SavePlaceButton'
 import { ProfilePanel } from './ProfilePanel'
 
 // Hanya mode dev: membuka kamera dan kontrol ke window.__agora supaya tes bisa memperbesar ke satu karakter.
@@ -91,6 +92,7 @@ function Hud() {
           Tempat: {placeName ?? MAP_THEME.label} ({MAP_THEME.procedural ? 'map dibangun dari denah AI' : 'dipilih AI dari skenario'})
         </div>
       )}
+      {setting && <SavePlaceButton />}
       <div>{round > 0 ? `Ronde ${round} dari ${maxRounds}` : status}</div>
       {round > 0 && status && <div className="note">{status}</div>}
       {llm === 'mock' && <div className="error">Mode tiruan: keputusan agen bukan dari AI sungguhan</div>}

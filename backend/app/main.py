@@ -11,13 +11,14 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, history, library, simulation
+from . import config, history, library, places, simulation
 from .engine import casting
 from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, get_plan, plan_world, public_plan, sse,
-                   stream_agents, stream_run)
+                   stream_agents, stream_run, world_seed)
 from .personas import parse_markdown
 from .llm import LLMUnavailable, make_llm
-from .population import POPULATION_MAX, POPULATION_MIN
+from .population import POPULATION_MAX, POPULATION_MIN, population_of
+from .scene import PROCEDURAL
 from .world import layout_options, validate_layout
 
 app = FastAPI(title="AGORA Backend")
@@ -103,6 +104,7 @@ class PlanRequest(BaseModel):
     prompt: str = Field(min_length=5, max_length=500)
     image: str | None = Field(None, max_length=PHOTO_MAX_CHARS)
     layout: dict | None = None  # denah hasil scan yang sudah ditinjau pengguna; menggantikan foto
+    place_id: int | None = None  # tempat dari pustaka; menggantikan foto dan denah
     agents: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)  # None: AI memilih
     # Perkiraan jumlah orang dari scan foto: hanya petunjuk, kalah oleh jumlah yang disebut prompt.
     agents_hint: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)
@@ -135,15 +137,21 @@ def agents_scan(body: ScanRequest) -> dict:
 def agents_plan_with_photo(body: PlanRequest) -> dict:
     """Sama seperti GET /api/agents/plan, ditambah foto tempat atau denah hasil scan (opsional)."""
     check_photo(body.image)
+    raw_layout, seed = body.layout, None
+    if body.place_id is not None:
+        place = places.get(body.place_id)
+        if place is None:
+            raise HTTPException(404, "Tempat tidak ditemukan di pustaka.")
+        raw_layout, seed = place["layout"], place["world_seed"]
     layout = None
-    if body.layout is not None:
+    if raw_layout is not None:
         try:
-            layout, _ = validate_layout(body.layout)
+            layout, _ = validate_layout(raw_layout)
         except ValueError as error:
             raise HTTPException(422, f"Denah tidak valid: {error}") from error
     try:
         return compile_plan(body.prompt.strip(), make_llm(), None if layout else body.image, layout, body.agents,
-                            body.agents_hint)
+                            body.agents_hint, seed)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
 
@@ -194,6 +202,47 @@ def delete_character(character_id: int) -> dict:
     if not library.delete(character_id):
         raise HTTPException(404, "Karakter tidak ditemukan.")
     return {"deleted": character_id}
+
+
+class PlaceSave(BaseModel):
+    plan_id: str | None = Field(None, max_length=64)  # tempat dunia sebuah skenario (denah + seed pengisinya)
+    layout: dict | None = None  # atau denah hasil scan yang belum pernah dijalankan
+    name: str = Field("", max_length=60)  # kosong: nama denah
+
+
+@app.get("/api/places")
+def saved_places() -> list[dict]:
+    """Pustaka tempat, terbaru dulu."""
+    return places.list_all()
+
+
+@app.post("/api/places")
+def save_place(body: PlaceSave) -> dict:
+    """Simpan tempat sebuah skenario (dengan seed dunianya, jadi susunannya sama persis) atau denah hasil scan."""
+    if (body.plan_id is None) == (body.layout is None):
+        raise HTTPException(422, "Isi salah satu: plan_id atau layout.")
+    if body.plan_id is not None:
+        plan = get_plan(body.plan_id)
+        if plan is None:
+            raise HTTPException(404, "Tempat skenario ini sudah tidak ada di memori backend (backend mungkin di-restart).")
+        if plan["profile"].get("setting") != PROCEDURAL:
+            raise HTTPException(422, "Skenario ini memakai map katalog, bukan denah yang bisa disimpan.")
+        raw, seed, source = plan["profile"]["layout"], world_seed(plan), "scan" if plan["scanned"] else "ai"
+        population = population_of(plan["profile"])
+    else:
+        raw, seed, source, population = body.layout, None, "scan", None
+    try:
+        place, corrections = places.save(raw, seed, source, body.name, population)
+    except ValueError as error:
+        raise HTTPException(422, f"Denah tidak valid: {error}") from error
+    return {"place": place, "corrections": corrections}
+
+
+@app.delete("/api/places/{place_id}")
+def delete_place(place_id: int) -> dict:
+    if not places.delete(place_id):
+        raise HTTPException(404, "Tempat tidak ditemukan.")
+    return {"deleted": place_id}
 
 
 @app.post("/api/agents/plan/{plan_id}/cast")

@@ -174,7 +174,7 @@ class ChatLLM:
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
                          agents: int | None = None, agents_hint: int | None = None) -> tuple[dict, list[str]]:
-        """Prompt -> profil skenario. `layout` (denah hasil scan yang sudah disetujui pengguna) dipakai apa adanya;
+        """Prompt -> profil skenario. `layout` (denah hasil scan atau dari pustaka tempat) dipakai apa adanya;
         `agents` (jumlah agen pilihan pengguna) juga. `agents_hint` (perkiraan dari foto) kalah oleh jumlah di prompt."""
         hint = (f" Perkiraan dari foto tempat: {agents_hint} orang; pakai perkiraan itu HANYA bila prompt tidak "
                 "menyebut jumlah orang atau jumlah per kelompok." if agents_hint and not agents else "")
@@ -199,21 +199,23 @@ class ChatLLM:
             "supaya sejak ronde pertama setiap peran berbicara sesuai sikapnya; argumen yang tidak disebut prompt "
             "boleh muncul di ronde berikutnya.\n"
             + (f"`population` WAJIB {agents} (pilihan pengguna).\n" if agents else f"{POPULATION_GUIDE}.{hint}\n")
-            + "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
-            "situasi di prompt (bukan tempat umum), dengan nama tempat, landmark, label zona, jenis isi, dan warna yang "
-            "khas. Misalnya kantor vendor software berbeda dari kantor bank atau kantor pemerintahan; tunjukkan itu "
-            "lewat jenis zona dan labelnya. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
-            "berada, salah satu dari center/north/south/east/west sesuai label zona di layout.\n"
-            f"Aturan layout: {layout_rules_for_prompt()}\n"
-            "Bila pengguna melampirkan FOTO tempat, tempat diambil dari foto itu: tentukan "
-            "environment indoor bila foto di dalam ruangan, pilih jenis zona sesuai benda yang terlihat (meja, kursi, rak, "
-            "sofa, ranjang, pohon, gedung), isi palette dengan warna dominan lantai/tanah, dinding, dan aksen di foto, "
-            "pilih landmark bila ada benda pusat (podium, patung, air mancur), dan beri label zona sesuai bagian foto. "
-            "Skenario tetap mengikuti teks prompt.\n"
             + (
-                "TEMPAT SUDAH DITETAPKAN pengguna dari hasil scan foto: pakai setting \"prosedural\" dan layout berikut "
-                "persis, jangan diubah; pilih home_zone tiap peran sesuai label zonanya: "
-                f"{json.dumps(layout, ensure_ascii=False)}\n" if layout else ""
+                # Tempat sudah ditetapkan (scan foto atau pustaka tempat): aturan merancang denah tidak perlu dikirim.
+                "TEMPAT SUDAH DITETAPKAN pengguna: pakai setting \"prosedural\" dan layout berikut persis, jangan "
+                "diubah (tidak perlu ditulis ulang di balasanmu). Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya berada, salah satu dari "
+                "center/north/south/east/west sesuai label zonanya: "
+                f"{json.dumps(layout, ensure_ascii=False)}\n" if layout else
+                "Rancang juga TEMPAT-nya sendiri: `setting` WAJIB \"prosedural\" dan tulis `layout` yang spesifik untuk "
+                "situasi di prompt (bukan tempat umum), dengan nama tempat, landmark, label zona, jenis isi, dan warna yang "
+                "khas. Misalnya kantor vendor software berbeda dari kantor bank atau kantor pemerintahan; tunjukkan itu "
+                "lewat jenis zona dan labelnya. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
+                "berada, salah satu dari center/north/south/east/west sesuai label zona di layout.\n"
+                f"Aturan layout: {layout_rules_for_prompt()}\n"
+                "Bila pengguna melampirkan FOTO tempat, tempat diambil dari foto itu: tentukan "
+                "environment indoor bila foto di dalam ruangan, pilih jenis zona sesuai benda yang terlihat (meja, kursi, rak, "
+                "sofa, ranjang, pohon, gedung), isi palette dengan warna dominan lantai/tanah, dinding, dan aksen di foto, "
+                "pilih landmark bila ada benda pusat (podium, patung, air mancur), dan beri label zona sesuai bagian foto. "
+                "Skenario tetap mengikuti teks prompt.\n"
             )
             + f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit') | {'population': 50}, ensure_ascii=False, indent=1)}"
         )

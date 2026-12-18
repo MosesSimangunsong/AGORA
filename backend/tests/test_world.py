@@ -214,6 +214,23 @@ class ScanLayoutTests(unittest.TestCase):
         self.assertEqual(result["wall_items"], ["whiteboard", "clock"])
         self.assertEqual(len(corrections), 3)
 
+    def test_objects_where_text_is_expected_fall_back_instead_of_crashing(self):
+        # Gemini pernah mengirim benda dinding sebagai objek ({"type": "clock", ...}); dulu ini TypeError.
+        data = layout("indoor")
+        data["zones"]["north"]["amount"] = {"level": "many"}
+        data |= {"landmark": {"type": "podium"}, "walls": {"style": "glass"}, "wall_items": [{"type": "clock"}, "clock"],
+                 "objects": [{"type": {"name": "sofa"}, "x": 0.5, "z": 0.5}, {"type": "sofa", "x": 0.2, "z": 0.2, "facing": {"to": "up"}}]}
+        result, corrections = validate_layout(data)
+        self.assertEqual(result["zones"]["north"]["amount"], "some")
+        self.assertEqual((result["landmark"], result["wall_items"]), ("none", ["clock"]))
+        self.assertNotIn("walls", result)
+        self.assertEqual(result["objects"], [{"type": "sofa", "x": 0.2, "z": 0.2, "facing": "down"}])
+        self.assertEqual(len(corrections), 6)
+        bad_kind = layout("indoor")
+        bad_kind["zones"]["north"]["kind"] = {"kind": "desks"}
+        with self.assertRaisesRegex(ValueError, "kind"):
+            validate_layout(bad_kind)
+
     def test_density_changes_how_much_is_placed(self):
         def placed(amount, kind, unit, environment):
             data = layout(environment, north=kind)

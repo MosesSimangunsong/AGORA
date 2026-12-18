@@ -97,6 +97,16 @@ export interface LayoutOptions {
   facings: RoomObject['facing'][]
   walls: Record<string, string>
 }
+/** Tempat di pustaka (backend/app/places.py). `world_seed` null: susunan benda dibuat baru saat dipakai. */
+export interface SavedPlace {
+  id: number
+  created_at: number
+  name: string
+  layout: Layout
+  world_seed: number | null
+  source: 'ai' | 'scan'
+  population?: number | null // jumlah agen saat disimpan: susunannya sama persis bila dipakai dengan jumlah ini
+}
 export interface ScanResult {
   summary: string
   population?: number // perkiraan jumlah orang yang wajar di tempat pada foto (10-50)

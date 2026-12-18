@@ -40,6 +40,12 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
             source_role TEXT NOT NULL,
             data TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS places (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at REAL NOT NULL,
+            name TEXT NOT NULL,
+            data TEXT NOT NULL
+        );
     """)
     return db
 

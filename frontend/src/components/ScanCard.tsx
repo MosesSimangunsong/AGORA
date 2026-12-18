@@ -127,7 +127,7 @@ function ZoneEditor({ id, zone, kinds, free, onChange }: {
   )
 }
 
-export function ScanCard({ photo, summary, layout, options, onChange, onRescan, onRemove }: {
+export function ScanCard({ photo, summary, layout, options, onChange, onRescan, onRemove, onSave }: {
   photo: string
   summary: string
   layout: Layout
@@ -135,6 +135,7 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
   onChange: (layout: Layout) => void
   onRescan: () => void
   onRemove: () => void
+  onSave: () => void
 }) {
   const env = layout.environment
   const kinds = options.kinds[env]
@@ -169,6 +170,9 @@ export function ScanCard({ photo, summary, layout, options, onChange, onRescan, 
           <input className="scan-name" aria-label="Nama tempat" value={layout.name} maxLength={60} onChange={(e) => onChange({ ...layout, name: e.target.value })} />
           <p className="scan-summary">{summary}</p>
           <div className="scan-actions">
+            <button type="button" onClick={onSave} title="Simpan denah ini (dengan suntingannya) agar bisa dipakai lagi tanpa foto">
+              Simpan ke pustaka
+            </button>
             <button type="button" onClick={onRescan}>
               Pindai ulang
             </button>

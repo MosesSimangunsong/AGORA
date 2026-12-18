@@ -27,10 +27,11 @@ _plans: OrderedDict[str, dict] = OrderedDict()
 
 
 def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None = None,
-                 agents: int | None = None, agents_hint: int | None = None) -> dict:
+                 agents: int | None = None, agents_hint: int | None = None, world_seed: int | None = None) -> dict:
     """Prompt (dan foto tempat opsional) -> profil + scene plan (satu panggilan LLM). Dipakai ulang lewat `plan_id`.
 
-    Fotonya tidak disimpan; yang disimpan hanya denah hasil bacaan AI.
+    Fotonya tidak disimpan; yang disimpan hanya denah hasil bacaan AI. `layout` + `world_seed` dari pustaka tempat
+    membangun ulang dunia yang sama persis seperti saat tempat itu disimpan.
     """
     extra = {key: value for key, value in (("image", image), ("layout", layout), ("agents", agents),
                                                   ("agents_hint", agents_hint)) if value is not None}
@@ -42,7 +43,7 @@ def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None
     corrections = corrections + notes + fixes
     plan = {
         "plan_id": plan_id, "prompt": prompt, "llm": llm.name, "photo": image is not None,
-        "scanned": layout is not None,
+        "scanned": layout is not None, "world_seed": world_seed,
         "setting": profile.get("setting"), "place": place_name(profile), "population": population_of(profile),
         "profile": profile, "profile_corrections": corrections,
     }
@@ -108,9 +109,15 @@ def plan_world(plan: dict) -> dict | None:
     if profile.get("setting") != PROCEDURAL:
         return None
     if "world" not in plan:
-        seed = int.from_bytes(plan["plan_id"].encode(), "little") % MAX_SEED
-        plan["world"] = build_world(profile["layout"], seed, population_of(profile))
+        plan["world"] = build_world(profile["layout"], world_seed(plan), population_of(profile))
     return plan["world"]
+
+
+def world_seed(plan: dict) -> int:
+    """Seed pengisi denah: dari pustaka tempat bila ada, selain itu dari plan_id."""
+    if plan.get("world_seed") is not None:
+        return plan["world_seed"]
+    return int.from_bytes(plan["plan_id"].encode(), "little") % MAX_SEED
 
 
 def demo_profiles() -> dict[str, Path]:

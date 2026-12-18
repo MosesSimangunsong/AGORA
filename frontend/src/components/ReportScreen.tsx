@@ -1,4 +1,5 @@
 import { useSimulation } from '../store'
+import { SavePlaceButton } from './SavePlaceButton'
 import { stopEngine } from '../lib/engine'
 import type { Distribution } from '../types'
 
@@ -143,6 +144,7 @@ export function ReportScreen() {
       <p className="note">
         Simulasi masyarakat sintetis (seed {seed}). Ini eksplorasi, bukan prediksi perilaku nyata.
       </p>
+      <SavePlaceButton />
       <button onClick={newScenario}>Skenario baru</button>
     </div>
   )

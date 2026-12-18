@@ -60,25 +60,28 @@ export async function scanPhoto(image: string): Promise<ScanResult> {
  * Langkah 1 engine agen: prompt -> scene plan + persona tiap agen. Simulasi belum jalan; persona dicek dulu di
  * PersonaScreen, lalu launchPlan() menjalankannya. Gagal = Error berisi pesan yang bisa ditampilkan.
  *
- * `place.layout`: denah hasil scan yang sudah disetujui (dipakai apa adanya). `place.image`: foto tempat yang dibaca
- * AI sekaligus saat menyusun skenario. Keduanya dikirim lewat POST karena ukurannya.
+ * `place.placeId`: tempat dari pustaka (denah + susunan bendanya). `place.layout`: denah hasil scan yang sudah
+ * disetujui (dipakai apa adanya). `place.image`: foto tempat yang dibaca AI sekaligus saat menyusun skenario.
+ * Semuanya dikirim lewat POST; foto dan denah karena ukurannya.
  */
 export async function preparePlan(
   prompt: string,
-  place: { image?: string | null; layout?: Layout | null; agents?: number | null; agentsHint?: number | null } = {},
+  place: { image?: string | null; layout?: Layout | null; placeId?: number | null; agents?: number | null; agentsHint?: number | null } = {},
 ): Promise<AgentPlan> {
-  const { image = null, layout = null, agents = null, agentsHint = null } = place
+  const { image = null, layout = null, placeId = null, agents = null, agentsHint = null } = place
   // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
   // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
   const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
   let res: Response
   try {
     res =
-      image || layout
+      image || layout || placeId !== null
         ? await fetch('/api/agents/plan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(layout ? { prompt, layout, ...count } : { prompt, image, ...count }),
+            body: JSON.stringify(
+              placeId !== null ? { prompt, place_id: placeId, ...count } : layout ? { prompt, layout, ...count } : { prompt, image, ...count },
+            ),
           })
         : await fetch(`/api/agents/plan?${new URLSearchParams({ prompt, ...(agents ? { agents: String(agents) } : {}) })}`)
   } catch {

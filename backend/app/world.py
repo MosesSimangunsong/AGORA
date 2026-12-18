@@ -139,23 +139,28 @@ def _text(value, field: str, limit: int = LABEL_MAX) -> str:
     return value.strip()[:limit]
 
 
+def _known(value, options) -> bool:
+    """Pilihan yang dikenal. AI kadang mengirim objek di tempat teks; itu dianggap tidak dikenal, bukan galat."""
+    return isinstance(value, str) and value in options
+
+
 def validate_layout(raw) -> tuple[dict, list[str]]:
     """Denah tervalidasi: nama, lingkungan, tanah/lantai, landmark, palet, dan kelima zona (label + jenis)."""
     if not isinstance(raw, dict):
         raise ValueError("layout harus berupa objek.")
     corrections = []
     environment = raw.get("environment", "outdoor")
-    if environment not in ENVIRONMENTS:
+    if not _known(environment, ENVIRONMENTS):
         corrections.append("layout.environment memakai nilai cadangan outdoor.")
         environment = "outdoor"
     indoor = environment == "indoor"
     kinds, grounds = (INDOOR_KINDS, FLOORS) if indoor else (KINDS, GROUNDS)
     ground = raw.get("ground")
-    if ground not in grounds:
+    if not _known(ground, grounds):
         corrections.append(f"layout.ground memakai nilai cadangan {grounds[0]}.")
         ground = grounds[0]
     landmark = raw.get("landmark", "none")
-    if landmark not in LANDMARKS:
+    if not _known(landmark, LANDMARKS):
         corrections.append("layout.landmark tidak dikenal dan diganti none.")
         landmark = "none"
     palette = {}
@@ -178,10 +183,10 @@ def validate_layout(raw) -> tuple[dict, list[str]]:
         if not isinstance(row, dict):
             raise ValueError(f"layout.zones.{zone} wajib diisi.")
         kind = row.get("kind")
-        if kind not in kinds:
+        if not _known(kind, kinds):
             raise ValueError(f"layout.zones.{zone}.kind untuk {environment} harus salah satu dari {', '.join(kinds)}.")
         amount = row.get("amount", "some")
-        if amount not in AMOUNTS:
+        if not _known(amount, AMOUNTS):
             corrections.append(f"layout.zones.{zone}.amount memakai nilai cadangan some.")
             amount = "some"
         zones[zone] = {"label": _text(row.get("label"), f"layout.zones.{zone}.label"), "kind": kind, "amount": amount}
@@ -198,14 +203,14 @@ def validate_layout(raw) -> tuple[dict, list[str]]:
         corrections.append("layout.wall_items harus berupa daftar dan diabaikan.")
     items = []
     for item in items_raw:
-        if item in WALL_ITEMS and item not in items:
+        if _known(item, WALL_ITEMS) and item not in items:
             items.append(item)
         else:
             corrections.append(f"layout.wall_items: {item!r} tidak dikenal atau ganda dan diabaikan.")
     if items:
         result["wall_items"] = items[:WALL_ITEMS_MAX]
     walls = raw.get("walls", "solid")
-    if walls not in WALL_STYLES:
+    if not _known(walls, WALL_STYLES):
         corrections.append("layout.walls memakai nilai cadangan solid.")
         walls = "solid"
     if indoor and walls != "solid":
@@ -239,7 +244,7 @@ def _objects(raw, indoor: bool, corrections: list[str]) -> list[dict]:
         if len(objects) >= OBJECTS_MAX:
             corrections.append(f"layout.objects dipotong menjadi {OBJECTS_MAX} benda.")
             break
-        if not isinstance(row, dict) or row.get("type") not in ROOM_OBJECTS:
+        if not isinstance(row, dict) or not _known(row.get("type"), ROOM_OBJECTS):
             corrections.append(f"layout.objects[{i}] jenisnya tidak dikenal dan diabaikan.")
             continue
         spot = {}
@@ -252,7 +257,7 @@ def _objects(raw, indoor: bool, corrections: list[str]) -> list[dict]:
                 corrections.append(f"layout.objects[{i}].{axis} di luar 0..1 dan dibatasi.")
             spot[axis] = round(max(0.0, min(1.0, float(value))), 3)
         facing = row.get("facing", "down")
-        if facing not in FACINGS:
+        if not _known(facing, FACINGS):
             corrections.append(f"layout.objects[{i}].facing memakai nilai cadangan down.")
             facing = "down"
         objects.append({"type": row["type"], **spot, "facing": facing})

@@ -71,6 +71,15 @@ button:disabled { opacity: 0.4; cursor: default; }
 .photo-pick:focus-within { outline: 2px solid #4c8dff; outline-offset: 2px; border-radius: 4px; }
 .photo-thumb { width: 56px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid #2c313a; }
 .photo-remove { background: none; border: none; color: #ff8a8a; cursor: pointer; font-size: 13px; padding: 2px 4px; }
+.place-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; width: min(640px, 100%); margin-top: 8px; font-size: 13px; }
+.place-row label { display: flex; align-items: center; gap: 8px; }
+.place-row select { padding: 5px 8px; border-radius: 6px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 13px; max-width: 320px; }
+.place-row .note { margin: 0; }
+.save-place { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 8px 0; font-size: 12px; }
+.save-place button { padding: 4px 10px; border-radius: 6px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 12px; cursor: pointer; }
+.save-place button:hover:not(:disabled) { border-color: #5b6372; }
+.save-place button:disabled { cursor: default; opacity: 0.75; }
+.save-place .error, .save-place .note { margin: 0; }
 .scan-card { width: min(760px, 100%); margin-top: 12px; padding: 14px; border: 1px solid #2c313a; border-radius: 10px; background: #14171c; text-align: left; font-size: 13px; }
 .scan-head { display: flex; gap: 12px; align-items: flex-start; }
 .scan-head img { width: 132px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid #2c313a; flex: none; }
