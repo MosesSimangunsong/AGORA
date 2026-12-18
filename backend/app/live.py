@@ -13,7 +13,7 @@ from .dialogue import make_writer
 from .engine import casting, iter_simulate
 from . import history
 from .llm import LLMUnavailable
-from .personas import build_personas
+from .personas import build_personas, cast_persona
 from .population import NAMES, population_of, validate_profile
 from .scene import PROCEDURAL, place_name
 from .world import build_world
@@ -54,6 +54,52 @@ def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None
 
 def get_plan(plan_id: str) -> dict | None:
     return _plans.get(plan_id)
+
+
+def public_plan(plan: dict) -> dict:
+    """Plan untuk browser, tanpa dunia map yang sudah dibangun (diambil terpisah lewat /api/agents/world)."""
+    return {key: value for key, value in plan.items() if key != "world"}
+
+
+def cast_character(plan: dict, slot: int, character: dict, llm) -> list[str]:
+    """Ganti persona urutan `slot` dengan karakter pustaka, di peran yang sama.
+
+    Watak dan level sifatnya tetap; angka engine dihitung ulang dari sikap peran di skenario ini, hal yang
+    dipedulikannya ditulis ulang AI untuk topik ini, dan latarnya juga bila perannya berbeda dari peran asalnya
+    (bila gagal, yang lama dipakai dan dicatat).
+    """
+    profile = plan["profile"]
+    personas = profile.get("personas") or []
+    if not 0 <= slot < len(personas):
+        raise ValueError("Urutan persona di luar jumlah agen.")
+    role = next(r for r in profile["roles"] if r["role_id"] == personas[slot]["role_id"])
+    persona, notes, personas = cast_persona(character, role), [], [dict(p) for p in personas]
+    for index, other in enumerate(personas):
+        if index == slot or other["name"] != persona["name"]:
+            continue
+        if other.get("from_library"):
+            raise ValueError(f"Nama {persona['name']} sudah dipakai karakter pustaka lain di skenario ini.")
+        # Nama karakter pustaka dipilih pengguna, jadi persona buatan AI yang kebetulan senama yang berganti nama.
+        # Nama persona yang digantikan ikut bebas, jadi selalu ada nama yang tersisa walau semua NAMES terpakai.
+        taken = {p["name"] for i, p in enumerate(personas) if i != slot} | {persona["name"]}
+        spare = [personas[slot]["name"], *NAMES]
+        other["name"] = next((name for name in spare if name not in taken), f"Agen {index + 1}")
+        notes.append(f"Nama {persona['name']} dipakai karakter pustaka; persona lain berganti nama menjadi {other['name']}.")
+    adapt = getattr(llm, "adapt_character", None)
+    # Peran baru (misalnya developer dipakai sebagai barista): latarnya ikut disesuaikan, wataknya tetap.
+    new_role = str(character.get("source_role", "")).strip().lower() != role["label"].strip().lower()
+    if adapt is not None:
+        try:
+            adapted = adapt(plan["prompt"], profile, role, persona, new_role)
+            persona["worry"] = str(adapted["worry"]).strip()
+            if new_role and str(adapted.get("background", "")).strip():
+                persona["background"] = str(adapted["background"]).strip()
+        except Exception as error:  # noqa: BLE001 - latar dan kekhawatiran lama tetap dipakai
+            notes.append(f"Persona {persona['name']}: latar dan yang dipedulikan tidak ditulis ulang ({type(error).__name__}).")
+    updated, fixes = validate_profile(profile | {"personas": [*personas[:slot], persona, *personas[slot + 1:]]})
+    plan["profile"] = updated
+    plan["profile_corrections"] = plan["profile_corrections"] + notes + fixes
+    return notes
 
 
 def plan_world(plan: dict) -> dict | None:

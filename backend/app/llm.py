@@ -13,7 +13,7 @@ from pathlib import Path
 from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitError
 
 from . import config
-from .personas import LEANINGS, LEVELS, stance_text, template_persona
+from .personas import LEANINGS, LEVELS, persona_for_prompt, stance_text, template_persona
 from .population import POPULATION_MAX, POPULATION_MIN, validate_profile
 from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, place_name, with_scene
 from .world import validate_layout
@@ -346,6 +346,29 @@ class ChatLLM:
             raise ValueError("Jawaban persona tanpa daftar personas.")
         return personas
 
+    def adapt_character(self, prompt: str, profile: dict, role: dict, persona: dict, new_role: bool) -> dict:
+        """Karakter pustaka di skenario barunya: `worry` selalu ditulis ulang, `background` hanya bila perannya berganti."""
+        schema = {"type": "object", "additionalProperties": False, "required": ["background", "worry"],
+                  "properties": {"background": {"type": "string"}, "worry": {"type": "string"}}}
+        system = (
+            'Orang ini dipakai ulang di skenario baru. Balas HANYA JSON {"background": "...", "worry": "..."} dalam '
+            "bahasa Indonesia. worry = SATU kalimat (maks 120 karakter) tentang hal yang paling ia pedulikan soal "
+            "keputusan di skenario ini, sesuai wataknya dan perannya sekarang. "
+            + ("background = latarnya ditulis ulang untuk peran barunya (1-2 kalimat, maks 160 karakter); pertahankan "
+               "watak, umur, dan pengalaman hidupnya yang masih cocok." if new_role else
+               "background = salin latarnya apa adanya.")
+        )
+        user = json.dumps({"skenario": prompt, "pertanyaan": profile["main_question"], "peran_sekarang": role["label"],
+                           "sikap_kelompok": stance_text(role["impact"]), "orang": persona_for_prompt(persona)},
+                          ensure_ascii=False)
+        try:
+            data = parse_json(self.ask(system, user, schema))
+        except RateLimitError as error:
+            raise quota_error(error) from error
+        if not str(data.get("worry", "")).strip():
+            raise ValueError("Jawaban tanpa worry.")
+        return data
+
     def explain(self, report: dict) -> str:
         system = (
             "Jelaskan hasil simulasi masyarakat sintetis kepada orang awam dalam satu paragraf 3-4 kalimat bahasa Indonesia, "
@@ -408,6 +431,10 @@ class Mock:
             personas[0] |= {"traits": ["perfeksionis", "teliti"], "stubbornness": "high", "leaning": "more_oppose",
                             "from_prompt": True, "prompt_note": "agak perfeksionis"}
         return personas
+
+    def adapt_character(self, prompt: str, profile: dict, role: dict, persona: dict, new_role: bool) -> dict:
+        background = f"[tiruan] {role['label']}. {persona['background']}" if new_role else persona["background"]
+        return {"background": background, "worry": f"[tiruan] Dampak keputusan ini bagi {role['label'].lower()} seperti dirinya."}
 
     def explain(self, report: dict) -> str:
         final = report["final_distribution"]

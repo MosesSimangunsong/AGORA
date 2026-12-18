@@ -122,6 +122,7 @@ export interface AgentPersona {
   leaning: string
   from_prompt: boolean
   prompt_note: string
+  from_library?: boolean
   engine: {
     stubbornness: number
     trust_factor: number
@@ -131,6 +132,23 @@ export interface AgentPersona {
     impact: number
     initial_score: number
   }
+}
+
+/** Karakter di pustaka (backend/app/library.py): watak tanpa peran dan tanpa angka engine. */
+export interface LibraryCharacter {
+  id: number
+  created_at: number
+  source_role: string
+  name: string
+  age: number
+  background: string
+  traits: string[]
+  speech: string
+  worry: string
+  stubbornness: TraitLevel
+  influence: TraitLevel
+  activity: TraitLevel
+  leaning: string
 }
 
 export interface PlanRole {

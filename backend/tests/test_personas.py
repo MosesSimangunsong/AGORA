@@ -65,6 +65,11 @@ class ValidationTests(unittest.TestCase):
         two = [{"role_id": "po", "name": "Sari", "from_prompt": True, "prompt_note": "satu tegas"}]
         personas = validate_personas(group + two, self.roles, NAMES, [])
         self.assertEqual([p["from_prompt"] for p in personas], [False, False, False, True])
+        one_of_group = [{"role_id": "dev", "name": "Raka", "from_prompt": True, "prompt_note": "tiga developer yang antusias"},
+                        {"role_id": "dev", "name": "Dewi", "from_prompt": True, "prompt_note": "2 di antaranya baru lulus"},
+                        {"role_id": "dev", "name": "Bagas"}]
+        personas = validate_personas(one_of_group, self.roles, NAMES, [])
+        self.assertEqual([p["from_prompt"] for p in personas[:3]], [False, True, False])
         mixed = [{"role_id": "dev", "name": "Raka", "from_prompt": True, "prompt_note": "satu tegas"},
                  {"role_id": "dev", "name": "Dewi", "from_prompt": True, "prompt_note": "satu santai"},
                  {"role_id": "dev", "name": "Bagas"}]

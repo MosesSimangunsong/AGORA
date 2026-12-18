@@ -65,6 +65,7 @@ interface SimulationState {
   planReview: PlanReview | null
   openReview: (review: PlanReview) => void
   closeReview: () => void
+  updatePlan: (plan: AgentPlan) => void
   setStatus: (status: string) => void
   note: (agentId: string, text: string) => void
   addIssue: () => void
@@ -181,6 +182,7 @@ export const useSimulation = create<SimulationState>((set) => ({
   finish: (report) => set({ report, phase: 'report' }),
   openReview: (planReview) => set({ planReview, phase: 'personas', error: '' }),
   closeReview: () => set({ planReview: null, phase: 'chat' }),
+  updatePlan: (plan) => set((s) => (s.planReview ? { planReview: { ...s.planReview, plan } } : s)),
   setError: (error) => set({ error }),
   reset: () => set(initial),
 }))

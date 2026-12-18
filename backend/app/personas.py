@@ -8,6 +8,7 @@ Rumus (sama untuk semua run, ditampilkan di kartu persona):
 - condong (leaning) menggeser dampak peran: opini awal = (dampak peran + condong) x 60, dibatasi -60..60.
 """
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from random import Random
 
@@ -69,7 +70,7 @@ def template_persona(role: dict, name: str, index: int) -> dict:
         "traits": list(base["traits"]), "speech": base["speech"],
         "worry": f"Bagaimana keputusan ini memengaruhi pekerjaannya sebagai {role['label'].lower()}.",
         "stubbornness": base["stubbornness"], "influence": base["influence"], "activity": base["activity"],
-        "leaning": base["leaning"], "from_prompt": False, "prompt_note": "",
+        "leaning": base["leaning"], "from_prompt": False, "prompt_note": "", "from_library": False,
     }
 
 
@@ -100,7 +101,18 @@ def _clean(raw, role: dict, name: str, index: int, corrections: list[str]) -> di
     persona["from_prompt"] = raw.get("from_prompt") is True
     if not persona["from_prompt"]:
         persona["prompt_note"] = ""
+    persona["from_library"] = raw.get("from_library") is True
     return persona
+
+
+NUMBER_WORDS = {"dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7, "delapan": 8, "sembilan": 9,
+                "sepuluh": 10}
+
+
+def leading_count(note) -> int | None:
+    """Angka di awal kutipan prompt ("3 intern ...", "dua PO ..."), atau None."""
+    word = str(note or "").strip().split(" ", 1)[0].lower()
+    return int(word) if word.isdigit() else NUMBER_WORDS.get(word)
 
 
 def validate_personas(raw, roles: list[dict], names_pool: tuple[str, ...], corrections: list[str]) -> list[dict]:
@@ -121,6 +133,10 @@ def validate_personas(raw, roles: list[dict], names_pool: tuple[str, ...], corre
         if (len(items) > 1 and all(i.get("from_prompt") is True for i in items)
                 and len({str(i.get("prompt_note", "")).strip() for i in items}) == 1):
             for item in items:
+                item["from_prompt"] = False
+        # Kutipan yang diawali jumlah seluruh kelompok ("2 product owner yang ingin ...") juga sifat kelompok.
+        for item in items:
+            if item.get("from_prompt") is True and role["count"] > 1 and leading_count(item.get("prompt_note")) == role["count"]:
                 item["from_prompt"] = False
     used, result = set(), []
     spare = (name for name in names_pool if name not in {
@@ -178,3 +194,72 @@ def persona_for_prompt(persona: dict) -> dict:
     """Bagian persona yang dibaca agen saat memutuskan (tanpa angka engine)."""
     return {"umur": persona["age"], "latar": persona["background"], "sifat": persona["traits"],
             "cara_bicara": persona["speech"], "yang_dipedulikan": persona["worry"]}
+
+
+# Pustaka karakter: watak yang bisa dipakai ulang di skenario lain. Peran, kutipan prompt, dan angka engine tidak
+# disimpan, karena semuanya bergantung pada skenario tempat karakter itu dipakai.
+CHARACTER_FIELDS = ("name", "age", "background", "traits", "speech", "worry",
+                    "stubbornness", "influence", "activity", "leaning")
+LEVEL_WORDS = {"rendah": "low", "sedang": "medium", "tinggi": "high"}
+LEANING_WORDS = {"jauh lebih menolak": "much_more_oppose", "lebih menolak": "more_oppose", "sesuai peran": "role",
+                 "lebih mendukung": "more_support", "jauh lebih mendukung": "much_more_support"}
+LEVEL_LINE = re.compile(r"^\s*[-*]?\s*(keteguhan|pengaruh|keaktifan|opini awal)\s*:", re.IGNORECASE)
+MARKDOWN_SECTIONS = {"latar": "background", "sifat": "traits", "cara bicara": "speech",
+                     "yang dipedulikan": "worry", "condong": "leaning"}
+
+
+def clean_character(raw) -> tuple[dict, list[str]]:
+    """Karakter pustaka yang valid; kolom yang kosong atau di luar pilihan diisi nilai cadangan (dicatat)."""
+    if not isinstance(raw, dict):
+        raise ValueError("Karakter harus berupa objek.")
+    name = raw.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Nama karakter kosong.")
+    corrections = []
+    person = _clean(raw, {"role_id": "-", "label": "orang"}, name.strip()[:NAME_CHARS], 0, corrections)
+    return {key: person[key] for key in CHARACTER_FIELDS}, corrections
+
+
+def parse_markdown(text: str) -> dict:
+    """Karakter dari file .md berformat sama dengan hasil "Unduh .md" (judul "# Nama, Peran" dan bagian ##).
+
+    Level sifat dibaca dari baris "Keteguhan: tinggi" dan sejenisnya; yang tidak ada memakai nilai cadangan.
+    """
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("File .md kosong.")
+    title = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
+    if not title:
+        raise ValueError('Baris judul "# Nama, Peran" tidak ditemukan.')
+    name, _, role = title.group(1).strip().partition(",")
+    raw = {"name": name.strip(), "source_role": role.strip()}
+    age = re.search(r"umur\s+(\d{1,3})", text, re.IGNORECASE)
+    if age:
+        raw["age"] = int(age.group(1))
+    for section in re.split(r"^##\s+", text, flags=re.MULTILINE)[1:]:
+        heading, _, body = section.partition("\n")
+        key = MARKDOWN_SECTIONS.get(heading.strip().lower())
+        body = body.strip()
+        # Baris level ("Keteguhan: tinggi") dibaca terpisah di bawah, bukan bagian isi.
+        body = "\n".join(line for line in body.splitlines() if not LEVEL_LINE.match(line)).strip()
+        if key is None or not body:
+            continue
+        if key == "traits":
+            raw[key] = [t.strip() for t in re.split(r"[,\n]", body) if t.strip()]
+        elif key == "leaning":
+            raw[key] = LEANING_WORDS.get(body.lower().strip(" ."), body)
+        else:
+            raw[key] = " ".join(body.split())
+    for field, label in (("stubbornness", "keteguhan"), ("influence", "pengaruh"), ("activity", "keaktifan")):
+        found = re.search(label + r"\s*:\s*\**\s*(rendah|sedang|tinggi)", text, re.IGNORECASE)
+        if found:
+            raw[field] = LEVEL_WORDS[found.group(1).lower()]
+    missing = [label for label, key in (("Latar", "background"), ("Sifat", "traits")) if not raw.get(key)]
+    if missing:
+        raise ValueError("Bagian " + " dan ".join(f"## {m}" for m in missing) + " tidak ada atau kosong.")
+    return raw
+
+
+def cast_persona(character: dict, role: dict) -> dict:
+    """Karakter pustaka sebagai persona untuk satu peran; angka engine dihitung ulang oleh validate_personas."""
+    return {**{k: character[k] for k in CHARACTER_FIELDS}, "role_id": role["role_id"], "from_prompt": False,
+            "prompt_note": "", "from_library": True}

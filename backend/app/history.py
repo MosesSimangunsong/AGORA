@@ -33,6 +33,13 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
             event TEXT NOT NULL,
             PRIMARY KEY (run_id, sequence_no)
         );
+        CREATE TABLE IF NOT EXISTS characters (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at REAL NOT NULL,
+            name TEXT NOT NULL,
+            source_role TEXT NOT NULL,
+            data TEXT NOT NULL
+        );
     """)
     return db
 

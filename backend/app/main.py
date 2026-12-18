@@ -11,9 +11,11 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, history, simulation
+from . import config, history, library, simulation
 from .engine import casting
-from .live import MAX_SEED, compile_plan, demo_profiles, get_plan, plan_world, sse, stream_agents, stream_run
+from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, get_plan, plan_world, public_plan, sse,
+                   stream_agents, stream_run)
+from .personas import parse_markdown
 from .llm import LLMUnavailable, make_llm
 from .population import POPULATION_MAX, POPULATION_MIN
 from .world import layout_options, validate_layout
@@ -144,6 +146,70 @@ def agents_plan_with_photo(body: PlanRequest) -> dict:
                             body.agents_hint)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
+
+
+class CharacterSave(BaseModel):
+    character: dict
+    source_role: str = Field("", max_length=60)  # peran asal, hanya keterangan di pustaka
+
+
+class CharacterImport(BaseModel):
+    markdown: str = Field(min_length=1, max_length=20_000)
+
+
+class CastRequest(BaseModel):
+    slot: int = Field(ge=0, lt=POPULATION_MAX)  # urutan persona di plan (sama dengan urutan agen)
+    character_id: int
+
+
+@app.get("/api/characters")
+def characters() -> list[dict]:
+    """Pustaka karakter, urut nama."""
+    return library.list_all()
+
+
+@app.post("/api/characters")
+def save_character(body: CharacterSave) -> dict:
+    """Simpan watak sebuah persona ke pustaka (peran dan angka engine tidak ikut disimpan)."""
+    try:
+        character, corrections = library.save(body.character, body.source_role)
+    except ValueError as error:
+        raise HTTPException(422, f"Karakter tidak valid: {error}") from error
+    return {"character": character, "corrections": corrections}
+
+
+@app.post("/api/characters/import")
+def import_character(body: CharacterImport) -> dict:
+    """File .md (format sama dengan hasil "Unduh .md") -> karakter di pustaka."""
+    try:
+        raw = parse_markdown(body.markdown)
+        character, corrections = library.save(raw, raw.get("source_role", ""))
+    except ValueError as error:
+        raise HTTPException(422, f"File .md tidak bisa dibaca: {error}") from error
+    return {"character": character, "corrections": corrections}
+
+
+@app.delete("/api/characters/{character_id}")
+def delete_character(character_id: int) -> dict:
+    if not library.delete(character_id):
+        raise HTTPException(404, "Karakter tidak ditemukan.")
+    return {"deleted": character_id}
+
+
+@app.post("/api/agents/plan/{plan_id}/cast")
+def cast_into_plan(plan_id: str, body: CastRequest) -> dict:
+    """Ganti satu persona di plan yang belum dijalankan dengan karakter dari pustaka."""
+    plan = get_plan(plan_id)
+    if plan is None:
+        raise HTTPException(404, "Rencana skenario sudah tidak ada (backend mungkin di-restart). Buat skenario lagi.")
+    character = library.get(body.character_id)
+    if character is None:
+        raise HTTPException(404, "Karakter tidak ditemukan di pustaka.")
+    try:
+        notes = cast_character(plan, body.slot, character, make_llm())
+    except (ValueError, LLMUnavailable) as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes}
 
 
 @app.get("/api/agents/world/{plan_id}")

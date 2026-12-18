@@ -153,3 +153,22 @@ button:disabled { opacity: 0.4; cursor: default; }
 .profile-persona details { color: #a7adb8; }
 .profile-persona ul { margin: 4px 0; padding-left: 18px; }
 @media (max-width: 860px) { .personas-body { grid-template-columns: 1fr; } .persona-detail { position: static; } }
+.personas .file-button { display: inline-flex; align-items: center; background: #222731; border: 1px solid #343a46; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+.personas .file-button input { display: none; }
+.personas button:disabled { opacity: 0.55; cursor: default; }
+.personas-message { margin: 0; color: #7ee2a8; font-size: 13px; }
+.personas .error { margin: 0; font-size: 13px; }
+.personas-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; }
+.personas-side .persona-detail { position: static; }
+.persona-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.persona-detail-actions button, .persona-detail-head button, .library button { font-size: 13px; padding: 5px 10px; }
+.badge.library { background: rgba(138, 180, 255, 0.16); color: #8ab4ff; }
+.library { background: #14171c; border: 1px solid #2c313a; border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+.library h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #a7adb8; }
+.library ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.library li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #2c313a; }
+.library .traits { color: #c3c8d1; }
+.library .note { margin-top: 2px; }
+.library-actions { display: flex; flex-direction: column; gap: 6px; }
+.library button.danger { color: #ff8a8a; }
+@media (max-width: 860px) { .personas-side { position: static; } }
