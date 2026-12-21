@@ -112,6 +112,12 @@ export function PersonaScreen() {
             {personas.length} orang{plan.place ? ` di ${plan.place}` : ''}. AI menulis watak tiap orang; keteguhan, pengaruh, keaktifan,
             dan condong diubah menjadi angka engine dengan rumus tetap (lihat panel kanan).
           </p>
+          {plan.carried && (
+            <p className="note">
+              Orang dan tempatnya sama dengan skenario sebelumnya di proyek ini. Watak tetap; yang ditulis ulang hanya hal yang
+              dipedulikan tiap orang, dan opini awal dihitung lagi dari sikap kelompok di skenario ini.
+            </p>
+          )}
         </div>
         <div className="personas-actions">
           <button type="button" onClick={() => useSimulation.getState().closeReview()} disabled={busy}>

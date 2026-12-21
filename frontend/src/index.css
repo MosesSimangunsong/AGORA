@@ -222,3 +222,45 @@ button:disabled { opacity: 0.4; cursor: default; }
 .button-link { display: inline-block; border-radius: 8px; padding: 10px 18px; background: #20252e; color: #eef0f3; border: 1px solid #5b6372; font-size: 15px; text-decoration: none; }
 .button-link:hover { border-color: #9cc3ff; }
 
+
+/* Proyek: daftar di kiri, riwayat skenario seperti percakapan */
+.chat-screen.studio { flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; }
+.projects { width: 248px; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; border-right: 1px solid #2c313a; background: #111318; overflow-y: auto; }
+.projects ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.projects li { border-radius: 8px; }
+.projects li.active { background: #20252e; }
+.projects-title { margin: 10px 4px 2px; color: #7c8594; font-size: 12px; }
+.project-new { padding: 9px 12px; border-radius: 8px; border: 1px solid #2c313a; background: #181b21; color: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.project-new:hover, .project-open:hover { border-color: #5b6372; }
+.project-open { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.project-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-meta { font-size: 12px; color: #7c8594; }
+.project-tools { display: flex; gap: 10px; padding: 0 10px 8px; }
+.project-tools button { background: none; border: none; padding: 0; color: #9cc3ff; font-size: 12px; cursor: pointer; }
+.project-tools .danger { color: #ff8a8a; }
+.project-rename { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+.project-rename input { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid #5b6372; background: #181b21; color: inherit; font-size: 13px; }
+.project-rename button { padding: 4px 8px; border-radius: 6px; border: 1px solid #2c313a; background: #20252e; color: inherit; font-size: 12px; cursor: pointer; }
+.project-rename .error { margin: 0; font-size: 12px; width: 100%; }
+.studio-main { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; padding: 24px 16px; }
+.project-head { width: min(640px, 100%); }
+.chat-screen .project-head h1 { font-size: 26px; letter-spacing: 0; }
+.project-head .note { font-size: 13px; }
+.thread { width: min(640px, 100%); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.thread li { display: flex; flex-direction: column; gap: 8px; }
+.thread-prompt { align-self: flex-end; color: #eef0f3; max-width: 80%; margin: 0; padding: 8px 12px; border-radius: 12px; background: #1f3350; line-height: 1.45; font-size: 14px; }
+.result { padding: 10px 12px; border: 1px solid #2c313a; border-radius: 10px; background: #14171c; font-size: 14px; line-height: 1.5; }
+.result header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.result header .note { margin: 0; }
+.result p { margin: 6px 0; }
+.result-question { color: #c3c8d1; }
+.result details { color: #c3c8d1; font-size: 13px; margin: 6px 0; }
+.result summary { cursor: pointer; color: #a7adb8; }
+.result a { color: #9cc3ff; font-size: 13px; }
+.carry { width: min(640px, 100%); display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #c3c8d1; }
+.carry input { margin-top: 3px; }
+@media (max-width: 760px) {
+  .chat-screen.studio { flex-direction: column; overflow-y: auto; }
+  .projects { width: auto; border-right: none; border-bottom: 1px solid #2c313a; }
+  .studio-main { overflow: visible; }
+}

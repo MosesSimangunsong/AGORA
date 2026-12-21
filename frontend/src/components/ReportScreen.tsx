@@ -1,6 +1,7 @@
 import { useSimulation } from '../store'
 import { SavePlaceButton } from './SavePlaceButton'
 import { logUrl } from '../lib/runLog'
+import { savedView } from '../lib/projects'
 import { stopEngine } from '../lib/engine'
 import type { Distribution } from '../types'
 
@@ -152,7 +153,8 @@ export function ReportScreen() {
             Lihat semua percakapan
           </a>
         )}
-        <button onClick={newScenario}>Skenario baru</button>
+        {/* Run di dalam proyek: kembali ke riwayat proyeknya, tempat skenario lanjutan ditulis. */}
+        <button onClick={newScenario}>{typeof savedView() === 'number' ? 'Kembali ke proyek' : 'Skenario baru'}</button>
       </div>
     </div>
   )

@@ -11,9 +11,9 @@ from . import config
 from .agents import iter_agents
 from .dialogue import make_writer
 from .engine import casting, iter_simulate
-from . import history
+from . import history, projects
 from .llm import LLMUnavailable
-from .personas import build_personas, cast_persona
+from .personas import build_personas, carry_personas, cast_persona
 from .population import NAMES, population_of, validate_profile
 from .scene import PROCEDURAL, place_name
 from .world import build_world
@@ -27,23 +27,33 @@ _plans: OrderedDict[str, dict] = OrderedDict()
 
 
 def compile_plan(prompt: str, llm, image: str | None = None, layout: dict | None = None,
-                 agents: int | None = None, agents_hint: int | None = None, world_seed: int | None = None) -> dict:
+                 agents: int | None = None, agents_hint: int | None = None, world_seed: int | None = None,
+                 project_id: int | None = None, carry: dict | None = None) -> dict:
     """Prompt (dan foto tempat opsional) -> profil + scene plan (satu panggilan LLM). Dipakai ulang lewat `plan_id`.
 
     Fotonya tidak disimpan; yang disimpan hanya denah hasil bacaan AI. `layout` + `world_seed` dari pustaka tempat
-    membangun ulang dunia yang sama persis seperti saat tempat itu disimpan.
+    membangun ulang dunia yang sama persis seperti saat tempat itu disimpan. `carry` (base proyek, lihat projects.py)
+    memakai lagi orang dan tempat skenario sebelumnya: kelompok, jumlah, persona, denah, dan susunan dunianya.
     """
+    roles = None
+    if carry is not None:
+        image, layout, world_seed = None, carry["layout"], carry["world_seed"]
+        agents, agents_hint, roles = carry["population"], None, carry["roles"]
     extra = {key: value for key, value in (("image", image), ("layout", layout), ("agents", agents),
-                                                  ("agents_hint", agents_hint)) if value is not None}
+                                           ("agents_hint", agents_hint), ("roles", roles)) if value is not None}
     profile, corrections = llm.compile_scenario(prompt, **extra)
     plan_id = secrets.token_urlsafe(9)
     # Persona tiap agen dibuat sebelum simulasi supaya bisa dicek dulu; disimpan di profil, jadi run dan replay memakainya.
-    personas, notes = build_personas(llm, prompt, profile, int.from_bytes(plan_id.encode(), "little") % MAX_SEED, NAMES)
+    if carry is not None:
+        personas, notes = carry_personas(llm, prompt, profile, carry["personas"])
+    else:
+        personas, notes = build_personas(llm, prompt, profile, int.from_bytes(plan_id.encode(), "little") % MAX_SEED, NAMES)
     profile, fixes = validate_profile(profile | {"personas": personas})
     corrections = corrections + notes + fixes
     plan = {
         "plan_id": plan_id, "prompt": prompt, "llm": llm.name, "photo": image is not None,
-        "scanned": layout is not None, "world_seed": world_seed,
+        "scanned": layout is not None and carry is None, "world_seed": world_seed,
+        "project_id": project_id, "carried": carry is not None,
         "setting": profile.get("setting"), "place": place_name(profile), "population": population_of(profile),
         "profile": profile, "profile_corrections": corrections,
     }
@@ -182,7 +192,11 @@ def stream_agents(prompt: str, seed: int, llm, db_path=None, plan: dict | None =
         "mode": "agents", "llm": llm.name, "seed": seed, "profile": profile,
         "profile_corrections": corrections, "agents": casting(profile, seed),
     }
-    log = history.RunLog(prompt, seed, llm.name, setup, db_path or history.DB_PATH)
+    project_id = plan.get("project_id") if plan is not None else None
+    log = history.RunLog(prompt, seed, llm.name, setup, db_path or history.DB_PATH, project_id)
+    if project_id is not None and profile.get("setting") == PROCEDURAL:
+        # Orang dan tempat skenario ini menjadi dasar skenario lanjutan berikutnya di proyek yang sama.
+        projects.set_base(project_id, projects.base_of(plan, world_seed(plan), log.id), db_path or history.DB_PATH)
     yield sse("run", setup | {"history_id": log.id})
     stream = iter_agents(profile, seed, llm)
     try:

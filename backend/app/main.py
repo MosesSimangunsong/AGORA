@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, history, library, places, runlog, simulation
+from . import config, history, library, places, projects, runlog, simulation
 from .engine import casting
 from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, get_plan, plan_world, public_plan, sse,
                    stream_agents, stream_run, world_seed)
@@ -114,6 +114,8 @@ class PlanRequest(BaseModel):
     image: str | None = Field(None, max_length=PHOTO_MAX_CHARS)
     layout: dict | None = None  # denah hasil scan yang sudah ditinjau pengguna; menggantikan foto
     place_id: int | None = None  # tempat dari pustaka; menggantikan foto dan denah
+    project_id: int | None = None  # proyek tempat skenario ini disimpan (run-nya masuk riwayat proyek)
+    carry: bool = False  # skenario lanjutan: orang dan tempat dari skenario terakhir proyek ini (menggantikan semuanya)
     agents: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)  # None: AI memilih
     # Perkiraan jumlah orang dari scan foto: hanya petunjuk, kalah oleh jumlah yang disebut prompt.
     agents_hint: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)
@@ -146,6 +148,17 @@ def agents_scan(body: ScanRequest) -> dict:
 def agents_plan_with_photo(body: PlanRequest) -> dict:
     """Sama seperti GET /api/agents/plan, ditambah foto tempat atau denah hasil scan (opsional)."""
     check_photo(body.image)
+    carry = None
+    if body.project_id is not None:
+        project = projects.get(body.project_id)
+        if project is None:
+            raise HTTPException(404, "Proyek tidak ditemukan.")
+        if body.carry:
+            if project["base"] is None:
+                raise HTTPException(422, "Proyek ini belum punya skenario yang dijalankan, jadi belum ada orang dan tempat untuk dipakai lagi.")
+            carry = project["base"]
+    elif body.carry:
+        raise HTTPException(422, "Skenario lanjutan butuh project_id.")
     raw_layout, seed = body.layout, None
     if body.place_id is not None:
         place = places.get(body.place_id)
@@ -160,7 +173,7 @@ def agents_plan_with_photo(body: PlanRequest) -> dict:
             raise HTTPException(422, f"Denah tidak valid: {error}") from error
     try:
         return compile_plan(body.prompt.strip(), make_llm(), None if layout else body.image, layout, body.agents,
-                            body.agents_hint, seed)
+                            body.agents_hint, seed, body.project_id, carry)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
 
@@ -211,6 +224,58 @@ def delete_character(character_id: int) -> dict:
     if not library.delete(character_id):
         raise HTTPException(404, "Karakter tidak ditemukan.")
     return {"deleted": character_id}
+
+
+class ProjectName(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+
+
+@app.get("/api/projects")
+def project_list() -> list[dict]:
+    """Proyek, terbaru dipakai dulu; run lama tanpa proyek dikumpulkan di entri "Tanpa proyek" (id null)."""
+    return projects.list_all()
+
+
+@app.post("/api/projects")
+def project_create(body: ProjectName) -> dict:
+    try:
+        return projects.create(body.name)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.get("/api/projects/none")
+def project_none() -> dict:
+    """Riwayat run yang tidak masuk proyek mana pun (run sebelum ada proyek)."""
+    return {"project": {"id": None, "name": "Tanpa proyek", "base": None}, "runs": history.project_runs(None)}
+
+
+@app.get("/api/projects/{project_id}")
+def project_detail(project_id: int) -> dict:
+    """Satu proyek dengan riwayat skenarionya (lama ke baru) dan ringkasan hasil tiap run."""
+    project = projects.get(project_id)
+    if project is None:
+        raise HTTPException(404, "Proyek tidak ditemukan.")
+    return {"project": projects.summary(project), "runs": history.project_runs(project_id)}
+
+
+@app.patch("/api/projects/{project_id}")
+def project_rename(project_id: int, body: ProjectName) -> dict:
+    try:
+        project = projects.rename(project_id, body.name)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    if project is None:
+        raise HTTPException(404, "Proyek tidak ditemukan.")
+    return projects.summary(project)
+
+
+@app.delete("/api/projects/{project_id}")
+def project_delete(project_id: int) -> dict:
+    """Hapus proyek; skenarionya tidak terhapus, hanya pindah ke "Tanpa proyek"."""
+    if not projects.delete(project_id):
+        raise HTTPException(404, "Proyek tidak ditemukan.")
+    return {"deleted": project_id}
 
 
 class PlaceSave(BaseModel):

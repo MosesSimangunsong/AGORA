@@ -190,6 +190,31 @@ def build_personas(llm, prompt: str, profile: dict, seed: int, names_pool: tuple
     return personas, [note for _, note in results if note]
 
 
+def carry_personas(llm, prompt: str, profile: dict, previous: list[dict]) -> tuple[list[dict], list[str]]:
+    """Orang yang sama di skenario lanjutan: watak, level sifat, dan condongnya tetap; angka engine dihitung ulang
+    dari sikap peran yang baru (oleh validate_personas), dan hal yang dipedulikan ditulis ulang AI, satu panggilan per
+    peran. Peran yang gagal ditulis ulang tetap memakai yang lama, dan dicatat."""
+    rewrite = getattr(llm, "rewrite_worries", None)
+    batches = [(role, [dict(p) for p in previous if p.get("role_id") == role["role_id"]]) for role in profile["roles"]]
+
+    def one(batch):
+        role, people = batch
+        if rewrite is None or not people:
+            return people, None
+        try:
+            worries = rewrite(prompt, profile, role, people)
+        except Exception as error:  # noqa: BLE001 - yang dipedulikan lama tetap dipakai
+            return people, f"Persona {role['label']}: yang dipedulikan tidak ditulis ulang ({type(error).__name__})."
+        for person in people:
+            person["worry"] = worries.get(person["name"], person["worry"])
+        missing = [p["name"] for p in people if p["name"] not in worries]
+        return people, (f"Persona {', '.join(missing)}: yang dipedulikan tidak ditulis ulang." if missing else None)
+
+    with ThreadPoolExecutor(max_workers=max(1, len(batches))) as pool:
+        results = list(pool.map(one, batches))
+    return [p for people, _ in results for p in people], [note for _, note in results if note]
+
+
 def persona_for_prompt(persona: dict) -> dict:
     """Bagian persona yang dibaca agen saat memutuskan (tanpa angka engine)."""
     return {"umur": persona["age"], "latar": persona["background"], "sifat": persona["traits"],

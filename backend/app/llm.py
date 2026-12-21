@@ -27,6 +27,13 @@ RATE_LIMIT_RETRY_SECONDS = 15.0
 TRANSIENT_ERRORS = (InternalServerError, APIConnectionError)  # APITimeoutError turunan APIConnectionError
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 # Mode tiruan: kata kunci prompt -> profil contoh (dengan scene plan-nya). Urutan = prioritas.
+def fixed_roles(written, fixed: list[dict]) -> list[dict]:
+    """Peran skenario lanjutan: kelompok, jumlah, zona, dan penampilan dari skenario sebelumnya; dampak dan bobot
+    kepentingan dari jawaban AI untuk prompt baru (peran yang tidak ditulis AI memakai dampak 0)."""
+    by_id = {r.get("role_id"): r for r in written if isinstance(r, dict)} if isinstance(written, list) else {}
+    return [{**{"impact": 0, "interest_weights": {}}, **by_id.get(role["role_id"], {}), **role} for role in fixed]
+
+
 MOCK_TOPICS = (
     ("kebun-sawit", ("sawit", "perkebunan")),
     ("ruang-rapat", ("ruang rapat", "ruangan", "aula")),
@@ -173,8 +180,10 @@ class ChatLLM:
                 time.sleep(RATE_LIMIT_RETRY_SECONDS)
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
-                         agents: int | None = None, agents_hint: int | None = None) -> tuple[dict, list[str]]:
+                         agents: int | None = None, agents_hint: int | None = None,
+                         roles: list[dict] | None = None) -> tuple[dict, list[str]]:
         """Prompt -> profil skenario. `layout` (denah hasil scan atau dari pustaka tempat) dipakai apa adanya;
+        `roles` (skenario lanjutan di proyek) menetapkan kelompok dan jumlahnya, AI hanya menyusun ulang sikapnya;
         `agents` (jumlah agen pilihan pengguna) juga. `agents_hint` (perkiraan dari foto) kalah oleh jumlah di prompt."""
         hint = (f" Perkiraan dari foto tempat: {agents_hint} orang; pakai perkiraan itu HANYA bila prompt tidak "
                 "menyebut jumlah orang atau jumlah per kelompok." if agents_hint and not agents else "")
@@ -217,6 +226,12 @@ class ChatLLM:
                 "pilih landmark bila ada benda pusat (podium, patung, air mancur), dan beri label zona sesuai bagian foto. "
                 "Skenario tetap mengikuti teks prompt.\n"
             )
+            + (
+                "ORANG SUDAH DITETAPKAN (skenario lanjutan dengan orang yang sama): `roles` WAJIB berisi peran berikut, "
+                "dengan role_id, label, count, home_zone, appearance, dan speech_style yang sama persis. Yang kamu susun "
+                "ulang untuk prompt ini hanya impact dan interest_weights tiap peran, lalu argumen (initial_holders "
+                f"memakai role_id ini): {json.dumps(roles, ensure_ascii=False)}\n" if roles else ""
+            )
             + f"Contoh:\n{json.dumps(example_with_scene('kebun-sawit') | {'population': 50}, ensure_ascii=False, indent=1)}"
         )
         user, last_error = f"Prompt: {prompt}" + ("\n(Foto tempat terlampir.)" if image else ""), None
@@ -229,6 +244,8 @@ class ChatLLM:
                     data["setting"], data["layout"] = PROCEDURAL, layout
                 if agents is not None:  # begitu juga jumlah agennya
                     data["population"] = agents
+                if roles is not None:  # dan kelompok orangnya
+                    data["roles"] = fixed_roles(data.get("roles"), roles)
                 if data.get("setting") != PROCEDURAL:
                     raise ValueError(f'setting harus "{PROCEDURAL}" dengan layout buatanmu sendiri.')
                 return validate_profile(data)
@@ -348,6 +365,29 @@ class ChatLLM:
             raise ValueError("Jawaban persona tanpa daftar personas.")
         return personas
 
+    def rewrite_worries(self, prompt: str, profile: dict, role: dict, personas: list[dict]) -> dict[str, str]:
+        """Orang yang sama di skenario lanjutan: hal yang dipedulikan tiap orang satu peran ditulis ulang untuk prompt ini."""
+        names = [p["name"] for p in personas]
+        item = {"type": "object", "additionalProperties": False, "required": ["name", "worry"],
+                "properties": {"name": {"type": "string", "enum": names}, "worry": {"type": "string"}}}
+        schema = {"type": "object", "additionalProperties": False, "required": ["worries"],
+                  "properties": {"worries": {"type": "array", "items": item}}}
+        system = (
+            'Orang-orang ini sama dengan skenario sebelumnya, kini menghadapi skenario baru. Balas HANYA JSON '
+            '{"worries": [{"name": "...", "worry": "..."}]}, satu per orang. worry = SATU kalimat bahasa Indonesia '
+            "(maks 120 karakter) tentang hal yang paling ia pedulikan soal keputusan di skenario ini, sesuai wataknya, "
+            "latarnya, dan perannya. Jangan ubah wataknya."
+        )
+        user = json.dumps({"skenario": prompt, "pertanyaan": profile["main_question"], "peran": role["label"],
+                           "sikap_kelompok": stance_text(role["impact"]),
+                           "orang": [{"name": p["name"]} | persona_for_prompt(p) for p in personas]}, ensure_ascii=False)
+        try:
+            data = parse_json(self.ask(system, user, schema))
+        except RateLimitError as error:
+            raise quota_error(error) from error
+        worries = {str(w.get("name")): str(w.get("worry", "")).strip() for w in data.get("worries", []) if isinstance(w, dict)}
+        return {name: worry for name, worry in worries.items() if name in names and worry}
+
     def adapt_character(self, prompt: str, profile: dict, role: dict, persona: dict, new_role: bool) -> dict:
         """Karakter pustaka di skenario barunya: `worry` selalu ditulis ulang, `background` hanya bila perannya berganti."""
         schema = {"type": "object", "additionalProperties": False, "required": ["background", "worry"],
@@ -386,7 +426,8 @@ class Mock:
     name = "mock"
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
-                         agents: int | None = None, agents_hint: int | None = None) -> tuple[dict, list[str]]:
+                         agents: int | None = None, agents_hint: int | None = None,
+                         roles: list[dict] | None = None) -> tuple[dict, list[str]]:
         # Mode tiruan tidak membaca jumlah dari prompt, jadi perkiraan foto (`agents_hint`) diabaikan.
         # Mode tiruan tidak bisa melihat foto: foto (atau denah hasil scan) apa pun dianggap ruangan.
         text = prompt.lower() + (" ruangan" if image or layout else "")
@@ -397,6 +438,8 @@ class Mock:
                     raw = raw | {"setting": PROCEDURAL, "layout": layout}
                 if agents is not None:
                     raw = raw | {"population": agents}
+                if roles is not None:
+                    raw = raw | {"roles": fixed_roles(raw["roles"], roles)}
                 return validate_profile(raw)
         raise LLMUnavailable("Prompt ditolak: mode tiruan hanya mengenal skenario sawit, ruangan/aula, motor, obat/klinik, dan kantor/WFO.")
 
@@ -437,6 +480,9 @@ class Mock:
     def adapt_character(self, prompt: str, profile: dict, role: dict, persona: dict, new_role: bool) -> dict:
         background = f"[tiruan] {role['label']}. {persona['background']}" if new_role else persona["background"]
         return {"background": background, "worry": f"[tiruan] Dampak keputusan ini bagi {role['label'].lower()} seperti dirinya."}
+
+    def rewrite_worries(self, prompt: str, profile: dict, role: dict, personas: list[dict]) -> dict[str, str]:
+        return {p["name"]: f"[tiruan] {profile['main_question']}" for p in personas}
 
     def explain(self, report: dict) -> str:
         final = report["final_distribution"]

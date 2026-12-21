@@ -66,21 +66,37 @@ export async function scanPhoto(image: string): Promise<ScanResult> {
  */
 export async function preparePlan(
   prompt: string,
-  place: { image?: string | null; layout?: Layout | null; placeId?: number | null; agents?: number | null; agentsHint?: number | null } = {},
+  place: {
+    image?: string | null
+    layout?: Layout | null
+    placeId?: number | null
+    agents?: number | null
+    agentsHint?: number | null
+    projectId?: number | null
+    carry?: boolean
+  } = {},
 ): Promise<AgentPlan> {
-  const { image = null, layout = null, placeId = null, agents = null, agentsHint = null } = place
+  const { image = null, layout = null, placeId = null, agents = null, agentsHint = null, projectId = null, carry = false } = place
   // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
   // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
   const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
   let res: Response
   try {
     res =
-      image || layout || placeId !== null
+      image || layout || placeId !== null || projectId !== null
         ? await fetch('/api/agents/plan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(
-              placeId !== null ? { prompt, place_id: placeId, ...count } : layout ? { prompt, layout, ...count } : { prompt, image, ...count },
+              // Skenario lanjutan: orang, jumlah, dan tempat dari skenario terakhir proyek, jadi pilihan lain tidak dikirim.
+              carry
+                ? { prompt, project_id: projectId, carry: true }
+                : {
+                    prompt,
+                    project_id: projectId,
+                    ...(placeId !== null ? { place_id: placeId } : layout ? { layout } : { image }),
+                    ...count,
+                  },
             ),
           })
         : await fetch(`/api/agents/plan?${new URLSearchParams({ prompt, ...(agents ? { agents: String(agents) } : {}) })}`)

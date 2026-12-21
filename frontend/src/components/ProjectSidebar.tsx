@@ -1,0 +1,95 @@
+import { useState, type FormEvent } from 'react'
+import type { Project, ProjectView } from '../lib/projects'
+
+interface Props {
+  projects: Project[]
+  view: ProjectView
+  onOpen: (view: ProjectView) => void
+  onRename: (id: number, name: string) => Promise<void>
+  onDelete: (project: Project) => void
+  error: string
+}
+
+// Daftar proyek di kiri, seperti daftar chat: proyek baru, buka, ganti nama, hapus.
+export function ProjectSidebar({ projects, view, onOpen, onRename, onDelete, error }: Props) {
+  const [editing, setEditing] = useState<number | null>(null)
+  const [name, setName] = useState('')
+  const [renameError, setRenameError] = useState('')
+
+  const startRename = (project: Project) => {
+    setEditing(project.id)
+    setName(project.name)
+    setRenameError('')
+  }
+
+  const submitRename = (e: FormEvent) => {
+    e.preventDefault()
+    if (editing === null) return
+    if (!name.trim()) {
+      setRenameError('Nama proyek tidak boleh kosong.')
+      return
+    }
+    onRename(editing, name.trim())
+      .then(() => setEditing(null))
+      .catch((err: Error) => setRenameError(err.message))
+  }
+
+  return (
+    <nav className="projects" aria-label="Proyek">
+      <button type="button" className="project-new" onClick={() => onOpen(null)} aria-current={view === null ? 'page' : undefined}>
+        + Proyek baru
+      </button>
+      <p className="projects-title">Proyek</p>
+      {error && <p className="error">{error}</p>}
+      {projects.length === 0 && !error && <p className="note">Skenario pertamamu otomatis menjadi proyek.</p>}
+      <ul>
+        {projects.map((project) => {
+          const key = project.id ?? 'none'
+          const active = view === key
+          if (project.id !== null && editing === project.id) {
+            return (
+              <li key={key}>
+                <form onSubmit={submitRename} className="project-rename">
+                  <input
+                    aria-label="Nama proyek"
+                    aria-invalid={!!renameError}
+                    value={name}
+                    maxLength={80}
+                    autoFocus
+                    onChange={(e) => {
+                      setName(e.target.value)
+                      setRenameError('')
+                    }}
+                    onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
+                  />
+                  <button type="submit">Simpan</button>
+                  {renameError && <span className="error">{renameError}</span>}
+                </form>
+              </li>
+            )
+          }
+          return (
+            <li key={key} className={active ? 'active' : undefined}>
+              <button type="button" className="project-open" onClick={() => onOpen(key)} aria-current={active ? 'page' : undefined}>
+                <span className="project-name">{project.name}</span>
+                <span className="project-meta">
+                  {project.id === null ? `${project.runs} run lama` : `${project.runs ?? 0} skenario`}
+                </span>
+              </button>
+              {project.id !== null && active && (
+                <span className="project-tools">
+                  <button type="button" onClick={() => startRename(project)}>
+                    Ganti nama
+                  </button>
+                  <button type="button" className="danger" onClick={() => onDelete(project)}>
+                    Hapus
+                  </button>
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}

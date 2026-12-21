@@ -46,17 +46,29 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
             name TEXT NOT NULL,
             data TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS projects (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at REAL NOT NULL,
+            updated_at REAL NOT NULL,
+            name TEXT NOT NULL,
+            base TEXT
+        );
     """)
+    # Database lama: kolom proyek ditambahkan ke runs; run lama tanpa proyek (NULL).
+    if "project_id" not in {row[1] for row in db.execute("PRAGMA table_info(runs)")}:
+        with db:
+            db.execute("ALTER TABLE runs ADD COLUMN project_id INTEGER")
     return db
 
 
 class RunLog:
-    def __init__(self, prompt: str, seed: int, llm: str, setup: dict, path: Path = DB_PATH):
+    def __init__(self, prompt: str, seed: int, llm: str, setup: dict, path: Path = DB_PATH, project_id: int | None = None):
         self.db = connect(path)
         with self.db:
             self.id = self.db.execute(
-                "INSERT INTO runs (created_at, prompt, seed, llm, status, setup) VALUES (?, ?, ?, ?, 'running', ?)",
-                (time.time(), prompt, seed, llm, json.dumps(setup, ensure_ascii=False)),
+                "INSERT INTO runs (created_at, prompt, seed, llm, status, setup, project_id) "
+                "VALUES (?, ?, ?, ?, 'running', ?, ?)",
+                (time.time(), prompt, seed, llm, json.dumps(setup, ensure_ascii=False), project_id),
             ).lastrowid
 
     def event(self, event: dict):
@@ -81,6 +93,26 @@ def list_runs(path: Path = DB_PATH) -> list[dict]:
     rows = db.execute("SELECT id, created_at, prompt, seed, llm, status FROM runs ORDER BY id DESC LIMIT 100").fetchall()
     db.close()
     return [dict(zip(("id", "created_at", "prompt", "seed", "llm", "status"), row)) for row in rows]
+
+
+def project_runs(project_id: int | None, path: Path = DB_PATH) -> list[dict]:
+    """Run satu proyek (None: run tanpa proyek), lama ke baru, dengan ringkasan hasil untuk riwayat percakapan."""
+    db = connect(path)
+    rows = db.execute(
+        "SELECT id, created_at, prompt, seed, llm, status, setup, recording FROM runs WHERE project_id IS ? ORDER BY id",
+        (project_id,)).fetchall()
+    db.close()
+    result = []
+    for run_id, created_at, prompt, seed, llm, status, setup, recording in rows:
+        profile = json.loads(setup).get("profile", {})
+        item = {"id": run_id, "created_at": created_at, "prompt": prompt, "seed": seed, "llm": llm, "status": status,
+                "main_question": profile.get("main_question"), "place": profile.get("layout", {}).get("name"),
+                "population": sum(role.get("count", 0) for role in profile.get("roles", []))}
+        if recording:
+            report = json.loads(recording).get("report", {})
+            item |= {key: report.get(key) for key in ("initial_distribution", "final_distribution", "narrative")}
+        result.append(item)
+    return result
 
 
 def run_meta(run_id: int, path: Path = DB_PATH) -> dict | None:

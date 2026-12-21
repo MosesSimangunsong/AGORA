@@ -176,6 +176,8 @@ export interface AgentPlan {
   place: string | null
   profile: { main_question: string; roles: PlanRole[]; personas?: AgentPersona[] }
   profile_corrections: string[]
+  project_id?: number | null
+  carried?: boolean // orang dan tempat dipakai lagi dari skenario sebelumnya di proyek ini
 }
 
 export interface Distribution {
