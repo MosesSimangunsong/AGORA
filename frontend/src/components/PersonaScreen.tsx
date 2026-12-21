@@ -114,7 +114,7 @@ export function PersonaScreen() {
           </p>
           {plan.carried && (
             <p className="note">
-              Orang dan tempatnya sama dengan skenario sebelumnya di proyek ini. Watak tetap; yang ditulis ulang hanya hal yang
+              Orang dan tempatnya diambil dari skenario sebelumnya (proyek ini atau proyek lain yang dipilih). Watak tetap; yang ditulis ulang hanya hal yang
               dipedulikan tiap orang, dan opini awal dihitung lagi dari sikap kelompok di skenario ini.
             </p>
           )}

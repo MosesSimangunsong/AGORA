@@ -123,6 +123,52 @@ def plan_world(plan: dict) -> dict | None:
     return plan["world"]
 
 
+RUN_WORLD = "riwayat-"  # id dunia run tersimpan: "riwayat-<run_id>", dipakai di ?world= untuk putar ulang
+
+
+def run_plan(plan_id: str, path=None) -> dict | None:
+    """Plan semu dari run tersimpan, supaya dunianya bisa dibangun ulang (putar ulang dan simpan tempat).
+
+    Run sejak ada proyek menyimpan seed dunianya, jadi susunannya sama persis. Run lama tidak menyimpannya; seed-nya
+    diturunkan dari id ini, jadi denah dan zonanya sama tetapi letak benda luar ruangan bisa berbeda.
+    """
+    number = plan_id.removeprefix(RUN_WORLD)
+    if not plan_id.startswith(RUN_WORLD) or not number.isdigit():
+        return None
+    found = history.run_setup(int(number), path or history.DB_PATH)
+    if found is None:
+        return None
+    _, setup = found
+    return {"plan_id": plan_id, "prompt": "", "profile": setup["profile"], "world_seed": setup.get("world_seed"),
+            "scanned": setup.get("scanned", False), "history_id": int(number)}
+
+
+def find_plan(plan_id: str) -> dict | None:
+    """Plan yang masih di memori, atau plan semu dari run tersimpan ("riwayat-<id>")."""
+    return get_plan(plan_id) or run_plan(plan_id)
+
+
+def stream_replay(run_id: int, path=None) -> Iterator[str]:
+    """Putar ulang run tersimpan lewat SSE dengan bentuk yang sama seperti stream asli, tanpa memanggil AI.
+
+    `run` (setup), `sim` per event tersimpan, lalu `done` dengan laporan; run yang terputus diakhiri `failed`.
+    """
+    path = path or history.DB_PATH
+    found = history.run_setup(run_id, path)
+    if found is None:
+        yield sse("failed", {"text": "Run itu tidak ditemukan."})
+        return
+    status, setup = found
+    run = history.get_run(run_id, path)
+    yield sse("run", setup | {"history_id": run_id, "replay": True})
+    for event in run["events"]:
+        yield sse("sim", event, event["sequence_no"])
+    if status == "completed":
+        yield sse("done", {"report": run["report"], "metrics": run["metrics"]})
+    else:
+        yield sse("failed", {"text": "Run ini terputus sebelum selesai; pemutaran berhenti di kejadian terakhir yang tersimpan."})
+
+
 def world_seed(plan: dict) -> int:
     """Seed pengisi denah: dari pustaka tempat bila ada, selain itu dari plan_id."""
     if plan.get("world_seed") is not None:
@@ -192,6 +238,9 @@ def stream_agents(prompt: str, seed: int, llm, db_path=None, plan: dict | None =
         "mode": "agents", "llm": llm.name, "seed": seed, "profile": profile,
         "profile_corrections": corrections, "agents": casting(profile, seed),
     }
+    if plan is not None and profile.get("setting") == PROCEDURAL:
+        # Untuk putar ulang dan simpan tempat dari riwayat: dunia dibangun ulang dengan seed yang sama.
+        setup |= {"world_seed": world_seed(plan), "scanned": plan.get("scanned", False)}
     project_id = plan.get("project_id") if plan is not None else None
     log = history.RunLog(prompt, seed, llm.name, setup, db_path or history.DB_PATH, project_id)
     if project_id is not None and profile.get("setting") == PROCEDURAL:

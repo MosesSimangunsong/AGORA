@@ -115,6 +115,34 @@ def project_runs(project_id: int | None, path: Path = DB_PATH) -> list[dict]:
     return result
 
 
+def run_setup(run_id: int, path: Path = DB_PATH) -> tuple[str, dict] | None:
+    """Status dan setup satu run (profil, persona, agen, seed dunia), tanpa event; None bila tidak ada."""
+    db = connect(path)
+    row = db.execute("SELECT status, setup FROM runs WHERE id = ?", (run_id,)).fetchone()
+    db.close()
+    return (row[0], json.loads(row[1])) if row else None
+
+
+def run_result(run_id: int, path: Path = DB_PATH) -> dict | None:
+    """Hasil satu run untuk dibuka lagi dari riwayat: laporan, nama agen, dan tempatnya, tanpa event dan snapshot."""
+    db = connect(path)
+    row = db.execute("SELECT id, created_at, prompt, seed, llm, status, setup, recording, project_id FROM runs WHERE id = ?",
+                     (run_id,)).fetchone()
+    db.close()
+    if row is None:
+        return None
+    run_id, created_at, prompt, seed, llm, status, setup, recording, project_id = row
+    setup = json.loads(setup)
+    profile = setup.get("profile", {})
+    return {
+        "id": run_id, "created_at": created_at, "prompt": prompt, "seed": seed, "llm": llm, "status": status,
+        "project_id": project_id, "setting": profile.get("setting"), "place": profile.get("layout", {}).get("name"),
+        "main_question": profile.get("main_question"),
+        "names": {a["agent_id"]: a["display_name"] for a in setup.get("agents", [])},
+        "report": json.loads(recording).get("report") if recording else None,
+    }
+
+
 def run_meta(run_id: int, path: Path = DB_PATH) -> dict | None:
     """Baris tabel runs tanpa rekamannya: prompt, waktu, seed, LLM, dan status."""
     db = connect(path)

@@ -1,6 +1,6 @@
 // Proyek: satu percakapan berisi beberapa skenario (lihat backend/app/projects.py).
 import { call, json } from './api'
-import type { Distribution } from '../types'
+import type { Distribution, EngineReport } from '../types'
 
 export interface ProjectBase {
   place: string | null
@@ -33,6 +33,35 @@ export interface ProjectRun {
 export interface ProjectDetail {
   project: Project
   runs: ProjectRun[]
+}
+
+/** Hasil satu run untuk dibuka lagi dari riwayat (backend: history.run_result). */
+export interface RunResult {
+  id: number
+  created_at: number
+  prompt: string
+  seed: number
+  llm: string
+  status: string
+  project_id: number | null
+  setting: string | null
+  place: string | null
+  main_question: string | null
+  names: Record<string, string>
+  report: EngineReport | null
+}
+
+export const fetchResult = (runId: number) => call<RunResult>(`/api/agents/runs/${runId}/result`)
+
+/** Waktu relatif seperti daftar chat: "baru saja", "12 menit lalu", "kemarin", lalu tanggal. */
+export function timeAgo(seconds: number, now = Date.now()): string {
+  const minutes = Math.floor((now - seconds * 1000) / 60_000)
+  if (minutes < 1) return 'baru saja'
+  if (minutes < 60) return `${minutes} menit lalu`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} jam lalu`
+  if (hours < 48) return 'kemarin'
+  return new Date(seconds * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export const fetchProjects = () => call<Project[]>('/api/projects')

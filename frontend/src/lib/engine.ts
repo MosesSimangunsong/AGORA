@@ -36,6 +36,7 @@ interface PendingPlan {
   setting: string
   seed: number
   prompt: string
+  replay?: number // putar ulang run tersimpan ini, bukan menjalankan plan
 }
 
 /**
@@ -73,10 +74,10 @@ export async function preparePlan(
     agents?: number | null
     agentsHint?: number | null
     projectId?: number | null
-    carry?: boolean
+    carryFrom?: number | null // orang dan tempat dari skenario terakhir proyek ini (boleh proyek lain)
   } = {},
 ): Promise<AgentPlan> {
-  const { image = null, layout = null, placeId = null, agents = null, agentsHint = null, projectId = null, carry = false } = place
+  const { image = null, layout = null, placeId = null, agents = null, agentsHint = null, projectId = null, carryFrom = null } = place
   // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
   // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
   const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
@@ -89,8 +90,8 @@ export async function preparePlan(
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(
               // Skenario lanjutan: orang, jumlah, dan tempat dari skenario terakhir proyek, jadi pilihan lain tidak dikirim.
-              carry
-                ? { prompt, project_id: projectId, carry: true }
+              carryFrom !== null
+                ? { prompt, project_id: projectId, carry_from: carryFrom }
                 : {
                     prompt,
                     project_id: projectId,
@@ -111,25 +112,36 @@ export async function preparePlan(
 /** Langkah 2: jalankan plan yang personanya sudah dicek. Map lain = halaman dimuat ulang lalu resumePendingPlan(). */
 export function launchPlan({ plan, prompt, seed }: { plan: AgentPlan; prompt: string; seed: number }) {
   stopEngine()
-  const state = useSimulation.getState()
-  state.begin(prompt)
-  // Map prosedural milik plan ini dibangun dari denahnya, jadi selalu dimuat ulang kecuali dunia yang sama.
-  const procedural = plan.setting === PROCEDURAL_MAP
-  const needsReload = procedural
-    ? PROCEDURAL_WORLD !== plan.plan_id
-    : !!plan.setting && plan.setting !== MAP_THEME.id && hasMapTheme(plan.setting)
-  if (plan.setting && needsReload) {
-    const pending: PendingPlan = { planId: plan.plan_id, setting: plan.setting, seed, prompt }
-    sessionStorage.setItem(PENDING_PLAN, JSON.stringify(pending))
-    state.setStatus(`Tempat dipilih: ${plan.place ?? plan.setting}. ${procedural ? 'Membangun map...' : 'Memuat map...'}`)
-    const url = new URL(window.location.href)
-    url.searchParams.set('map', plan.setting)
-    if (procedural) url.searchParams.set('world', plan.plan_id)
-    else url.searchParams.delete('world')
-    window.location.assign(url)
-    return
-  }
+  useSimulation.getState().begin(prompt)
+  if (plan.setting && moveToMap({ planId: plan.plan_id, setting: plan.setting, seed, prompt }, plan.place)) return
   openPlan(plan.plan_id, seed)
+}
+
+/** Putar ulang run tersimpan di dunianya (map dibangun ulang dari denah dan seed run itu), tanpa memanggil AI. */
+export function replayRun(run: { id: number; setting: string | null; prompt: string; place: string | null }) {
+  stopEngine()
+  useSimulation.getState().begin(run.prompt)
+  const pending: PendingPlan = { planId: `riwayat-${run.id}`, setting: run.setting ?? '', seed: 0, prompt: run.prompt, replay: run.id }
+  if (run.setting && moveToMap(pending, run.place)) return
+  openReplay(run.id)
+}
+
+/**
+ * Muat ulang halaman ke map milik plan (atau run) ini bila belum terbuka; lanjutannya di resumePendingPlan().
+ * Map prosedural dibangun dari denahnya, jadi selalu dimuat ulang kecuali dunianya sama. false = sudah di map itu.
+ */
+function moveToMap(pending: PendingPlan, place: string | null): boolean {
+  const procedural = pending.setting === PROCEDURAL_MAP
+  const needsReload = procedural ? PROCEDURAL_WORLD !== pending.planId : pending.setting !== MAP_THEME.id && hasMapTheme(pending.setting)
+  if (!needsReload) return false
+  sessionStorage.setItem(PENDING_PLAN, JSON.stringify(pending))
+  useSimulation.getState().setStatus(`Tempat: ${place ?? pending.setting}. ${procedural ? 'Membangun map...' : 'Memuat map...'}`)
+  const url = new URL(window.location.href)
+  url.searchParams.set('map', pending.setting)
+  if (procedural) url.searchParams.set('world', pending.planId)
+  else url.searchParams.delete('world')
+  window.location.assign(url)
+  return true
 }
 
 /** Lanjutkan scene plan yang dititipkan sebelum halaman dimuat ulang ke map pilihannya. Dipanggil sekali saat start. */
@@ -151,12 +163,17 @@ export function resumePendingPlan(): boolean {
     return true
   }
   useSimulation.getState().begin(pending.prompt)
-  openPlan(pending.planId, pending.seed)
+  if (pending.replay !== undefined) openReplay(pending.replay)
+  else openPlan(pending.planId, pending.seed)
   return true
 }
 
 function openPlan(planId: string, seed: number) {
   open(`/api/agents/stream?plan=${encodeURIComponent(planId)}&seed=${seed}`, true)
+}
+
+function openReplay(runId: number) {
+  open(`/api/agents/runs/${runId}/replay`, true)
 }
 
 function open(url: string, agents: boolean) {

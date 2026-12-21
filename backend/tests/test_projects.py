@@ -108,8 +108,9 @@ class CarryTests(unittest.TestCase):
         self.assertTrue(any("tidak ditulis ulang" in c for c in follow["profile_corrections"]))
 
 
-@mock.patch("app.config.LLM_MOCK", True)
-class ApiTests(unittest.TestCase):
+class ApiCase(unittest.TestCase):
+    """API dengan database sementara (proyek dan run di API memakai agora.db sungguhan)."""
+
     def setUp(self):
         db, connect = temp_db(self), history.connect
         self.db = db
@@ -118,6 +119,9 @@ class ApiTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.client = TestClient(app)
 
+
+@mock.patch("app.config.LLM_MOCK", True)
+class ApiTests(ApiCase):
     def test_project_flow(self):
         project = self.client.post("/api/projects", json={"name": "Sawit"}).json()
         response = self.client.post("/api/agents/plan", json={"prompt": PROMPT, "project_id": project["id"], "carry": True})
@@ -148,6 +152,81 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/projects", json={"name": "   "}).status_code, 422)
         self.assertEqual(self.client.patch("/api/projects/999", json={"name": "X"}).status_code, 404)
         self.assertEqual(self.client.delete("/api/projects/999").status_code, 404)
+
+
+class ReplayTests(unittest.TestCase):
+    def setUp(self):
+        self.db = temp_db(self)
+        self.project = projects.create("Sawit", self.db)
+        self.plan = live.compile_plan(PROMPT, Mock(), project_id=self.project["id"])
+        self.live = run(self.plan, self.db)
+        self.run_id = history.project_runs(self.project["id"], self.db)[-1]["id"]
+
+    def test_replay_sends_the_same_events_and_report(self):
+        replay = list(live.stream_replay(self.run_id, self.db))
+        kinds = [chunk.split("event: ")[1].split("\n")[0] for chunk in replay]
+        self.assertEqual(kinds[0], "run")
+        self.assertEqual(kinds[-1], "done")
+        original = [c for c in self.live if "event: sim" in c]
+        self.assertEqual([c for c in replay if "event: sim" in c], original)  # event sama persis, urutan sama
+        self.assertEqual(replay[-1].split("data: ")[1], [c for c in self.live if "event: done" in c][0].split("data: ")[1])
+
+    def test_stored_run_rebuilds_the_same_world(self):
+        stored = live.run_plan(f"riwayat-{self.run_id}", self.db)
+        self.assertEqual(stored["world_seed"], live.world_seed(self.plan))
+        self.assertEqual(live.plan_world(stored), live.plan_world(self.plan))
+        self.assertIsNone(live.run_plan("riwayat-999", self.db))
+        self.assertIsNone(live.run_plan("riwayat-x", self.db))
+        self.assertIsNone(live.run_plan("rencana-1", self.db))
+
+    def test_unfinished_run_ends_with_failed(self):
+        stream = live.stream_agents(PROMPT, 7, Mock(), self.db, live.compile_plan(PROMPT, Mock()))
+        for chunk in stream:
+            if "event: sim" in chunk:
+                break
+        stream.close()
+        last = history.list_runs(self.db)[0]["id"]
+        replay = list(live.stream_replay(last, self.db))
+        self.assertIn("event: failed", replay[-1])
+        self.assertIn("event: failed", list(live.stream_replay(999, self.db))[0])
+
+    def test_result_for_history(self):
+        result = history.run_result(self.run_id, self.db)
+        self.assertEqual((result["project_id"], result["status"]), (self.project["id"], "completed"))
+        self.assertEqual(result["report"]["history_id"], self.run_id)
+        self.assertEqual(len(result["names"]), result["report"]["initial_distribution"]["support"]
+                         + result["report"]["initial_distribution"]["neutral"] + result["report"]["initial_distribution"]["oppose"])
+        self.assertIsNone(history.run_result(999, self.db))
+
+
+@mock.patch("app.config.LLM_MOCK", True)
+class CarryFromOtherProjectTests(ApiCase):
+    def test_people_and_place_from_another_project(self):
+        donor = self.client.post("/api/projects", json={"name": "Sawit"}).json()
+        plan = self.client.post("/api/agents/plan", json={"prompt": PROMPT, "project_id": donor["id"]}).json()
+        run(live.get_plan(plan["plan_id"]), self.db)
+        other = self.client.post("/api/projects", json={"name": "Desa lain"}).json()
+        response = self.client.post("/api/agents/plan", json={"prompt": FOLLOW_UP, "project_id": other["id"], "carry_from": donor["id"]})
+        self.assertEqual(response.status_code, 200)
+        borrowed = response.json()
+        self.assertTrue(borrowed["carried"])
+        self.assertEqual(borrowed["project_id"], other["id"])
+        self.assertEqual([p["name"] for p in borrowed["profile"]["personas"]], [p["name"] for p in plan["profile"]["personas"]])
+        self.assertEqual(self.client.post("/api/agents/plan", json={"prompt": FOLLOW_UP, "carry_from": 999}).status_code, 404)
+        empty = self.client.post("/api/projects", json={"name": "Kosong"}).json()
+        self.assertEqual(self.client.post("/api/agents/plan", json={"prompt": FOLLOW_UP, "carry_from": empty["id"]}).status_code, 422)
+
+    def test_world_and_result_endpoints(self):
+        plan = self.client.post("/api/agents/plan", json={"prompt": PROMPT}).json()
+        run(live.get_plan(plan["plan_id"]), self.db)
+        run_id = history.list_runs(self.db)[0]["id"]
+        self.assertEqual(self.client.get(f"/api/agents/world/riwayat-{run_id}").json(), live.plan_world(live.get_plan(plan["plan_id"])))
+        self.assertEqual(self.client.get(f"/api/agents/runs/{run_id}/result").json()["report"]["history_id"], run_id)
+        self.assertEqual(self.client.get("/api/agents/runs/999/result").status_code, 404)
+        replay = self.client.get(f"/api/agents/runs/{run_id}/replay").text
+        self.assertIn("event: done", replay)
+        saved = self.client.post("/api/places", json={"plan_id": f"riwayat-{run_id}"})
+        self.assertEqual(saved.status_code, 200)  # tempat bisa disimpan dari run lama
 
 
 if __name__ == "__main__":

@@ -13,8 +13,8 @@ from pydantic import BaseModel, Field
 
 from . import config, history, library, places, projects, runlog, simulation
 from .engine import casting
-from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, get_plan, plan_world, public_plan, sse,
-                   stream_agents, stream_run, world_seed)
+from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, find_plan, get_plan, plan_world, public_plan,
+                   sse, stream_agents, stream_replay, stream_run, world_seed)
 from .personas import parse_markdown
 from .llm import LLMUnavailable, make_llm
 from .population import POPULATION_MAX, POPULATION_MIN, population_of
@@ -81,6 +81,22 @@ def agent_run(run_id: int) -> dict:
     return run
 
 
+@app.get("/api/agents/runs/{run_id}/result")
+def agent_run_result(run_id: int) -> dict:
+    """Hasil satu run dari riwayat proyek: laporan akhir, nama agen, tempat, dan map-nya (untuk putar ulang)."""
+    result = history.run_result(run_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Run tidak ditemukan.")
+    return result
+
+
+@app.get("/api/agents/runs/{run_id}/replay")
+def agent_run_replay(run_id: int) -> StreamingResponse:
+    """Putar ulang run tersimpan di dunia 3D: event SSE sama seperti /api/agents/stream, tanpa panggilan AI."""
+    return StreamingResponse(stream_replay(run_id), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @app.get("/api/agents/runs/{run_id}/log")
 def agent_run_log(run_id: int) -> dict:
     """Log lengkap satu run untuk halaman log: semua event dengan nama orang, peran, zona, dan teks argumen."""
@@ -116,6 +132,7 @@ class PlanRequest(BaseModel):
     place_id: int | None = None  # tempat dari pustaka; menggantikan foto dan denah
     project_id: int | None = None  # proyek tempat skenario ini disimpan (run-nya masuk riwayat proyek)
     carry: bool = False  # skenario lanjutan: orang dan tempat dari skenario terakhir proyek ini (menggantikan semuanya)
+    carry_from: int | None = None  # orang dan tempat dari proyek lain (universal); menggantikan semuanya seperti carry
     agents: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)  # None: AI memilih
     # Perkiraan jumlah orang dari scan foto: hanya petunjuk, kalah oleh jumlah yang disebut prompt.
     agents_hint: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)
@@ -149,16 +166,18 @@ def agents_plan_with_photo(body: PlanRequest) -> dict:
     """Sama seperti GET /api/agents/plan, ditambah foto tempat atau denah hasil scan (opsional)."""
     check_photo(body.image)
     carry = None
-    if body.project_id is not None:
-        project = projects.get(body.project_id)
-        if project is None:
-            raise HTTPException(404, "Proyek tidak ditemukan.")
-        if body.carry:
-            if project["base"] is None:
-                raise HTTPException(422, "Proyek ini belum punya skenario yang dijalankan, jadi belum ada orang dan tempat untuk dipakai lagi.")
-            carry = project["base"]
-    elif body.carry:
+    if body.project_id is not None and projects.get(body.project_id) is None:
+        raise HTTPException(404, "Proyek tidak ditemukan.")
+    source = body.carry_from if body.carry_from is not None else (body.project_id if body.carry else None)
+    if body.carry and body.project_id is None and body.carry_from is None:
         raise HTTPException(422, "Skenario lanjutan butuh project_id.")
+    if source is not None:
+        donor = projects.get(source)
+        if donor is None:
+            raise HTTPException(404, "Proyek asal orang dan tempat tidak ditemukan.")
+        if donor["base"] is None:
+            raise HTTPException(422, "Proyek itu belum punya skenario yang dijalankan, jadi belum ada orang dan tempat untuk dipakai lagi.")
+        carry = donor["base"]
     raw_layout, seed = body.layout, None
     if body.place_id is not None:
         place = places.get(body.place_id)
@@ -296,7 +315,7 @@ def save_place(body: PlaceSave) -> dict:
     if (body.plan_id is None) == (body.layout is None):
         raise HTTPException(422, "Isi salah satu: plan_id atau layout.")
     if body.plan_id is not None:
-        plan = get_plan(body.plan_id)
+        plan = find_plan(body.plan_id)
         if plan is None:
             raise HTTPException(404, "Tempat skenario ini sudah tidak ada di memori backend (backend mungkin di-restart).")
         if plan["profile"].get("setting") != PROCEDURAL:
@@ -337,8 +356,8 @@ def cast_into_plan(plan_id: str, body: CastRequest) -> dict:
 
 @app.get("/api/agents/world/{plan_id}")
 def agents_world(plan_id: str) -> dict:
-    """Map prosedural untuk scene plan: data navigasi berformat map.json + benda (props) untuk dirender."""
-    plan = get_plan(plan_id)
+    """Map prosedural untuk scene plan (atau run tersimpan, "riwayat-<id>"): data navigasi berformat map.json + benda."""
+    plan = find_plan(plan_id)
     if plan is None:
         raise HTTPException(404, "Rencana skenario sudah tidak ada (backend mungkin di-restart). Buat skenario lagi.")
     world = plan_world(plan)

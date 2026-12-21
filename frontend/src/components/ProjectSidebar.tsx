@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { Project, ProjectView } from '../lib/projects'
+import type { Project, ProjectRun, ProjectView } from '../lib/projects'
 
 interface Props {
   projects: Project[]
@@ -8,10 +8,13 @@ interface Props {
   onRename: (id: number, name: string) => Promise<void>
   onDelete: (project: Project) => void
   error: string
+  runs: ProjectRun[] // skenario proyek yang sedang dibuka, ditampilkan di bawah namanya
+  openRun: number | null
+  onOpenRun: (runId: number) => void
 }
 
 // Daftar proyek di kiri, seperti daftar chat: proyek baru, buka, ganti nama, hapus.
-export function ProjectSidebar({ projects, view, onOpen, onRename, onDelete, error }: Props) {
+export function ProjectSidebar({ projects, view, onOpen, onRename, onDelete, error, runs, openRun, onOpenRun }: Props) {
   const [editing, setEditing] = useState<number | null>(null)
   const [name, setName] = useState('')
   const [renameError, setRenameError] = useState('')
@@ -70,11 +73,15 @@ export function ProjectSidebar({ projects, view, onOpen, onRename, onDelete, err
           }
           return (
             <li key={key} className={active ? 'active' : undefined}>
-              <button type="button" className="project-open" onClick={() => onOpen(key)} aria-current={active ? 'page' : undefined}>
+              <button
+                type="button"
+                className="project-open"
+                onClick={() => onOpen(key)}
+                aria-current={active && openRun === null ? 'page' : undefined}
+                aria-expanded={active}
+              >
                 <span className="project-name">{project.name}</span>
-                <span className="project-meta">
-                  {project.id === null ? `${project.runs} run lama` : `${project.runs ?? 0} skenario`}
-                </span>
+                <span className="project-meta">{project.id === null ? `${project.runs} run lama` : `${project.runs ?? 0} skenario`}</span>
               </button>
               {project.id !== null && active && (
                 <span className="project-tools">
@@ -85,6 +92,23 @@ export function ProjectSidebar({ projects, view, onOpen, onRename, onDelete, err
                     Hapus
                   </button>
                 </span>
+              )}
+              {active && runs.length > 0 && (
+                <ul className="project-runs" aria-label={`Skenario di ${project.name}`}>
+                  {[...runs].reverse().map((run) => (
+                    <li key={run.id}>
+                      <button
+                        type="button"
+                        className={openRun === run.id ? 'on' : undefined}
+                        onClick={() => onOpenRun(run.id)}
+                        aria-current={openRun === run.id ? 'page' : undefined}
+                        title={run.main_question ?? run.prompt}
+                      >
+                        {run.main_question ?? run.prompt}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
             </li>
           )

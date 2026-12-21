@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSimulation } from '../store'
 import { fetchProfiles, preparePlan, scanPhoto, startEngine } from '../lib/engine'
 import { deletePlace, describePlace, fetchPlaces, saveScannedPlace } from '../lib/places'
@@ -17,12 +17,13 @@ import {
 } from '../lib/projects'
 import type { DemoProfile, Layout, SavedPlace, ScanResult } from '../types'
 import { ProjectSidebar } from './ProjectSidebar'
-import { ProjectThread } from './ProjectThread'
+import { ProjectHistory } from './ProjectHistory'
+import { RunResultView } from './RunResultView'
 import { ScanCard } from './ScanCard'
 
-// Layar awal: proyek di kiri (seperti daftar chat), riwayat skenario proyek yang dibuka, lalu kotak prompt.
-// Prompt -> engine agen (LLM menyusun skenario dan tempat, agen memutuskan sendiri). Skenario lanjutan di proyek yang
-// sama memakai lagi orang dan tempatnya. Profil siap pakai (backend/examples/*.json) tetap bisa dijalankan.
+// Layar awal: proyek di kiri (seperti daftar chat); di proyek yang dibuka, kotak prompt lalu riwayat skenario yang bisa
+// dibuka lagi (laporan, putar ulang 3D, log). Prompt -> engine agen (LLM menyusun skenario dan tempat, agen memutuskan
+// sendiri). Orang dan tempat skenario terakhir proyek mana pun bisa dipakai lagi. Profil siap pakai tetap bisa dijalankan.
 const DEFAULT_PROMPT = 'Bagaimana jika sepeda motor dilarang masuk area kampus mulai semester depan?'
 const PHOTO_MAX_SIDE = 1024
 
@@ -57,8 +58,9 @@ export function ScenarioScreen() {
   const [projects, setProjects] = useState<Project[]>([])
   const [projectsError, setProjectsError] = useState('')
   const [detail, setDetail] = useState<ProjectDetail | null>(null)
-  const [carry, setCarry] = useState(true) // skenario lanjutan memakai orang dan tempat yang sama
-  const composer = useRef<HTMLFormElement>(null)
+  // Proyek asal orang dan tempat (skenario terakhirnya); null: AI menyusun orang dan tempat baru dari prompt.
+  const [cast, setCast] = useState<number | null>(null)
+  const [openRun, setOpenRun] = useState<number | null>(null) // skenario riwayat yang sedang dibuka hasilnya
   const [prompt, setPrompt] = useState(() => (savedView() === null ? DEFAULT_PROMPT : ''))
   const [promptError, setPromptError] = useState('')
   const [profiles, setProfiles] = useState<DemoProfile[]>([])
@@ -78,7 +80,9 @@ export function ScenarioScreen() {
   const place = places.find((p) => p.id === placeId) ?? null
   const project = view !== null && view !== 'none' && detail?.project.id === view ? detail.project : null
   const base = project?.base ?? null
-  const carrying = !!base && carry
+  const casts = projects.filter((p) => p.id !== null && p.base) // orang dan tempat yang bisa dipakai lagi, dari proyek mana pun
+  const donor = casts.find((p) => p.id === cast) ?? null
+  const carrying = donor !== null
 
   const loadProjects = () =>
     fetchProjects()
@@ -96,7 +100,11 @@ export function ScenarioScreen() {
     }
     let live = true
     fetchProject(view === 'none' ? null : view)
-      .then((d) => live && setDetail(d))
+      .then((d) => {
+        if (!live) return
+        setDetail(d)
+        setCast(d.project.base ? d.project.id : null) // bawaan: orang dan tempat skenario terakhir proyek ini
+      })
       .catch(() => {
         if (!live) return
         setDetail(null)
@@ -107,14 +115,10 @@ export function ScenarioScreen() {
     }
   }, [view])
 
-  // Seperti chat: setelah riwayat dimuat, kotak prompt (pesan terbaru) yang terlihat.
-  useEffect(() => {
-    if (detail?.runs.length) composer.current?.scrollIntoView({ block: 'end' })
-  }, [detail])
-
   const openView = (next: ProjectView) => {
     setPromptError('')
-    setCarry(true)
+    setCast(null)
+    setOpenRun(null)
     setPrompt(next === null ? DEFAULT_PROMPT : '')
     setView(next)
   }
@@ -187,7 +191,7 @@ export function ScenarioScreen() {
         preparePlan(
           text,
           carrying
-            ? { projectId, carry: true }
+            ? { projectId, carryFrom: donor.id }
             : place
               ? { placeId: place.id, agents: count, projectId }
               : layout
@@ -293,8 +297,18 @@ export function ScenarioScreen() {
   const runs = detail && detail.project.id === (view === 'none' ? null : view) ? detail.runs : []
   return (
     <div className="chat-screen studio">
-      <ProjectSidebar projects={projects} view={view} onOpen={openView} onRename={rename} onDelete={removeProject} error={projectsError} />
-      <main className="studio-main">
+      <ProjectSidebar
+        projects={projects}
+        view={view}
+        onOpen={openView}
+        onRename={rename}
+        onDelete={removeProject}
+        error={projectsError}
+        runs={runs}
+        openRun={openRun}
+        onOpenRun={setOpenRun}
+      />
+      <main className={view === null ? 'studio-main' : 'studio-main top'}>
         {project ? (
           <header className="project-head">
             <h1>{project.name}</h1>
@@ -318,144 +332,162 @@ export function ScenarioScreen() {
             </p>
           </>
         )}
-        {runs.length > 0 && <ProjectThread runs={runs} />}
-        {project && runs.length === 0 && (
-          <p className="note">Belum ada skenario yang dijalankan di proyek ini. Tulis skenario pertamanya di bawah.</p>
-        )}
-        {base && (
-          <label className="carry">
-            <input type="checkbox" checked={carry} onChange={(e) => setCarry(e.target.checked)} />
-            Pakai orang dan tempat yang sama ({base.population} orang
-            {base.place ? ` di ${base.place}` : ''}), supaya hasilnya bisa dibandingkan dengan skenario sebelumnya
-          </label>
-        )}
-        <form onSubmit={submitPrompt} className="chat-form" ref={composer}>
-          <input
-            aria-label="Skenario dalam bahasa biasa"
-            placeholder={base ? 'Tulis skenario lanjutan, misalnya: kalau naiknya hanya setengahnya?' : 'Tulis skenario'}
-            aria-invalid={!!promptError}
-            aria-describedby="prompt-help"
-            value={prompt}
-            maxLength={500}
-            onChange={(e) => {
-              setPrompt(e.target.value)
-              setPromptError('')
-            }}
-          />
-          {!carrying && (
-            <input
-              className="agents-input"
-              type="number"
-              inputMode="numeric"
-              min={AGENTS_MIN}
-              max={AGENTS_MAX}
-              placeholder={suggested ? `Agen: AI (foto ±${suggested})` : 'Agen: AI'}
-              title={`Jumlah agen ${AGENTS_MIN}-${AGENTS_MAX}. Kosongkan agar AI memilih sesuai besar tempat.`}
-              aria-label={`Jumlah agen (${AGENTS_MIN}-${AGENTS_MAX}), kosongkan agar AI memilih`}
-              value={agents}
-              onChange={(e) => {
-                setAgents(e.target.value)
-                setPromptError('')
-              }}
-            />
-          )}
-          <button type="submit" disabled={planning}>
-            {planning ? 'Menyusun...' : 'Buat skenario'}
-          </button>
-        </form>
-        {!carrying && (
+        {/* Hasil satu skenario dibuka: kotak prompt disembunyikan, seperti membuka satu chat. */}
+        {openRun === null && (
           <>
-            <div className="photo-row">
-              <label className="photo-pick">
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} />
-                {photo ? 'Ganti foto tempat' : 'Lampirkan foto tempat (opsional)'}
-              </label>
-              {photo && !scan && (
-                <>
-                  <img className="photo-thumb" src={photo} alt="Foto tempat yang akan dibaca AI" />
-                  {scanning && (
-                    <span className="note" role="status">
-                      Memindai foto: mencari zona, benda, dan warna...
-                    </span>
-                  )}
-                  {!scanning && (
-                    <button type="button" className="photo-remove" onClick={() => runScan(photo)}>
-                      Pindai lagi
-                    </button>
-                  )}
-                  <button type="button" className="photo-remove" onClick={removePhoto}>
-                    Hapus foto
-                  </button>
-                </>
+            <form onSubmit={submitPrompt} className="chat-form">
+              <input
+                aria-label="Skenario dalam bahasa biasa"
+                placeholder={base ? 'Tulis skenario lanjutan, misalnya: kalau naiknya hanya setengahnya?' : 'Tulis skenario'}
+                aria-invalid={!!promptError}
+                aria-describedby="prompt-help"
+                value={prompt}
+                maxLength={500}
+                onChange={(e) => {
+                  setPrompt(e.target.value)
+                  setPromptError('')
+                }}
+              />
+              {!carrying && (
+                <input
+                  className="agents-input"
+                  type="number"
+                  inputMode="numeric"
+                  min={AGENTS_MIN}
+                  max={AGENTS_MAX}
+                  placeholder={suggested ? `Agen: AI (foto ±${suggested})` : 'Agen: AI'}
+                  title={`Jumlah agen ${AGENTS_MIN}-${AGENTS_MAX}. Kosongkan agar AI memilih sesuai besar tempat.`}
+                  aria-label={`Jumlah agen (${AGENTS_MIN}-${AGENTS_MAX}), kosongkan agar AI memilih`}
+                  value={agents}
+                  onChange={(e) => {
+                    setAgents(e.target.value)
+                    setPromptError('')
+                  }}
+                />
               )}
-            </div>
-            {photoError && <p className="error">{photoError}</p>}
-            {places.length > 0 && (
-              <div className="place-row">
+              <button type="submit" disabled={planning}>
+                {planning ? 'Menyusun...' : 'Buat skenario'}
+              </button>
+            </form>
+            {casts.length > 0 && (
+              <div className="place-row cast-row">
                 <label>
-                  Tempat tersimpan
-                  <select value={placeId ?? ''} onChange={(e) => pickPlace(e.target.value)}>
-                    <option value="">Tidak dipakai, AI merancang tempat baru</option>
-                    {places.map((p) => (
-                      <option key={p.id} value={p.id}>
+                  Orang dan tempat
+                  <select value={cast ?? ''} onChange={(e) => setCast(e.target.value ? Number(e.target.value) : null)}>
+                    <option value="">Baru: AI menyusun dari prompt</option>
+                    {casts.map((p) => (
+                      <option key={p.id} value={p.id ?? ''}>
                         {p.name}
+                        {p.id === view ? ' (proyek ini)' : ''}: {p.base?.population} orang{p.base?.place ? ` di ${p.base.place}` : ''}
                       </option>
                     ))}
                   </select>
                 </label>
-                {place && (
-                  <>
-                    <span className="note">{describePlace(place)}</span>
-                    <button type="button" className="photo-remove" onClick={() => removePlace(place)}>
-                      Hapus dari pustaka
-                    </button>
-                  </>
-                )}
               </div>
             )}
-            {placeMessage && (
+            {!carrying && (
+              <>
+                <div className="photo-row">
+                  <label className="photo-pick">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} />
+                    {photo ? 'Ganti foto tempat' : 'Lampirkan foto tempat (opsional)'}
+                  </label>
+                  {photo && !scan && (
+                    <>
+                      <img className="photo-thumb" src={photo} alt="Foto tempat yang akan dibaca AI" />
+                      {scanning && (
+                        <span className="note" role="status">
+                          Memindai foto: mencari zona, benda, dan warna...
+                        </span>
+                      )}
+                      {!scanning && (
+                        <button type="button" className="photo-remove" onClick={() => runScan(photo)}>
+                          Pindai lagi
+                        </button>
+                      )}
+                      <button type="button" className="photo-remove" onClick={removePhoto}>
+                        Hapus foto
+                      </button>
+                    </>
+                  )}
+                </div>
+                {photoError && <p className="error">{photoError}</p>}
+                {places.length > 0 && (
+                  <div className="place-row">
+                    <label>
+                      Tempat tersimpan
+                      <select value={placeId ?? ''} onChange={(e) => pickPlace(e.target.value)}>
+                        <option value="">Tidak dipakai, AI merancang tempat baru</option>
+                        {places.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {place && (
+                      <>
+                        <span className="note">{describePlace(place)}</span>
+                        <button type="button" className="photo-remove" onClick={() => removePlace(place)}>
+                          Hapus dari pustaka
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+                {placeMessage && (
+                  <p className="note" role="status">
+                    {placeMessage}
+                  </p>
+                )}
+                {photo && scan && layout && (
+                  <ScanCard
+                    photo={photo}
+                    summary={scan.summary}
+                    layout={layout}
+                    options={scan.options}
+                    onChange={setLayout}
+                    onRescan={() => runScan(photo)}
+                    onRemove={removePhoto}
+                    onSave={saveScan}
+                  />
+                )}
+              </>
+            )}
+            {planning && (
               <p className="note" role="status">
-                {placeMessage}
+                AI sedang menyusun skenario, tempat, dan persona tiap orang. Persona bisa dicek sebelum simulasi dimulai.
               </p>
             )}
-            {photo && scan && layout && (
-              <ScanCard
-                photo={photo}
-                summary={scan.summary}
-                layout={layout}
-                options={scan.options}
-                onChange={setLayout}
-                onRescan={() => runScan(photo)}
-                onRemove={removePhoto}
-                onSave={saveScan}
-              />
-            )}
+            <p id="prompt-help" className={promptError ? 'error' : 'note'}>
+              {promptError ||
+                (donor
+                  ? `Orang dan tempat dari skenario terakhir "${donor.name}": ${donor.base?.roles.map((r) => `${r.count} ${r.label.toLowerCase()}`).join(', ')}. ` +
+                    'AI hanya menyusun ulang pertanyaan, sikap tiap kelompok, dan argumennya dari prompt ini; watak, jumlah, dan tempatnya sama, dan opini mulai dari awal lagi.'
+                  : (place
+                      ? `Map dibangun dari tempat tersimpan "${place.name}"${
+                          place.world_seed === null
+                            ? ''
+                            : place.population
+                              ? ` dengan susunan benda yang sama bila jumlah agennya ${place.population} (jumlah lain membuat ruangannya ikut membesar atau mengecil)`
+                              : ' dengan susunan benda yang sama'
+                        }; AI hanya menyusun skenario dari teks, tanpa merancang tempat lagi.`
+                      : layout
+                        ? 'Map dibangun dari denah hasil scan di bawah (betulkan dulu bila ada yang keliru), lalu AI menyusun skenario dari teks.'
+                        : photo
+                          ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'
+                          : 'Tulis kebijakan atau kejadian apa saja. AI merancang tempatnya sendiri sesuai situasi (luar ruangan atau di dalam ruangan), lalu map dibangun otomatis.') +
+                    ` Jumlah agen: ketik ${AGENTS_MIN}-${AGENTS_MAX} di kotak samping, atau kosongkan agar AI memilih (kafe kecil sekitar 10-20, kantor 20-35, desa 40-50). Ruangan ikut mengecil untuk sedikit agen.`)}
+            </p>
           </>
         )}
-        {planning && (
-          <p className="note" role="status">
-            AI sedang menyusun skenario, tempat, dan persona tiap orang. Persona bisa dicek sebelum simulasi dimulai.
-          </p>
+        {openRun !== null ? (
+          <RunResultView runId={openRun} onBack={() => setOpenRun(null)} />
+        ) : runs.length > 0 ? (
+          <ProjectHistory runs={runs} onOpen={(run) => setOpenRun(run.id)} />
+        ) : (
+          project && <p className="note">Belum ada skenario yang dijalankan di proyek ini.</p>
         )}
-        <p id="prompt-help" className={promptError ? 'error' : 'note'}>
-          {promptError ||
-            (carrying
-              ? 'AI hanya menyusun ulang pertanyaan, sikap tiap kelompok, dan argumennya dari prompt ini. Orang, watak, jumlah, dan tempatnya sama; opini mulai dari awal lagi.'
-              : (place
-                  ? `Map dibangun dari tempat tersimpan "${place.name}"${
-                      place.world_seed === null
-                        ? ''
-                        : place.population
-                          ? ` dengan susunan benda yang sama bila jumlah agennya ${place.population} (jumlah lain membuat ruangannya ikut membesar atau mengecil)`
-                          : ' dengan susunan benda yang sama'
-                    }; AI hanya menyusun skenario dari teks, tanpa merancang tempat lagi.`
-                  : layout
-                    ? 'Map dibangun dari denah hasil scan di bawah (betulkan dulu bila ada yang keliru), lalu AI menyusun skenario dari teks.'
-                    : photo
-                      ? 'AI membaca foto untuk membangun tempatnya (ruangan atau luar ruangan, warna, dan perabot), lalu menyusun skenario dari teks.'
-                      : 'Tulis kebijakan atau kejadian apa saja. AI merancang tempatnya sendiri sesuai situasi (luar ruangan atau di dalam ruangan), lalu map dibangun otomatis.') +
-                ` Jumlah agen: ketik ${AGENTS_MIN}-${AGENTS_MAX} di kotak samping, atau kosongkan agar AI memilih (kafe kecil sekitar 10-20, kantor 20-35, desa 40-50). Ruangan ikut mengecil untuk sedikit agen.`)}
-        </p>
         {view === null && (
           <>
             <p className="note">Atau jalankan skenario siap pakai dengan engine aturan:</p>
