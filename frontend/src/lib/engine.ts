@@ -61,7 +61,7 @@ export async function scanPhoto(image: string): Promise<ScanResult> {
  * Langkah 1 engine agen: prompt -> scene plan + persona tiap agen. Simulasi belum jalan; persona dicek dulu di
  * PersonaScreen, lalu launchPlan() menjalankannya. Gagal = Error berisi pesan yang bisa ditampilkan.
  *
- * `place.placeId`: tempat dari pustaka (denah + susunan bendanya). `place.layout`: denah hasil scan yang sudah
+ * `place.setting`: map Blender bawaan. `place.placeId`: tempat dari pustaka (denah + susunan bendanya). `place.layout`: denah hasil scan yang sudah
  * disetujui (dipakai apa adanya). `place.image`: foto tempat yang dibaca AI sekaligus saat menyusun skenario.
  * Semuanya dikirim lewat POST; foto dan denah karena ukurannya.
  */
@@ -71,31 +71,48 @@ export async function preparePlan(
     image?: string | null
     layout?: Layout | null
     placeId?: number | null
+    setting?: string | null
     agents?: number | null
     agentsHint?: number | null
     projectId?: number | null
     carryFrom?: number | null // orang dan tempat dari skenario terakhir proyek ini (boleh proyek lain)
+    carryPlace?: boolean // false: hanya orangnya yang dibawa; tempat dari setting/placeId, atau dirancang AI
   } = {},
 ): Promise<AgentPlan> {
-  const { image = null, layout = null, placeId = null, agents = null, agentsHint = null, projectId = null, carryFrom = null } = place
+  const {
+    image = null,
+    layout = null,
+    placeId = null,
+    setting = null,
+    agents = null,
+    agentsHint = null,
+    projectId = null,
+    carryFrom = null,
+    carryPlace = true,
+  } = place
   // `agents` kosong: AI memilih jumlah agen sesuai besar tempat.
   // `agentsHint` (saran dari foto) hanya petunjuk: jumlah yang disebut prompt tetap menang.
   const count = agents ? { agents } : agentsHint ? { agents_hint: agentsHint } : {}
   let res: Response
   try {
     res =
-      image || layout || placeId !== null || projectId !== null
+      image || layout || placeId !== null || setting || projectId !== null
         ? await fetch('/api/agents/plan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(
-              // Skenario lanjutan: orang, jumlah, dan tempat dari skenario terakhir proyek, jadi pilihan lain tidak dikirim.
+              // Skenario lanjutan: orang dan jumlahnya dari skenario terakhir proyek; tempatnya ikut kecuali diganti.
               carryFrom !== null
-                ? { prompt, project_id: projectId, carry_from: carryFrom }
+                ? {
+                    prompt,
+                    project_id: projectId,
+                    carry_from: carryFrom,
+                    ...(carryPlace ? {} : { carry_place: false, ...(setting ? { setting } : placeId !== null ? { place_id: placeId } : {}) }),
+                  }
                 : {
                     prompt,
                     project_id: projectId,
-                    ...(placeId !== null ? { place_id: placeId } : layout ? { layout } : { image }),
+                    ...(setting ? { setting } : placeId !== null ? { place_id: placeId } : layout ? { layout } : { image }),
                     ...count,
                   },
             ),

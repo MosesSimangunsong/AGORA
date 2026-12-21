@@ -9,6 +9,8 @@ import sqlite3
 import time
 from pathlib import Path
 
+from .scene import place_name
+
 DB_PATH = Path(__file__).resolve().parents[1] / "data" / "agora.db"
 
 
@@ -106,7 +108,7 @@ def project_runs(project_id: int | None, path: Path = DB_PATH) -> list[dict]:
     for run_id, created_at, prompt, seed, llm, status, setup, recording in rows:
         profile = json.loads(setup).get("profile", {})
         item = {"id": run_id, "created_at": created_at, "prompt": prompt, "seed": seed, "llm": llm, "status": status,
-                "main_question": profile.get("main_question"), "place": profile.get("layout", {}).get("name"),
+                "main_question": profile.get("main_question"), "place": place_name(profile),
                 "population": sum(role.get("count", 0) for role in profile.get("roles", []))}
         if recording:
             report = json.loads(recording).get("report", {})
@@ -136,9 +138,11 @@ def run_result(run_id: int, path: Path = DB_PATH) -> dict | None:
     profile = setup.get("profile", {})
     return {
         "id": run_id, "created_at": created_at, "prompt": prompt, "seed": seed, "llm": llm, "status": status,
-        "project_id": project_id, "setting": profile.get("setting"), "place": profile.get("layout", {}).get("name"),
+        "project_id": project_id, "setting": profile.get("setting"),
+        "place": place_name(profile),
         "main_question": profile.get("main_question"),
         "names": {a["agent_id"]: a["display_name"] for a in setup.get("agents", [])},
+        "people": [{"name": a["display_name"], "role": a["role_label"]} for a in setup.get("agents", [])],
         "report": json.loads(recording).get("report") if recording else None,
     }
 

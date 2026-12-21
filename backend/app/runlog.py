@@ -7,6 +7,7 @@ jadi tidak perlu tahu skema event. Run yang belum selesai atau terputus tetap bi
 from pathlib import Path
 
 from . import history
+from .scene import place_name, zone_names
 
 KINDS = ("announcement", "discussion", "action", "stance", "rejected", "error", "other")
 ACTION_WORDS = {"idle": "diam", "approach": "mendekati", "leave": "pindah tempat"}
@@ -22,7 +23,7 @@ def build_log(run_id: int, path: Path = history.DB_PATH) -> dict | None:
     profile = record.get("profile", {})
     people = {a["agent_id"]: {"id": a["agent_id"], "name": a["display_name"], "role": a["role_label"]}
               for a in record.get("agents", [])}
-    zones = ZONE_WORDS | {zone: row["label"] for zone, row in profile.get("layout", {}).get("zones", {}).items()}
+    zones = ZONE_WORDS | zone_names(profile)
     arguments = {a["argument_id"]: a["summary"] for a in profile.get("arguments", [])}
     entries = [_entry(event, people, zones, arguments) for event in record.get("events", [])]
     counts = dict.fromkeys(KINDS, 0)
@@ -31,7 +32,7 @@ def build_log(run_id: int, path: Path = history.DB_PATH) -> dict | None:
     rounds = sorted({entry["round"] for entry in entries})
     return {
         "run": meta | {"main_question": profile.get("main_question"), "announcement": profile.get("announcement"),
-                       "place": profile.get("layout", {}).get("name"), "status": record.get("history_status", meta["status"])},
+                       "place": place_name(profile), "status": record.get("history_status", meta["status"])},
         "people": list(people.values()),
         "counts": counts,
         "rounds": [{"round": n, "entries": [e for e in entries if e["round"] == n]} for n in rounds],

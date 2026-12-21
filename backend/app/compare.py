@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import history
 from .population import stance_label
+from .scene import place_name
 
 MIN_RUNS, MAX_RUNS = 2, 3
 TOP_INFLUENCERS = 2
@@ -72,7 +73,7 @@ def build_compare(run_ids: list[int], path: Path = history.DB_PATH) -> dict:
         profile, report = run["setup"]["profile"], run["recording"]["report"]
         columns.append({
             "id": run["id"], "created_at": run["created_at"], "prompt": run["prompt"],
-            "main_question": profile.get("main_question"), "place": profile.get("layout", {}).get("name"),
+            "main_question": profile.get("main_question"), "place": place_name(profile),
             "population": len(run["setup"]["agents"]),
             "initial_distribution": report["initial_distribution"], "final_distribution": report["final_distribution"],
             "average_by_round": report["average_by_round"], "group_switches": report.get("group_switches", 0),

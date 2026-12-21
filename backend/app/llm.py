@@ -15,7 +15,7 @@ from openai import APIConnectionError, InternalServerError, OpenAI, RateLimitErr
 from . import config
 from .personas import LEANINGS, LEVELS, persona_for_prompt, stance_text, template_persona
 from .population import POPULATION_MAX, POPULATION_MIN, validate_profile
-from .scene import PHOTO_ORIENTATION, PROCEDURAL, layout_rules_for_prompt, place_name, with_scene
+from .scene import PHOTO_ORIENTATION, PROCEDURAL, fixed_place_for_prompt, layout_rules_for_prompt, place_name, with_scene
 from .world import validate_layout
 
 REQUEST_TIMEOUT_SECONDS = 30
@@ -32,6 +32,23 @@ def fixed_roles(written, fixed: list[dict]) -> list[dict]:
     kepentingan dari jawaban AI untuk prompt baru (peran yang tidak ditulis AI memakai dampak 0)."""
     by_id = {r.get("role_id"): r for r in written if isinstance(r, dict)} if isinstance(written, list) else {}
     return [{**{"impact": 0, "interest_weights": {}}, **by_id.get(role["role_id"], {}), **role} for role in fixed]
+
+
+def mark_individuals(personas: list, individuals) -> list:
+    """Lengkapi tanda "dari prompt": bila AI menyebut N individu khusus tapi menandai kurang dari N persona, persona
+    yang belum bertanda ditandai berurutan dengan kutipan yang belum terpakai (AI menulis individu itu paling awal)."""
+    quotes = [q.strip() for q in individuals if isinstance(q, str) and q.strip()] if isinstance(individuals, list) else []
+    people = [p for p in personas if isinstance(p, dict)]
+    used = {p.get("prompt_note") for p in people if p.get("from_prompt")}
+    spare = [q for q in quotes if q not in used]
+    missing = min(len(quotes), len(people)) - sum(bool(p.get("from_prompt")) for p in people)
+    for person in people:
+        if missing <= 0 or not spare:
+            break
+        if not person.get("from_prompt"):
+            person["from_prompt"], person["prompt_note"] = True, spare.pop(0)
+            missing -= 1
+    return personas
 
 
 MOCK_TOPICS = (
@@ -181,8 +198,9 @@ class ChatLLM:
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
                          agents: int | None = None, agents_hint: int | None = None,
-                         roles: list[dict] | None = None) -> tuple[dict, list[str]]:
-        """Prompt -> profil skenario. `layout` (denah hasil scan atau dari pustaka tempat) dipakai apa adanya;
+                         roles: list[dict] | None = None, setting: str | None = None) -> tuple[dict, list[str]]:
+        """Prompt -> profil skenario. `setting` (map Blender bawaan pilihan pengguna) dan `layout` (denah hasil scan
+        atau dari pustaka tempat) dipakai apa adanya;
         `roles` (skenario lanjutan di proyek) menetapkan kelompok dan jumlahnya, AI hanya menyusun ulang sikapnya;
         `agents` (jumlah agen pilihan pengguna) juga. `agents_hint` (perkiraan dari foto) kalah oleh jumlah di prompt."""
         hint = (f" Perkiraan dari foto tempat: {agents_hint} orang; pakai perkiraan itu HANYA bila prompt tidak "
@@ -209,6 +227,10 @@ class ChatLLM:
             "boleh muncul di ronde berikutnya.\n"
             + (f"`population` WAJIB {agents} (pilihan pengguna).\n" if agents else f"{POPULATION_GUIDE}.{hint}\n")
             + (
+                # Map bawaan pilihan pengguna: AI hanya menempatkan tiap peran di zona yang cocok.
+                f"TEMPAT SUDAH DITETAPKAN pengguna: map bawaan {fixed_place_for_prompt(setting)} Tulis `setting` "
+                f"\"{setting}\" tanpa `layout`. Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya "
+                "berada, salah satu dari center/north/south/east/west sesuai label zonanya.\n" if setting else
                 # Tempat sudah ditetapkan (scan foto atau pustaka tempat): aturan merancang denah tidak perlu dikirim.
                 "TEMPAT SUDAH DITETAPKAN pengguna: pakai setting \"prosedural\" dan layout berikut persis, jangan "
                 "diubah (tidak perlu ditulis ulang di balasanmu). Setiap peran WAJIB punya `home_zone`: zona tempat peran itu biasanya berada, salah satu dari "
@@ -228,7 +250,8 @@ class ChatLLM:
             )
             + (
                 "ORANG SUDAH DITETAPKAN (skenario lanjutan dengan orang yang sama): `roles` WAJIB berisi peran berikut, "
-                "dengan role_id, label, count, home_zone, appearance, dan speech_style yang sama persis. Yang kamu susun "
+                "dengan role_id, label, count, appearance, speech_style, dan home_zone (bila tertulis) yang sama persis; "
+                "peran tanpa home_zone kamu tempatkan sendiri di zona tempat ini yang cocok. Yang kamu susun "
                 "ulang untuk prompt ini hanya impact dan interest_weights tiap peran, lalu argumen (initial_holders "
                 f"memakai role_id ini): {json.dumps(roles, ensure_ascii=False)}\n" if roles else ""
             )
@@ -240,13 +263,16 @@ class ChatLLM:
                 data = parse_json(self.ask(system, user if last_error is None else f"{user}\nPerbaiki kesalahan ini: {last_error}", image=image))
                 if "error" in data:
                     raise LLMUnavailable(f"Prompt ditolak: {data['error']}")
-                if layout is not None:  # denah pengguna menang atas apa pun yang ditulis AI
+                if setting is not None:  # map bawaan pilihan pengguna menang atas apa pun yang ditulis AI
+                    data["setting"] = setting
+                    data.pop("layout", None)
+                elif layout is not None:  # begitu juga denah pengguna
                     data["setting"], data["layout"] = PROCEDURAL, layout
                 if agents is not None:  # begitu juga jumlah agennya
                     data["population"] = agents
                 if roles is not None:  # dan kelompok orangnya
                     data["roles"] = fixed_roles(data.get("roles"), roles)
-                if data.get("setting") != PROCEDURAL:
+                if setting is None and data.get("setting") != PROCEDURAL:
                     raise ValueError(f'setting harus "{PROCEDURAL}" dengan layout buatanmu sendiri.')
                 return validate_profile(data)
             except LLMUnavailable:
@@ -328,17 +354,26 @@ class ChatLLM:
             "from_prompt": {"type": "boolean"}, "prompt_note": {"type": "string"},
         }}
         item["required"] = list(item["properties"])
-        schema = {"type": "object", "additionalProperties": False, "required": ["personas"],
-                  "properties": {"personas": {"type": "array", "items": item}}}
+        # `individuals` ditulis lebih dulu: daftar kutipan individu khusus untuk kelompok ini, supaya tanda
+        # "dari prompt" tidak bergantung pada AI yang kadang lupa mengisi from_prompt (lihat mark_individuals).
+        schema = {"type": "object", "additionalProperties": False, "required": ["individuals", "personas"],
+                  "properties": {"individuals": {"type": "array", "items": {"type": "string"}},
+                                 "personas": {"type": "array", "items": item}}}
         system = (
-            "Kamu membuat persona orang-orang untuk simulasi masyarakat sintetis. Balas HANYA JSON {\"personas\": [...]}.\n"
+            "Kamu membuat persona orang-orang untuk simulasi masyarakat sintetis. Balas HANYA JSON "
+            "{\"individuals\": [...], \"personas\": [...]}.\n"
             f"Buat TEPAT {len(names)} persona untuk kelompok \"{role['label']}\", satu per nama berikut: "
             f"{', '.join(names)}. Sikap kelompok ini terhadap pertanyaan: {stance_text(role['impact'])}.\n"
             "Aturan:\n"
-            "- Bila prompt menyebut individu khusus yang hanya SEBAGIAN dari kelompok ini (misalnya \"satu di antaranya "
-            "agak perfeksionis\", \"2 di antaranya baru lulus\"), buat persona itu persis sebanyak yang disebut: "
-            "from_prompt true dan prompt_note berisi kutipan singkat dari prompt. Sifat yang disebut untuk SELURUH "
-            "kelompok (misalnya \"3 intern yang antusias\") menjadi watak dasar semua anggota dengan from_prompt false. "
+            "- Bila prompt menyebut individu khusus di kelompok ini (misalnya \"satu di antaranya agak perfeksionis\", "
+            "\"2 di antaranya baru lulus\", atau \"satu penengah, satu tegas\"), buat persona itu persis sebanyak yang "
+            "disebut, masing-masing berbeda sesuai deskripsinya: from_prompt true dan prompt_note berisi kutipan singkat "
+            "dari prompt. Ini berlaku juga bila SETIAP anggota kelompok disebut satu per satu: semuanya from_prompt true. "
+            "Isi `individuals` lebih dulu: satu kutipan singkat dari prompt per individu khusus kelompok ini, "
+            "berurutan seperti di prompt (kosong bila tidak ada); persona individu itu ditulis paling awal dengan "
+            "urutan yang sama. "
+            "Sifat yang disebut sekaligus untuk SELURUH kelompok tanpa membedakan orangnya (misalnya \"3 intern yang "
+            "antusias\") menjadi watak dasar semua anggota dengan from_prompt false. "
             "Persona selain individu khusus from_prompt false dan prompt_note kosong.\n"
             "- Variasikan umur, latar, dan sifat, tetap masuk akal untuk peran ini di tempat ini. traits 2-4 kata sifat "
             "singkat; background 1-2 kalimat (maks 160 karakter); speech = gambaran GAYA bicaranya, bukan contoh kalimat "
@@ -363,7 +398,7 @@ class ChatLLM:
         personas = data.get("personas")
         if not isinstance(personas, list):
             raise ValueError("Jawaban persona tanpa daftar personas.")
-        return personas
+        return mark_individuals(personas, data.get("individuals"))
 
     def rewrite_worries(self, prompt: str, profile: dict, role: dict, personas: list[dict]) -> dict[str, str]:
         """Orang yang sama di skenario lanjutan: hal yang dipedulikan tiap orang satu peran ditulis ulang untuk prompt ini."""
@@ -438,14 +473,17 @@ class Mock:
 
     def compile_scenario(self, prompt: str, image: str | None = None, layout: dict | None = None,
                          agents: int | None = None, agents_hint: int | None = None,
-                         roles: list[dict] | None = None) -> tuple[dict, list[str]]:
+                         roles: list[dict] | None = None, setting: str | None = None) -> tuple[dict, list[str]]:
         # Mode tiruan tidak membaca jumlah dari prompt, jadi perkiraan foto (`agents_hint`) diabaikan.
-        # Mode tiruan tidak bisa melihat foto: foto (atau denah hasil scan) apa pun dianggap ruangan.
-        text = prompt.lower() + (" ruangan" if image or layout else "")
+        # Mode tiruan tidak bisa melihat foto: foto, denah hasil scan, atau map bawaan apa pun dianggap ruangan.
+        # Skenario lanjutan (roles) juga: topik tiruannya bisa lain dari skenario pertama.
+        text = prompt.lower() + (" ruangan" if image or layout or setting or roles else "")
         for name, keywords in MOCK_TOPICS:
             if any(word in text for word in keywords):
                 raw = example_with_scene(name)
-                if layout is not None:
+                if setting is not None:
+                    raw = {k: v for k, v in raw.items() if k != "layout"} | {"setting": setting}
+                elif layout is not None:
                     raw = raw | {"setting": PROCEDURAL, "layout": layout}
                 if agents is not None:
                     raw = raw | {"population": agents}

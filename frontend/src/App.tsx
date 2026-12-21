@@ -4,6 +4,7 @@ import { World } from './components/World'
 import { ReportScreen } from './components/ReportScreen'
 import { PersonaScreen } from './components/PersonaScreen'
 import { LogScreen } from './components/LogScreen'
+import { Notices } from './components/Notices'
 import { resumePendingPlan } from './lib/engine'
 import { logRunFromUrl } from './lib/runLog'
 
@@ -24,6 +25,7 @@ export default function App() {
       {(phase === 'chat' || phase === 'personas') && <ScenarioScreen />}
       {phase === 'personas' && <PersonaScreen />}
       {phase === 'report' && <ReportScreen />}
+      <Notices />
     </>
   )
 }

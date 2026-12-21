@@ -89,7 +89,7 @@ function Hud() {
       <div className="scenario">{scenario}</div>
       {setting && (
         <div className="note">
-          Tempat: {placeName ?? MAP_THEME.label} ({MAP_THEME.procedural ? 'map dibangun dari denah AI' : 'dipilih AI dari skenario'})
+          Tempat: {placeName ?? MAP_THEME.label} ({MAP_THEME.procedural ? 'map dibangun dari denah' : 'map bawaan'})
         </div>
       )}
       {setting && <SavePlaceButton />}
@@ -118,7 +118,11 @@ function Hud() {
       {announcement && <div className="announcement">{announcement.text}</div>}
       <div className="note">Simulasi sintetis{seed !== null ? ` · seed ${seed}` : ''}</div>
       {error && <div className="error">{error}</div>}
-      {mapError && <div className="error" role="alert">{mapError}</div>}
+      {mapError && (
+        <div className="error" role="alert">
+          {mapError}
+        </div>
+      )}
     </div>
   )
 }

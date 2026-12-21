@@ -165,5 +165,27 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(first["traits"], template_persona(role, first["name"], 0)["traits"])
 
 
+
+
+class MarkIndividualsTests(unittest.TestCase):
+    def test_missing_marks_are_filled_in_order_with_unused_quotes(self):
+        from app.llm import mark_individuals
+        people = [{"name": "Indra"}, {"name": "Mira", "from_prompt": True, "prompt_note": "satu rajin"}, {"name": "Indah"}]
+        mark_individuals(people, ["satu pemalas", "satu rajin", "satu pendiam"])
+        self.assertEqual([(p.get("from_prompt"), p.get("prompt_note")) for p in people],
+                         [(True, "satu pemalas"), (True, "satu rajin"), (True, "satu pendiam")])
+
+    def test_nothing_changes_without_individuals_or_when_all_marked(self):
+        from app.llm import mark_individuals
+        people = [{"name": "A"}, {"name": "B"}]
+        self.assertEqual(mark_individuals(people, []), [{"name": "A"}, {"name": "B"}])
+        self.assertEqual(mark_individuals(people, None), [{"name": "A"}, {"name": "B"}])
+        marked = [{"name": "A", "from_prompt": True, "prompt_note": "x"}, {"name": "B"}]
+        mark_individuals(marked, ["x"])
+        self.assertNotIn("from_prompt", marked[1])
+        mark_individuals(people, ["satu", "dua", "tiga"])  # lebih banyak kutipan dari orang: semua ditandai, tidak error
+        self.assertTrue(all(p["from_prompt"] for p in people))
+
+
 if __name__ == "__main__":
     unittest.main()

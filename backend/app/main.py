@@ -13,12 +13,13 @@ from pydantic import BaseModel, Field
 
 from . import compare, config, history, library, places, projects, runlog, simulation
 from .engine import casting
-from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, find_plan, get_plan, plan_world, public_plan,
+from .live import (MAX_SEED, add_person, add_role, cast_character, compile_plan, demo_profiles, edit_person, edit_role,
+                   find_plan, get_plan, plan_world, public_plan, remove_person, remove_role,
                    sse, stream_agents, stream_replay, stream_run, unsupported_numbers, world_seed)
 from .personas import parse_markdown
 from .llm import LLMUnavailable, make_llm
 from .population import POPULATION_MAX, POPULATION_MIN, population_of
-from .scene import PROCEDURAL
+from .scene import PROCEDURAL, SETTINGS, builtin_maps
 from .world import layout_options, validate_layout
 
 app = FastAPI(title="AGORA Backend")
@@ -120,6 +121,28 @@ def agent_run_result(run_id: int) -> dict:
     return result
 
 
+class RunCharacter(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+@app.post("/api/agents/runs/{run_id}/characters")
+def save_run_character(run_id: int, body: RunCharacter) -> dict:
+    """Simpan watak satu orang dari run yang sudah dijalankan ke pustaka karakter, tanpa membuat persona baru."""
+    found = history.run_setup(run_id)
+    if found is None:
+        raise HTTPException(404, "Run tidak ditemukan.")
+    profile = found[1].get("profile", {})
+    persona = next((p for p in profile.get("personas") or [] if p.get("name") == body.name), None)
+    if persona is None:
+        raise HTTPException(404, f"{body.name} tidak punya persona di run ini.")
+    role = next((r["label"] for r in profile.get("roles", []) if r["role_id"] == persona.get("role_id")), "")
+    try:
+        character, corrections = library.save(persona, role)
+    except ValueError as error:
+        raise HTTPException(422, f"Karakter tidak valid: {error}") from error
+    return {"character": character, "corrections": corrections}
+
+
 @app.get("/api/agents/runs/{run_id}/replay")
 def agent_run_replay(run_id: int) -> StreamingResponse:
     """Putar ulang run tersimpan di dunia 3D: event SSE sama seperti /api/agents/stream, tanpa panggilan AI."""
@@ -160,9 +183,12 @@ class PlanRequest(BaseModel):
     image: str | None = Field(None, max_length=PHOTO_MAX_CHARS)
     layout: dict | None = None  # denah hasil scan yang sudah ditinjau pengguna; menggantikan foto
     place_id: int | None = None  # tempat dari pustaka; menggantikan foto dan denah
+    setting: str | None = None  # map Blender bawaan (GET /api/places/maps); menggantikan foto, denah, dan pustaka
     project_id: int | None = None  # proyek tempat skenario ini disimpan (run-nya masuk riwayat proyek)
     carry: bool = False  # skenario lanjutan: orang dan tempat dari skenario terakhir proyek ini (menggantikan semuanya)
     carry_from: int | None = None  # orang dan tempat dari proyek lain (universal); menggantikan semuanya seperti carry
+    # False: hanya orangnya yang dibawa; tempatnya dari setting, place_id, layout, foto, atau dirancang AI.
+    carry_place: bool = True
     agents: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)  # None: AI memilih
     # Perkiraan jumlah orang dari scan foto: hanya petunjuk, kalah oleh jumlah yang disebut prompt.
     agents_hint: int | None = Field(None, ge=POPULATION_MIN, le=POPULATION_MAX)
@@ -208,8 +234,10 @@ def agents_plan_with_photo(body: PlanRequest) -> dict:
         if donor["base"] is None:
             raise HTTPException(422, "Proyek itu belum punya skenario yang dijalankan, jadi belum ada orang dan tempat untuk dipakai lagi.")
         carry = donor["base"]
-    raw_layout, seed = body.layout, None
-    if body.place_id is not None:
+    if body.setting is not None and body.setting not in SETTINGS:
+        raise HTTPException(422, f"Map bawaan harus salah satu dari {', '.join(SETTINGS)}.")
+    raw_layout, seed = (None, None) if body.setting is not None else (body.layout, None)
+    if body.place_id is not None and body.setting is None:
         place = places.get(body.place_id)
         if place is None:
             raise HTTPException(404, "Tempat tidak ditemukan di pustaka.")
@@ -222,7 +250,7 @@ def agents_plan_with_photo(body: PlanRequest) -> dict:
             raise HTTPException(422, f"Denah tidak valid: {error}") from error
     try:
         return compile_plan(body.prompt.strip(), make_llm(), None if layout else body.image, layout, body.agents,
-                            body.agents_hint, seed, body.project_id, carry)
+                            body.agents_hint, seed, body.project_id, carry, body.setting, body.carry_place)
     except LLMUnavailable as error:
         raise HTTPException(422, str(error)) from error
 
@@ -305,7 +333,7 @@ def project_detail(project_id: int) -> dict:
     project = projects.get(project_id)
     if project is None:
         raise HTTPException(404, "Proyek tidak ditemukan.")
-    return {"project": projects.summary(project), "runs": history.project_runs(project_id)}
+    return {"project": projects.summary(project, places.list_all()), "runs": history.project_runs(project_id)}
 
 
 @app.patch("/api/projects/{project_id}")
@@ -333,6 +361,12 @@ class PlaceSave(BaseModel):
     name: str = Field("", max_length=60)  # kosong: nama denah
 
 
+@app.get("/api/places/maps")
+def builtin_places() -> list[dict]:
+    """Map Blender bawaan: tempat siap pakai yang tidak perlu dirancang AI."""
+    return builtin_maps()
+
+
 @app.get("/api/places")
 def saved_places() -> list[dict]:
     """Pustaka tempat, terbaru dulu."""
@@ -349,7 +383,7 @@ def save_place(body: PlaceSave) -> dict:
         if plan is None:
             raise HTTPException(404, "Tempat skenario ini sudah tidak ada di memori backend (backend mungkin di-restart).")
         if plan["profile"].get("setting") != PROCEDURAL:
-            raise HTTPException(422, "Skenario ini memakai map katalog, bukan denah yang bisa disimpan.")
+            raise HTTPException(422, "Skenario ini memakai map bawaan, yang sudah selalu ada di pilihan tempat.")
         raw, seed, source = plan["profile"]["layout"], world_seed(plan), "scan" if plan["scanned"] else "ai"
         population = population_of(plan["profile"])
     else:
@@ -366,6 +400,103 @@ def delete_place(place_id: int) -> dict:
     if not places.delete(place_id):
         raise HTTPException(404, "Tempat tidak ditemukan.")
     return {"deleted": place_id}
+
+
+class PersonEdit(BaseModel):
+    persona: dict
+
+
+class PersonAdd(BaseModel):
+    role_id: str = Field(min_length=1, max_length=60)
+    character_id: int | None = None  # None: watak baru ditulis AI
+
+
+def _editable_plan(plan_id: str) -> dict:
+    plan = get_plan(plan_id)
+    if plan is None:
+        raise HTTPException(404, "Rencana skenario sudah tidak ada (backend mungkin di-restart). Buat skenario lagi.")
+    return plan
+
+
+class RoleAdd(BaseModel):
+    label: str = Field(min_length=1, max_length=40)
+    count: int = Field(ge=1, le=40)
+    impact: float = Field(ge=-1, le=1)
+    like_role_id: str = Field(min_length=1, max_length=60)
+
+
+class RoleEdit(BaseModel):
+    label: str | None = Field(default=None, min_length=1, max_length=40)
+    impact: float | None = Field(default=None, ge=-1, le=1)
+
+
+@app.post("/api/agents/plan/{plan_id}/roles")
+def add_plan_role(plan_id: str, body: RoleAdd) -> dict:
+    """Kelompok baru sebelum simulasi (misalnya Senior developer), mirip kelompok yang sudah ada."""
+    plan = _editable_plan(plan_id)
+    try:
+        role_id, notes = add_role(plan, body.label, body.count, body.impact, body.like_role_id, make_llm())
+    except (ValueError, LLMUnavailable) as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes, "role_id": role_id}
+
+
+@app.patch("/api/agents/plan/{plan_id}/roles/{role_id}")
+def edit_plan_role(plan_id: str, role_id: str, body: RoleEdit) -> dict:
+    plan = _editable_plan(plan_id)
+    try:
+        notes = edit_role(plan, role_id, body.label, body.impact)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes}
+
+
+@app.delete("/api/agents/plan/{plan_id}/roles/{role_id}")
+def remove_plan_role(plan_id: str, role_id: str) -> dict:
+    plan = _editable_plan(plan_id)
+    try:
+        notes = remove_role(plan, role_id)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes}
+
+
+@app.put("/api/agents/plan/{plan_id}/people/{slot}")
+def edit_plan_person(plan_id: str, slot: int, body: PersonEdit) -> dict:
+    """Sunting watak satu orang di plan yang belum dijalankan."""
+    plan = _editable_plan(plan_id)
+    try:
+        notes = edit_person(plan, slot, body.persona)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes}
+
+
+@app.post("/api/agents/plan/{plan_id}/people")
+def add_plan_person(plan_id: str, body: PersonAdd) -> dict:
+    """Tambah satu orang ke sebuah kelompok sebelum simulasi (watak baru dari AI, atau karakter pustaka)."""
+    plan = _editable_plan(plan_id)
+    character = None
+    if body.character_id is not None:
+        character = library.get(body.character_id)
+        if character is None:
+            raise HTTPException(404, "Karakter tidak ditemukan di pustaka.")
+    try:
+        slot, notes = add_person(plan, body.role_id, make_llm(), character)
+    except (ValueError, LLMUnavailable) as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes, "slot": slot}
+
+
+@app.delete("/api/agents/plan/{plan_id}/people/{slot}")
+def remove_plan_person(plan_id: str, slot: int) -> dict:
+    """Keluarkan satu orang sebelum simulasi."""
+    plan = _editable_plan(plan_id)
+    try:
+        notes = remove_person(plan, slot)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"plan": public_plan(plan), "notes": notes}
 
 
 @app.post("/api/agents/plan/{plan_id}/cast")

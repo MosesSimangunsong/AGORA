@@ -32,11 +32,15 @@ flowchart TD
 ### Langkah 1: pilih atau buat proyek
 
 - Sidebar kiri berisi daftar proyek, seperti daftar chat. Di bawah proyek yang dibuka tampil skenario-skenarionya.
-- **Proyek baru** membuka halaman kosong. Skenario pertama yang kamu jalankan otomatis menjadi proyek, dinamai dari prompt-nya.
-- Proyek bisa **diganti nama** dan **dihapus**. Menghapus proyek tidak menghapus skenarionya; semuanya pindah ke **Tanpa proyek** (tempat run lama sebelum ada proyek).
+- **+ Proyek baru** meminta nama proyek dulu (seperti membuat proyek di Claude), lalu membuka proyek kosong itu.
+- Dari **Beranda** (menu kiri atas), skenario pertama yang kamu jalankan otomatis menjadi proyek, dinamai dari prompt-nya.
+- Tombol kiri atas: **menu** (Beranda dan skenario siap pakai, Proyek baru), **buka/tutup sidebar** (pilihannya diingat), dan **mundur/maju** di antara layar yang pernah dibuka (proyek, hasil skenario, perbandingan, form proyek baru).
+- Tombol **...** di samping nama proyek (muncul saat kursor di atasnya) berisi **Ganti nama** dan **Hapus**. Menghapus proyek tidak menghapus skenarionya; semuanya pindah ke **Tanpa proyek** (tempat run lama sebelum ada proyek).
 - Proyek yang terakhir dibuka diingat browser, jadi tetap terbuka setelah halaman dimuat ulang.
 
 ### Langkah 2: tulis skenario dan pilih orang serta tempat
+
+Halaman proyek hanya berisi judul, tombol **+ Skenario baru**, dan riwayat. Kotak skenario punya halamannya sendiri (seperti chat baru), jadi menulis tidak terganggu daftar riwayat; tombol **← nama proyek** atau tombol mundur kembali ke riwayat. Proyek yang masih kosong langsung membuka kotak skenario.
 
 Tulis kebijakan atau kejadian apa saja, misalnya "Kafe dekat kampus menaikkan harga kopi Rp5.000". Lalu pilih dari mana orang dan tempatnya:
 
@@ -45,12 +49,17 @@ Tulis kebijakan atau kejadian apa saja, misalnya "Kafe dekat kampus menaikkan ha
 | **Baru: AI menyusun dari prompt** | AI merancang tempat sendiri (luar ruangan atau ruangan), menyusun kelompok orang, dan menulis persona tiap orang. |
 | **Orang dan tempat dari proyek** (proyek ini atau proyek lain) | Orang, watak, jumlah, denah, dan susunan dunianya sama dengan skenario terakhir proyek itu. AI hanya menyusun ulang pertanyaan, sikap tiap kelompok, argumen, dan hal yang dipedulikan tiap orang. Opini mulai dari awal lagi. Cocok untuk membandingkan. |
 
+Pilihan **Orang** dan **Tempat** terpisah. Saat orang dibawa dari proyek, **Tempat** bawaannya "Tempat skenario sebelumnya", tapi bisa diganti ke map bawaan, tempat tersimpan, atau tempat baru rancangan AI; orangnya tetap sama dan AI menempatkan tiap kelompok di zona tempat baru itu. Skenario berikutnya di proyek itu memakai tempat yang terakhir dijalankan.
+
 Kalau memilih **Baru**, tempatnya bisa diatur lagi:
 
 - **Jumlah agen**: ketik 10 sampai 50, atau kosongkan agar AI memilih sesuai besar tempat.
 - **Foto tempat**: AI memindai foto menjadi denah (zona, benda, warna, ukuran). Hasil scan tampil sebagai kartu yang bisa diedit dan disimpan ke pustaka tempat.
-- **Tempat tersimpan**: pakai denah dari pustaka tempat; susunan bendanya sama persis bila jumlah agennya sama.
-- **Skenario siap pakai** (hanya di halaman proyek baru): profil contoh yang dijalankan dengan engine aturan tanpa AI.
+- **Tempat**: pilih salah satu dari
+  - **AI merancang tempat baru** (bawaan);
+  - **Tempat bawaan (map 3D)**: Desa, Kantor, Sekolah, atau Pusat kota buatan Blender. AI hanya menyusun skenario dan menempatkan tiap kelompok di zona yang cocok;
+  - **Tempat tersimpan**: denah dari pustaka tempat; susunan bendanya sama persis bila jumlah agennya sama.
+- **Skenario siap pakai** (hanya di Beranda): profil contoh yang dijalankan dengan engine aturan tanpa AI.
 
 ### Langkah 3: cek persona
 
@@ -59,7 +68,14 @@ Sebelum simulasi jalan, layar **Cek persona** menampilkan semua orang per kelomp
 - Watak tiap orang: umur, latar, sifat, cara bicara, hal yang dipedulikan, dan condongnya.
 - **Angka engine** dari level sifat dengan rumus tetap: keteguhan (rendah 0,3, sedang 0,55, tinggi 0,8), pengaruh (x0,7, x1, x1,3), keaktifan (bobot giliran 0,5, 1, 1,5), dan opini awal.
 - Orang yang disebut khusus di prompt (misalnya "satu di antaranya perfeksionis") diberi tanda **dari prompt**.
-- **Simpan ke pustaka**, **Unggah .md**, **Unduh .md**, dan **Ganti dari pustaka** untuk memakai karakter yang pernah dibuat.
+- Per orang: **Edit** (nama, umur, latar, sifat, cara bicara, hal yang dipedulikan, level sifat, condong; angka engine dihitung ulang), **Simpan ke pustaka**, **Ganti dari pustaka**, **Keluarkan**, dan **Unduh .md**.
+- Per kelompok: **+ Tambah ...** (orang baru yang wataknya ditulis AI, atau karakter dari pustaka), **Ubah** (nama dan sikap kelompok), dan **Hapus kelompok**.
+- **+ Kelompok baru**: misalnya "Senior developer" sebanyak 3 orang dengan sikap sendiri. Kepentingan, penampilan, zona, dan argumen awalnya meniru kelompok yang dipilih di **Mirip kelompok**; watak tiap orang ditulis AI.
+- Batas: 10 sampai 50 orang, 3 sampai 7 kelompok, dan setiap kelompok minimal satu orang. Melewati batas memunculkan peringatan dan tombolnya terkunci. Bila sebuah kelompok jadi lebih banyak dari yang disebut prompt, muncul tanda **+N dari rencana** dan peringatan bahwa hasilnya bisa berbeda dari prompt.
+- **Simpan orang ke pustaka** membuka jendela berisi semua orang per kelompok: pilih semua, per kelompok, atau satu per satu (dengan pencarian), lalu simpan. **Unggah .md** memasukkan karakter dari file. Pustaka berlaku di semua proyek.
+- **Dari pustaka** (saat menambah orang) dan **Ganti dari pustaka** membuka jendela pustaka dengan pencarian nama, peran asal, atau sifat (misalnya "qa teliti") dan saringan per peran; karakter yang namanya sudah dipakai di skenario ini dikunci.
+- Individu yang disebut di prompt ("satu perfeksionis, satu junior") ditandai **dari prompt**, termasuk bila semua anggota kelompok disebut satu per satu. Tiap orang di satu kelompok tetap dibuat berbeda.
+- Hasil setiap simpan atau hapus muncul sebagai notifikasi di kanan atas; hapus, keluarkan, dan simpan semua meminta konfirmasi dulu.
 - Tekan **Mulai simulasi** bila sudah cocok, atau **Kembali** untuk mengubah prompt.
 
 ### Langkah 4: simulasi 3D
@@ -67,7 +83,7 @@ Sebelum simulasi jalan, layar **Cek persona** menampilkan semua orang per kelomp
 - Map dibangun dari denah (halaman dimuat ulang ke map itu).
 - Setiap ronde sebagian agen memutuskan lewat AI: bicara, membalas, mendekati, pergi, atau diam. Ucapan muncul sebagai balon di atas kepala.
 - HUD kiri atas: pertanyaan, tempat, ronde, sebaran setuju/netral/menolak, dan kecepatan (1x, 2x, 5x, 10x).
-- **Simpan tempat ini** menyimpan denah dan seed dunianya ke pustaka tempat.
+- **Simpan tempat ini** menyimpan denah dan seed dunianya ke pustaka tempat (tidak tampil untuk map bawaan, yang selalu tersedia).
 
 ### Langkah 5: laporan akhir
 
@@ -115,22 +131,23 @@ Cara mendapat perbandingan yang adil: jalankan skenario pertama, lalu skenario b
 - Proyek seperti daftar chat: buat otomatis, ganti nama, hapus, dan "Tanpa proyek" untuk run lama.
 - Skenario tampil di sidebar di bawah proyeknya.
 - Riwayat proyek dengan sebaran akhir dan waktu relatif.
-- Buka hasil skenario lama: laporan lengkap, log, putar ulang 3D.
+- Buka hasil skenario lama: laporan lengkap, log, putar ulang 3D, **Simpan tempat ini** (tempat rancangan AI), dan **Simpan ke pustaka** untuk watak tiap orangnya, tanpa dibuat AI lagi.
 - Bandingkan 2 sampai 3 skenario berdampingan, dengan penjelasan AI dan perbandingan per orang.
 
 ### Skenario dan tempat
 - Prompt bebas dalam bahasa Indonesia; AI menyusun pertanyaan utama, pengumuman, kepentingan, kelompok, argumen, dan asumsi.
 - Jumlah agen 10 sampai 50 (diketik, disebut di prompt, atau dipilih AI).
 - Map prosedural luar ruangan (sawah, kebun, hutan, rumah, pasar, kolam, pabrik) dan ruangan (meja, kursi, sofa, rak, server, ranjang) dengan landmark dan palet warna.
-- Map katalog (desa, kantor, sekolah, pusat kota) untuk skenario yang cocok.
+- Empat map bawaan buatan Blender (Desa, Kantor, Sekolah, Pusat kota) yang bisa dipilih langsung sebagai tempat; skenario lanjutan di proyek ikut memakai map yang sama.
 - Foto tempat dan scan foto menjadi denah yang bisa diedit, termasuk denah bebas dari letak benda di foto.
 - Pustaka tempat: simpan dari HUD, laporan, atau kartu scan; pakai lagi dengan susunan yang sama.
 - Orang dan tempat dari proyek mana pun untuk skenario lanjutan.
 
 ### Persona dan karakter
 - Persona per orang ditulis AI per kelompok, dengan tanda "dari prompt" untuk individu khusus.
+- Sebelum simulasi: edit, tambah, dan keluarkan orang; tambah, ubah, dan hapus kelompok (misalnya Senior developer), dengan peringatan batas.
 - Angka engine dari level sifat dengan rumus tetap, dijelaskan di layar.
-- Pustaka karakter: simpan, unggah .md, unduh .md, ganti persona dengan karakter dari pustaka (AI menyesuaikan latar dan hal yang dipedulikan dengan skenario baru).
+- Pustaka karakter: simpan (dari Cek persona, halaman hasil, atau tabel per orang di Bandingkan), unggah .md, unduh .md, ganti persona dengan karakter dari pustaka (AI menyesuaikan latar dan hal yang dipedulikan dengan skenario baru).
 
 ### Simulasi
 - Agen memutuskan lewat AI dengan structured output; Python memvalidasi setiap keputusan (target dan argumen yang sah).
@@ -158,9 +175,10 @@ Cara mendapat perbandingan yang adil: jalankan skenario pertama, lalu skenario b
 | Bagian | Endpoint atau file |
 | --- | --- |
 | Proyek | `GET/POST /api/projects`, `GET/PATCH/DELETE /api/projects/{id}`, `backend/app/projects.py` |
-| Susun skenario | `POST /api/agents/plan` (`project_id`, `carry_from`, `place_id`, `layout`, `image`, `agents`) |
+| Susun skenario | `POST /api/agents/plan` (`project_id`, `carry_from`, `carry_place`, `setting`, `place_id`, `layout`, `image`, `agents`) |
+| Ubah plan sebelum jalan | orang `PUT/DELETE /api/agents/plan/{id}/people/{slot}`, `POST .../people`; kelompok `POST .../roles`, `PATCH/DELETE .../roles/{role_id}`; ganti dari pustaka `POST .../cast` |
 | Jalankan | `GET /api/agents/stream?plan=<id>` (SSE) |
 | Hasil, log, putar ulang | `GET /api/agents/runs/{id}/result`, `/log`, `/replay`; dunia `GET /api/agents/world/riwayat-<id>` |
 | Bandingkan | `GET /api/agents/compare?runs=1,2`, `GET /api/agents/compare/explain?runs=1,2`, `backend/app/compare.py` |
-| Pustaka | `/api/characters` (dan `/import` untuk .md), `/api/places` |
+| Pustaka | `/api/characters` (dan `/import` untuk .md), `/api/places`, map bawaan `GET /api/places/maps`, karakter dari run `POST /api/agents/runs/{id}/characters` |
 | Penyimpanan | SQLite `backend/data/agora.db`: tabel `runs`, `events`, `projects`, `characters`, `places` |

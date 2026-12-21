@@ -6,6 +6,7 @@ export interface ProjectBase {
   place: string | null
   population: number
   from_run: number
+  place_id?: number | null // tempat tersimpan yang sama persis dengan tempat terakhir proyek ini
   roles: { label: string; count: number }[]
 }
 
@@ -48,6 +49,7 @@ export interface RunResult {
   place: string | null
   main_question: string | null
   names: Record<string, string>
+  people: { name: string; role: string }[] // urutan agen; wataknya bisa disimpan ke pustaka karakter
   report: EngineReport | null
 }
 
@@ -70,8 +72,7 @@ export const fetchProject = (id: number | null) => call<ProjectDetail>(`/api/pro
 
 export const createProject = (name: string) => call<Project>('/api/projects', json({ name }))
 
-export const renameProject = (id: number, name: string) =>
-  call<Project>(`/api/projects/${id}`, { ...json({ name }), method: 'PATCH' })
+export const renameProject = (id: number, name: string) => call<Project>(`/api/projects/${id}`, { ...json({ name }), method: 'PATCH' })
 
 export const deleteProject = (id: number) => call<{ deleted: number }>(`/api/projects/${id}`, { method: 'DELETE' })
 

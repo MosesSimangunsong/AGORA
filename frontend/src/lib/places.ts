@@ -3,6 +3,16 @@ import { call, json } from './api'
 
 // Pustaka tempat (backend/app/places.py): denah yang disimpan untuk dipakai ulang tanpa dirancang AI lagi.
 
+/** Map Blender bawaan (backend/app/scene.py SETTINGS): tempat siap pakai yang tidak perlu dirancang AI. */
+export interface BuiltinMap {
+  id: string
+  label: string
+  description: string
+  zones: Record<string, string>
+}
+
+export const fetchBuiltinMaps = () => call<BuiltinMap[]>('/api/places/maps')
+
 export function fetchPlaces(): Promise<SavedPlace[]> {
   return call('/api/places')
 }
@@ -25,13 +35,11 @@ export function deletePlace(id: number) {
 export function describePlace(place: SavedPlace): string {
   const { layout } = place
   const kind = layout.environment === 'indoor' ? 'Dalam ruangan' : 'Luar ruangan'
-  const zones = Object.values(layout.zones).map((zone) => zone.label).join(', ')
+  const zones = Object.values(layout.zones)
+    .map((zone) => zone.label)
+    .join(', ')
   const objects = layout.objects?.length ? ` · ${layout.objects.length} benda dari foto` : ''
   const arrangement =
-    place.world_seed === null
-      ? 'susunan dibuat saat dipakai'
-      : place.population
-      ? `susunan tetap untuk ${place.population} agen`
-      : 'susunan tetap'
+    place.world_seed === null ? 'susunan dibuat saat dipakai' : place.population ? `susunan tetap untuk ${place.population} agen` : 'susunan tetap'
   return `${kind} · ${zones}${objects} · ${arrangement}`
 }

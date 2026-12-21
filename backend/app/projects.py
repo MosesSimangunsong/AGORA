@@ -8,7 +8,8 @@ import json
 import time
 from pathlib import Path
 
-from . import history
+from . import history, places
+from .scene import place_name
 
 NAME_CHARS = 80
 COLUMNS = "id, created_at, updated_at, name, base"
@@ -53,15 +54,26 @@ def list_all(path: Path = history.DB_PATH) -> list[dict]:
     counts = dict(db.execute("SELECT project_id, COUNT(*) FROM runs WHERE project_id IS NOT NULL GROUP BY project_id"))
     loose = db.execute("SELECT COUNT(*) FROM runs WHERE project_id IS NULL").fetchone()[0]
     db.close()
-    projects = [summary(_row(row)) | {"runs": counts.get(row[0], 0)} for row in rows]
+    saved = places.list_all(path)
+    projects = [summary(_row(row), saved) | {"runs": counts.get(row[0], 0)} for row in rows]
     return projects + ([{"id": None, "name": "Tanpa proyek", "runs": loose, "base": None}] if loose else [])
 
 
-def summary(project: dict) -> dict:
-    """Proyek tanpa isi lengkap `base` (denah dan persona), cukup untuk daftar dan judul."""
+def saved_place_id(base: dict, saved: list[dict]) -> int | None:
+    """Tempat tersimpan yang sama persis dengan tempat terakhir proyek (denah dan seed), supaya pilihan tempat di
+    browser tidak menampilkan tempat yang sama dua kali."""
+    if base.get("layout") is None:
+        return None
+    return next((p["id"] for p in saved if p["layout"] == base["layout"] and p["world_seed"] == base.get("world_seed")), None)
+
+
+def summary(project: dict, saved: list[dict] = ()) -> dict:
+    """Proyek tanpa isi lengkap `base` (denah dan persona), cukup untuk daftar dan judul. `saved`: pustaka tempat,
+    untuk `place_id` (tempat tersimpan yang sama dengan tempat terakhirnya)."""
     base = project.get("base")
     return project | {"base": None if base is None else {
         "place": base.get("place"), "population": base.get("population"), "from_run": base.get("from_run"),
+        "place_id": saved_place_id(base, list(saved)),
         "roles": [{"label": r["label"], "count": r["count"]} for r in base.get("roles", [])],
     }}
 
@@ -86,11 +98,15 @@ def delete(project_id: int, path: Path = history.DB_PATH) -> bool:
     return deleted > 0
 
 
-def base_of(plan: dict, world_seed: int, run_id: int) -> dict:
-    """Orang dan tempat sebuah plan yang dijalankan, untuk skenario lanjutan di proyek yang sama."""
+def base_of(plan: dict, world_seed: int | None, run_id: int) -> dict:
+    """Orang dan tempat sebuah plan yang dijalankan, untuk skenario lanjutan di proyek yang sama.
+
+    Map prosedural menyimpan denah dan seed dunianya; map Blender bawaan cukup id `setting`-nya.
+    """
     profile = plan["profile"]
     return {
-        "layout": profile["layout"], "world_seed": world_seed, "place": profile["layout"]["name"],
+        "setting": profile["setting"], "layout": profile.get("layout"), "world_seed": world_seed,
+        "place": place_name(profile),
         "population": sum(role["count"] for role in profile["roles"]),
         "roles": [{key: role[key] for key in FIXED_ROLE_FIELDS if key in role} for role in profile["roles"]],
         "personas": [{k: v for k, v in persona.items() if k != "engine"} for persona in profile.get("personas", [])],

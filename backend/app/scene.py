@@ -103,6 +103,19 @@ def zone_labels(setting: str) -> dict[str, str]:
     return labels
 
 
+def builtin_maps() -> list[dict]:
+    """Map Blender bawaan sebagai pilihan tempat siap pakai: AI hanya menyusun skenario, tanpa merancang tempat."""
+    return [{"id": setting, "label": entry["label"], "description": entry["description"],
+             "zones": zone_labels(setting)} for setting, entry in SETTINGS.items()]
+
+
+def fixed_place_for_prompt(setting: str) -> str:
+    """Keterangan map bawaan yang sudah dipilih pengguna, untuk prompt penyusun skenario."""
+    entry = SETTINGS[setting]
+    zones = ", ".join(f"{zone} = {label}" for zone, label in zone_labels(setting).items())
+    return f'"{setting}" ({entry["label"]}): {entry["description"]} Zona: {zones}.'
+
+
 def catalog_for_prompt() -> str:
     """Katalog map Blender + aturan denah prosedural (dokumentasi; penyusun skenario AI hanya memakai denah)."""
     lines = []
@@ -179,6 +192,14 @@ def place_of(profile: dict, zone: str) -> dict:
     if setting not in SETTINGS:
         return {}
     return {"place": SETTINGS[setting]["label"], "zone_label": zone_labels(setting).get(zone, zone)}
+
+
+def zone_names(profile: dict) -> dict[str, str]:
+    """Label zona tempat sebuah profil (denah prosedural atau map bawaan); kosong bila profil tanpa tempat."""
+    setting = profile.get("setting")
+    if setting == PROCEDURAL:
+        return {zone: row["label"] for zone, row in profile["layout"]["zones"].items()}
+    return dict(zone_labels(setting)) if setting in SETTINGS else {}
 
 
 def place_name(profile: dict) -> str | None:

@@ -233,6 +233,37 @@ MARKDOWN_SECTIONS = {"latar": "background", "sifat": "traits", "cara bicara": "s
                      "yang dipedulikan": "worry", "condong": "leaning"}
 
 
+def edited_persona(current: dict, raw, role: dict) -> dict:
+    """Persona yang disunting pengguna di layar Cek persona. Kolom yang tidak dikirim atau dikosongkan memakai isi
+    lama; level sifat, condong, dan umur di luar pilihan ditolak (bukan diganti diam-diam)."""
+    if not isinstance(raw, dict):
+        raise ValueError("Isi persona harus berupa objek.")
+    merged = dict(current)
+    for field in ("background", "speech", "worry"):
+        value = raw.get(field)
+        if isinstance(value, str) and value.strip():
+            merged[field] = value
+    traits = raw.get("traits")
+    if isinstance(traits, str):
+        traits = traits.split(",")
+    if isinstance(traits, list) and any(isinstance(t, str) and t.strip() for t in traits):
+        merged["traits"] = traits
+    for field, options in (("stubbornness", LEVELS), ("influence", LEVELS), ("activity", LEVELS), ("leaning", LEANINGS)):
+        if field in raw:
+            if raw[field] not in options:
+                raise ValueError(f"{field} harus salah satu dari {', '.join(options)}.")
+            merged[field] = raw[field]
+    if "age" in raw:
+        age = raw["age"]
+        if type(age) is not int or not AGE_RANGE[0] <= age <= AGE_RANGE[1]:
+            raise ValueError(f"Umur harus bilangan bulat {AGE_RANGE[0]}-{AGE_RANGE[1]}.")
+        merged["age"] = age
+    name = str(raw.get("name", current["name"])).strip()[:NAME_CHARS]
+    if not name:
+        raise ValueError("Nama tidak boleh kosong.")
+    return _clean(merged, role, name, 0, [])
+
+
 def clean_character(raw) -> tuple[dict, list[str]]:
     """Karakter pustaka yang valid; kolom yang kosong atau di luar pilihan diisi nilai cadangan (dicatat)."""
     if not isinstance(raw, dict):

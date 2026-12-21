@@ -3,6 +3,7 @@ import { explainComparison, fetchComparison, type Comparison, type StanceLabel }
 import { signed } from '../lib/personaText'
 import { timeAgo } from '../lib/projects'
 import type { Distribution } from '../types'
+import { SaveCharacterButton } from './SaveCharacterButton'
 
 const STANCE: Record<StanceLabel, string> = { support: 'setuju', neutral: 'netral', oppose: 'menolak' }
 const ORDER: StanceLabel[] = ['support', 'neutral', 'oppose']
@@ -176,6 +177,7 @@ export function CompareView({ runIds, onBack, onOpenRun }: { runIds: number[]; o
                     <th scope="row">
                       {person.name}
                       <span className="note">{person.role}</span>
+                      <SaveCharacterButton runId={data.runs[0].id} name={person.name} />
                     </th>
                     {person.runs.map((item, i) => (
                       <td key={data.runs[i].id}>
