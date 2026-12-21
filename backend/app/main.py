@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, history, library, places, simulation
+from . import config, history, library, places, runlog, simulation
 from .engine import casting
 from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, get_plan, plan_world, public_plan, sse,
                    stream_agents, stream_run, world_seed)
@@ -79,6 +79,15 @@ def agent_run(run_id: int) -> dict:
     if run is None:
         raise HTTPException(status_code=404, detail="Run tidak ditemukan.")
     return run
+
+
+@app.get("/api/agents/runs/{run_id}/log")
+def agent_run_log(run_id: int) -> dict:
+    """Log lengkap satu run untuk halaman log: semua event dengan nama orang, peran, zona, dan teks argumen."""
+    log = runlog.build_log(run_id)
+    if log is None:
+        raise HTTPException(status_code=404, detail="Run tidak ditemukan.")
+    return log
 
 
 @app.get("/api/agents/plan")

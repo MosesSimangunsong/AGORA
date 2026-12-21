@@ -1,5 +1,6 @@
 import { useSimulation } from '../store'
 import { SavePlaceButton } from './SavePlaceButton'
+import { logUrl } from '../lib/runLog'
 import { stopEngine } from '../lib/engine'
 import type { Distribution } from '../types'
 
@@ -134,7 +135,7 @@ export function ReportScreen() {
             : report.audit.warnings.map((w) => <p key={w} className="error">Peringatan: {w}</p>)}
           {report.history_id !== undefined && (
             <p className="note">
-              Rekaman lengkap run ini (semua event dan keputusan AI):{' '}
+              Rekaman mentah run ini (JSON untuk analisis):{' '}
               <a href={`/api/agents/runs/${report.history_id}`} target="_blank" rel="noreferrer">/api/agents/runs/{report.history_id}</a>
             </p>
           )}
@@ -145,7 +146,14 @@ export function ReportScreen() {
         Simulasi masyarakat sintetis (seed {seed}). Ini eksplorasi, bukan prediksi perilaku nyata.
       </p>
       <SavePlaceButton />
-      <button onClick={newScenario}>Skenario baru</button>
+      <div className="report-actions">
+        {report?.history_id !== undefined && (
+          <a className="button-link" href={logUrl(report.history_id)} target="_blank" rel="noreferrer">
+            Lihat semua percakapan
+          </a>
+        )}
+        <button onClick={newScenario}>Skenario baru</button>
+      </div>
     </div>
   )
 }

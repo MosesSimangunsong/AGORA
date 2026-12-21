@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSimulation } from '../store'
 import { fetchProfiles, preparePlan, scanPhoto, startEngine } from '../lib/engine'
 import { deletePlace, describePlace, fetchPlaces, saveScannedPlace } from '../lib/places'
+import { fetchRuns, logUrl } from '../lib/runLog'
 import type { DemoProfile, Layout, SavedPlace, ScanResult } from '../types'
 import { ScanCard } from './ScanCard'
 
@@ -54,6 +55,7 @@ export function ScenarioScreen() {
   const [placeId, setPlaceId] = useState<number | null>(null) // tempat dari pustaka; menggantikan foto
   const [placeMessage, setPlaceMessage] = useState('')
   const place = places.find((p) => p.id === placeId) ?? null
+  const [lastRun, setLastRun] = useState<number | null>(null) // run terakhir di riwayat, untuk tautan ke halaman log
 
   useEffect(() => {
     fetchProfiles()
@@ -65,6 +67,9 @@ export function ScenarioScreen() {
     fetchPlaces()
       .then(setPlaces)
       .catch(() => setPlaces([])) // gagal memuat pustaka tempat tidak menghalangi membuat skenario
+    fetchRuns()
+      .then((runs) => setLastRun(runs[0]?.id ?? null))
+      .catch(() => setLastRun(null))
   }, [])
 
   const submitPrompt = (e: FormEvent) => {
@@ -311,6 +316,11 @@ export function ScenarioScreen() {
         </button>
       </form>
       {loadError && <p className="error">{loadError}</p>}
+      {lastRun !== null && (
+        <p className="note">
+          <a href={logUrl(lastRun)}>Lihat log lengkap run sebelumnya</a> (semua percakapan, tindakan, dan perubahan opini).
+        </p>
+      )}
       <p className="note">Hasil adalah eksplorasi masyarakat sintetis, bukan prediksi perilaku nyata.</p>
     </div>
   )

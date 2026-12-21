@@ -11,8 +11,8 @@ export const LEANING_LABEL: Record<string, string> = {
 }
 const OPINION_SCALE = 60
 
-const num = (n: number) => n.toLocaleString('id-ID', { maximumFractionDigits: 2 })
-const signed = (n: number) => (n > 0 ? '+' : '') + num(n)
+export const num = (n: number) => n.toLocaleString('id-ID', { maximumFractionDigits: 2 })
+export const signed = (n: number) => (n > 0 ? '+' : '') + num(n)
 
 /** Sama dengan stance_label di backend: di bawah -20 menolak, di atas 20 mendukung. */
 export function stanceText(score: number): string {

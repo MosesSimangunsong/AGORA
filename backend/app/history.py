@@ -83,6 +83,14 @@ def list_runs(path: Path = DB_PATH) -> list[dict]:
     return [dict(zip(("id", "created_at", "prompt", "seed", "llm", "status"), row)) for row in rows]
 
 
+def run_meta(run_id: int, path: Path = DB_PATH) -> dict | None:
+    """Baris tabel runs tanpa rekamannya: prompt, waktu, seed, LLM, dan status."""
+    db = connect(path)
+    row = db.execute("SELECT id, created_at, prompt, seed, llm, status FROM runs WHERE id = ?", (run_id,)).fetchone()
+    db.close()
+    return dict(zip(("id", "created_at", "prompt", "seed", "llm", "status"), row)) if row else None
+
+
 def get_run(run_id: int, path: Path = DB_PATH) -> dict | None:
     """Rekaman lengkap bila run selesai; bila belum, setup ditambah event yang sudah tersimpan."""
     db = connect(path)
