@@ -11,10 +11,10 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, history, library, places, projects, runlog, simulation
+from . import compare, config, history, library, places, projects, runlog, simulation
 from .engine import casting
 from .live import (MAX_SEED, cast_character, compile_plan, demo_profiles, find_plan, get_plan, plan_world, public_plan,
-                   sse, stream_agents, stream_replay, stream_run, world_seed)
+                   sse, stream_agents, stream_replay, stream_run, unsupported_numbers, world_seed)
 from .personas import parse_markdown
 from .llm import LLMUnavailable, make_llm
 from .population import POPULATION_MAX, POPULATION_MIN, population_of
@@ -79,6 +79,36 @@ def agent_run(run_id: int) -> dict:
     if run is None:
         raise HTTPException(status_code=404, detail="Run tidak ditemukan.")
     return run
+
+
+def _comparison(runs: str) -> dict:
+    try:
+        run_ids = [int(part) for part in runs.split(",") if part.strip()]
+    except ValueError as error:
+        raise HTTPException(422, "runs berisi id run dipisah koma, misalnya 28,29.") from error
+    try:
+        return compare.build_compare(run_ids)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.get("/api/agents/compare")
+def agents_compare(runs: str = Query(..., max_length=100)) -> dict:
+    """Bandingkan 2-3 run selesai: sebaran sikap, rata-rata opini per ronde, dan sikap tiap orang yang sama."""
+    return _comparison(runs)
+
+
+@app.get("/api/agents/compare/explain")
+def agents_compare_explain(runs: str = Query(..., max_length=100)) -> dict:
+    """Penjelasan AI tentang perbedaan run yang dibandingkan; angka yang tidak ada di data ditandai."""
+    facts = compare.facts_for_ai(_comparison(runs))
+    try:
+        text = make_llm().compare(facts)
+    except Exception as error:  # noqa: BLE001 - perbandingan angka tetap bisa dibaca tanpa penjelasan
+        raise HTTPException(502, f"Penjelasan AI gagal: {type(error).__name__}") from error
+    return {"text": text, "unsupported_numbers": unsupported_numbers(text, facts)}
 
 
 @app.get("/api/agents/runs/{run_id}/result")

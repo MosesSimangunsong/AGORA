@@ -19,6 +19,7 @@ import type { DemoProfile, Layout, SavedPlace, ScanResult } from '../types'
 import { ProjectSidebar } from './ProjectSidebar'
 import { ProjectHistory } from './ProjectHistory'
 import { RunResultView } from './RunResultView'
+import { CompareView } from './CompareView'
 import { ScanCard } from './ScanCard'
 
 // Layar awal: proyek di kiri (seperti daftar chat); di proyek yang dibuka, kotak prompt lalu riwayat skenario yang bisa
@@ -61,6 +62,8 @@ export function ScenarioScreen() {
   // Proyek asal orang dan tempat (skenario terakhirnya); null: AI menyusun orang dan tempat baru dari prompt.
   const [cast, setCast] = useState<number | null>(null)
   const [openRun, setOpenRun] = useState<number | null>(null) // skenario riwayat yang sedang dibuka hasilnya
+  const [picked, setPicked] = useState<number[]>([]) // skenario yang dicentang untuk dibandingkan
+  const [comparing, setComparing] = useState<number[] | null>(null) // perbandingan yang sedang dibuka
   const [prompt, setPrompt] = useState(() => (savedView() === null ? DEFAULT_PROMPT : ''))
   const [promptError, setPromptError] = useState('')
   const [profiles, setProfiles] = useState<DemoProfile[]>([])
@@ -119,6 +122,8 @@ export function ScenarioScreen() {
     setPromptError('')
     setCast(null)
     setOpenRun(null)
+    setPicked([])
+    setComparing(null)
     setPrompt(next === null ? DEFAULT_PROMPT : '')
     setView(next)
   }
@@ -306,7 +311,10 @@ export function ScenarioScreen() {
         error={projectsError}
         runs={runs}
         openRun={openRun}
-        onOpenRun={setOpenRun}
+        onOpenRun={(id) => {
+          setComparing(null)
+          setOpenRun(id)
+        }}
       />
       <main className={view === null ? 'studio-main' : 'studio-main top'}>
         {project ? (
@@ -333,7 +341,7 @@ export function ScenarioScreen() {
           </>
         )}
         {/* Hasil satu skenario dibuka: kotak prompt disembunyikan, seperti membuka satu chat. */}
-        {openRun === null && (
+        {openRun === null && comparing === null && (
           <>
             <form onSubmit={submitPrompt} className="chat-form">
               <input
@@ -483,8 +491,23 @@ export function ScenarioScreen() {
         )}
         {openRun !== null ? (
           <RunResultView runId={openRun} onBack={() => setOpenRun(null)} />
+        ) : comparing !== null ? (
+          <CompareView
+            runIds={comparing}
+            onBack={() => setComparing(null)}
+            onOpenRun={(id) => {
+              setComparing(null)
+              setOpenRun(id)
+            }}
+          />
         ) : runs.length > 0 ? (
-          <ProjectHistory runs={runs} onOpen={(run) => setOpenRun(run.id)} />
+          <ProjectHistory
+            runs={runs}
+            onOpen={(run) => setOpenRun(run.id)}
+            selected={picked}
+            onToggle={(id) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))}
+            onCompare={() => setComparing(picked)}
+          />
         ) : (
           project && <p className="note">Belum ada skenario yang dijalankan di proyek ini.</p>
         )}

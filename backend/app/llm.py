@@ -411,6 +411,17 @@ class ChatLLM:
             raise ValueError("Jawaban tanpa worry.")
         return data
 
+    def compare(self, facts: dict) -> str:
+        """Penjelasan perbedaan 2-3 skenario untuk orang awam (lihat compare.py)."""
+        system = (
+            "Bandingkan hasil beberapa skenario simulasi masyarakat sintetis untuk orang awam dalam satu paragraf 3-5 "
+            "kalimat bahasa Indonesia, tanpa daftar poin. Jelaskan perbedaan terpenting antar skenario dan dugaan "
+            "penyebabnya dari perbedaan skenario dan sikap kelompoknya; bila orang_sama true, sebut bahwa orangnya sama "
+            "sehingga perbedaan berasal dari skenarionya. Angka yang kamu sebut harus persis berasal dari data, jangan "
+            "menghitung angka baru. Akhiri dengan pengingat bahwa ini simulasi eksploratif, bukan prediksi."
+        )
+        return self.ask(system, json.dumps(facts, ensure_ascii=False)).strip()
+
     def explain(self, report: dict) -> str:
         system = (
             "Jelaskan hasil simulasi masyarakat sintetis kepada orang awam dalam satu paragraf 3-4 kalimat bahasa Indonesia, "
@@ -483,6 +494,11 @@ class Mock:
 
     def rewrite_worries(self, prompt: str, profile: dict, role: dict, personas: list[dict]) -> dict[str, str]:
         return {p["name"]: f"[tiruan] {profile['main_question']}" for p in personas}
+
+    def compare(self, facts: dict) -> str:
+        first, last = facts["skenario"][0], facts["skenario"][-1]
+        return (f"[tiruan] Skenario 1 berakhir {first['sebaran_akhir']['oppose']} menolak, skenario {last['nomor']} "
+                f"berakhir {last['sebaran_akhir']['oppose']} menolak. Ini simulasi eksploratif, bukan prediksi.")
 
     def explain(self, report: dict) -> str:
         final = report["final_distribution"]
